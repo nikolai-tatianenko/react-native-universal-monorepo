@@ -1,0 +1,48 @@
+{
+  "name": "@nt-ui/tailwind-config",
+  "version": "0.1.0",
+  "description": "Shared Tailwind v4 entry points: web.css for browsers/Electron/Tauri, native.css for NativeWind (Expo).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./web.css": {
+      "style": "./web.css",
+      "default": "./web.css"
+    },
+    "./native.css": {
+      "style": "./native.css",
+      "default": "./native.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.css"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nt-ui/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.1.11"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "nativewind": "5.0.0-rc.1",
+    "react-native-css": "3.1.0-rc.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "nx": {
+    "name": "tailwind-config",
+    "tags": [
+      "type:tokens",
+      "scope:shared"
+    ]
+  }
+}

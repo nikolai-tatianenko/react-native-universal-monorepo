@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "NtUiComponent",
+  "title": "Universal UI component",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Component name, e.g. Tooltip or progress-bar.",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the component name?",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+    },
+    "project": {
+      "type": "string",
+      "description": "Library to add the component to.",
+      "default": "ui"
+    },
+    "skipStory": {
+      "type": "boolean",
+      "description": "Do not create a Storybook story.",
+      "default": false
+    }
+  },
+  "required": ["name"]
+}

@@ -1,0 +1,22 @@
+import type { ComponentProps } from 'react';
+import { tv, type VariantProps } from 'tailwind-variants';
+import { View } from '../../lib/primitives';
+
+export const <%= propertyName %>Variants = tv({
+  base: 'rounded-md border border-border bg-card p-4',
+  variants: {
+    tone: {
+      neutral: '',
+      primary: 'border-primary',
+    },
+  },
+  defaultVariants: { tone: 'neutral' },
+});
+
+export type <%= className %>Props = ComponentProps<typeof View> &
+  VariantProps<typeof <%= propertyName %>Variants>;
+
+/** <%= title %>: describe what this component is for. */
+export function <%= className %>({ tone, className, ...props }: <%= className %>Props) {
+  return <View className={<%= propertyName %>Variants({ tone, className })} {...props} />;
+}

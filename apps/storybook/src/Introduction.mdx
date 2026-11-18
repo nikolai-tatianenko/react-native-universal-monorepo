@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# nt-ui: universal design system
+
+One set of **design tokens** and **components** for iOS, Android, web, Electron, Tauri and browser
+extensions.
+
+- **Tokens:** W3C DTCG JSON compiled by Style Dictionary into a Tailwind v4 `@theme`, CSS variables
+  (light/dark) and typed JS values. A WCAG AA contrast test guards every foreground/background pair.
+- **Styling:** Tailwind v4 on the web, NativeWind v5 (react-native-css) on iOS/Android. The same
+  `className` works on both.
+- **Components:** built on React Native primitives. On the web they render through
+  react-native-web, which is what you see in this Storybook.
+- **Themes:** use the toolbar to switch light/dark. Apps call `setColorScheme('dark')`, which sets
+  `data-theme` on the web and `Appearance` on native.

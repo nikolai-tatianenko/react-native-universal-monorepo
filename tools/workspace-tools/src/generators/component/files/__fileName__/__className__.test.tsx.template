@@ -1,0 +1,15 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { <%= className %> } from './<%= className %>';
+
+describe('<%= className %>', () => {
+  it('renders with design-system classes', () => {
+    render(<<%= className %> testID="<%= fileName %>" />);
+    expect(screen.getByTestId('<%= fileName %>')).toHaveClass('bg-card', 'border-border');
+  });
+
+  it('applies the tone variant', () => {
+    render(<<%= className %> testID="<%= fileName %>" tone="primary" />);
+    expect(screen.getByTestId('<%= fileName %>')).toHaveClass('border-primary');
+  });
+});

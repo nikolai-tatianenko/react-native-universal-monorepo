@@ -1,0 +1,59 @@
+{
+  "name": "@nt-ui/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens (W3C DTCG) compiled to Tailwind v4 theme CSS, CSS variables and typed JS for every platform.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./colors.web.css": "./dist/colors.web.css",
+    "./colors.native.css": "./dist/colors.native.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "node --test scripts/*.test.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  },
+  "nx": {
+    "name": "tokens",
+    "tags": [
+      "type:tokens",
+      "scope:shared"
+    ],
+    "targets": {
+      "build": {
+        "dependsOn": [],
+        "inputs": [
+          "{projectRoot}/src/**/*",
+          "{projectRoot}/scripts/**/*"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}

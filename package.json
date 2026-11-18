@@ -1,0 +1,42 @@
+{
+  "name": "@nt-ui/source",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Universal design system monorepo: one set of tokens and components for iOS, Android, web, Electron, Tauri and browser extensions.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "check": "nx run-many -t lint typecheck test build",
+    "affected": "nx affected -t lint typecheck test build",
+    "storybook": "nx run storybook:dev",
+    "tokens": "nx run tokens:build",
+    "graph": "nx graph",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "g:component": "nx g @nt-ui/workspace-tools:component"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nx/devkit": "24.0.6",
+    "@nx/eslint-plugin": "24.0.6",
+    "@nx/js": "24.0.6",
+    "@swc-node/register": "^1.12.1",
+    "@swc/core": "^1.16.22",
+    "@types/node": "^22.20.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "lightningcss": "1.30.1",
+    "nx": "24.0.6",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}

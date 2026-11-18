@@ -1,0 +1,25 @@
+{
+  "name": "@nt-ui/workspace-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local Nx plugin: generators that encode the design-system conventions.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "generators": "./generators.json",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "workspace-tools",
+    "tags": [
+      "type:tool",
+      "scope:infra"
+    ]
+  },
+  "devDependencies": {
+    "@nx/devkit": "24.0.6",
+    "vitest": "^4.1.12"
+  }
+}

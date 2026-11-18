@@ -1,0 +1,74 @@
+{
+  "semantic": {
+    "$type": "color",
+    "background": {
+      "$value": "{color.neutral.950}"
+    },
+    "foreground": {
+      "$value": "{color.neutral.50}"
+    },
+    "card": {
+      "$value": "{color.neutral.900}"
+    },
+    "card-foreground": {
+      "$value": "{color.neutral.50}"
+    },
+    "muted": {
+      "$value": "{color.neutral.800}"
+    },
+    "muted-foreground": {
+      "$value": "{color.neutral.400}"
+    },
+    "border": {
+      "$value": "{color.neutral.800}"
+    },
+    "input": {
+      "$value": "{color.neutral.700}"
+    },
+    "ring": {
+      "$value": "{color.brand.400}"
+    },
+    "primary": {
+      "$value": "{color.brand.600}"
+    },
+    "primary-foreground": {
+      "$value": "{color.white}"
+    },
+    "secondary": {
+      "$value": "{color.neutral.800}"
+    },
+    "secondary-foreground": {
+      "$value": "{color.neutral.50}"
+    },
+    "accent": {
+      "$value": "{color.brand.950}"
+    },
+    "accent-foreground": {
+      "$value": "{color.brand.200}"
+    },
+    "success": {
+      "$value": "{color.green.500}"
+    },
+    "success-foreground": {
+      "$value": "{color.green.950}"
+    },
+    "warning": {
+      "$value": "{color.amber.400}"
+    },
+    "warning-foreground": {
+      "$value": "{color.amber.950}"
+    },
+    "danger": {
+      "$value": "{color.red.600}"
+    },
+    "danger-foreground": {
+      "$value": "{color.white}"
+    },
+    "info": {
+      "$value": "{color.sky.500}"
+    },
+    "info-foreground": {
+      "$value": "{color.sky.950}"
+    }
+  }
+}

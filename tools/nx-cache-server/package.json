@@ -1,0 +1,29 @@
+{
+  "name": "@nt-ui/nx-cache-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiny self-hosted Nx remote cache that implements the Nx HTTP cache OpenAPI spec. Zero dependencies.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test src/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "nx-cache-server",
+    "tags": [
+      "type:tool",
+      "scope:infra"
+    ],
+    "targets": {
+      "start": {
+        "dependsOn": [],
+        "continuous": true
+      },
+      "test": {
+        "dependsOn": []
+      }
+    }
+  }
+}

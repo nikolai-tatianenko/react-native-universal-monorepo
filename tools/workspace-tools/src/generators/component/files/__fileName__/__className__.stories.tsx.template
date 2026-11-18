@@ -1,0 +1,16 @@
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { Text } from '../text/Text';
+import { <%= className %> } from './<%= className %>';
+
+const meta = {
+  title: 'Components/<%= title %>',
+  component: <%= className %>,
+  args: { children: <Text>Hello from <%= className %></Text> },
+  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'primary'] } },
+} satisfies Meta<typeof <%= className %>>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+export const Primary: Story = { args: { tone: 'primary' } };
