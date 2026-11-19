@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qualitygate": {
+      "command": "pnpm",
+      "args": ["exec", "qualitygate", "mcp", "--config", ".qualitygate.yml"]
+    }
+  }
+}

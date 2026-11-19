@@ -171,3 +171,7 @@ storybook-static/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# QualityGate run output and CI evidence
+.qualitygate/
+.qualitygate-ci/

@@ -1,0 +1,69 @@
+# QualityGate (https://github.com/nikolai-tatianenko/quality-gates): one PASS/BLOCK
+# decision with evidence for developers, CI and AI agents (MCP). Every gate runs
+# the repository's own Nx targets, so the decision and the build share a cache.
+schemaVersion: 1
+urls: []
+outputDir: .qualitygate
+timeoutMs: 120000
+# Gates that run Nx are ordered with dependsOn so two Nx processes never build
+# the same project at once.
+concurrency: 2
+chrome:
+  noSandbox: false
+  launchTimeoutMs: 10000
+gates:
+  - id: format
+    type: command
+    run: pnpm run format:check
+    fix: pnpm run format
+
+  # Type-aware ESLint over the whole workspace in one process (every project's
+  # tsconfig is loaded), so it gets a larger heap; findings carry file and line.
+  - id: lint
+    type: command
+    run: >-
+      mkdir -p .qualitygate/node &&
+      NODE_OPTIONS=--max-old-space-size=6144 pnpm exec eslint . --format json --output-file .qualitygate/node/eslint.json
+    report: { format: eslint-json, path: .qualitygate/node/eslint.json }
+    fix: pnpm exec eslint . --fix
+    timeoutMs: 600000
+
+  - id: typecheck
+    type: command
+    run: pnpm exec nx run-many -t typecheck --output-style=static
+    timeoutMs: 600000
+
+  # Vitest (UI, platform, app, generator), token contrast (WCAG AA), Tailwind
+  # contract tests, C++ TurboModule core, Rust (Tauri) and cache-server tests.
+  - id: tests
+    type: command
+    run: pnpm exec nx run-many -t test --output-style=static
+    dependsOn: [typecheck]
+    timeoutMs: 900000
+
+  - id: build
+    type: command
+    run: pnpm exec nx run-many -t build build-storybook export --output-style=static
+    dependsOn: [tests]
+    timeoutMs: 1200000
+
+  # Production builds of every web-family target, Storybook + Canvas board, the
+  # extension and the Electron app (needs a display: wrap in xvfb-run on Linux CI).
+  - id: e2e
+    type: command
+    run: pnpm exec nx run e2e:e2e --output-style=static
+    dependsOn: [build]
+    report: { format: playwright-json, path: apps/e2e/playwright-report/report.json }
+    artifacts:
+      - apps/e2e/test-results/**/*.png
+      - apps/e2e/test-results/**/trace.zip
+    timeoutMs: 1200000
+
+# Found but not enabled. Copy a block under `gates:` to enable it.
+# audit: dependency audit needs osv-scanner v2 on PATH and blocks on any known advisory.
+# - id: audit
+#   run: mkdir -p .qualitygate/node && osv-scanner scan source --format json -L
+#     pnpm-lock.yaml > .qualitygate/node/osv.json
+#   report:
+#     format: osv-scanner
+#     path: .qualitygate/node/osv.json

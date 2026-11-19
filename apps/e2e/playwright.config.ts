@@ -42,9 +42,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI
-    ? [['list'], ['json', { outputFile: 'playwright-report/report.json' }]]
-    : [['list']],
+  // The JSON report feeds QualityGate findings (file, line, message).
+  reporter: [['list'], ['json', { outputFile: 'playwright-report/report.json' }]],
   use: { trace: 'off', screenshot: 'only-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: servers.map((s) => ({

@@ -25,7 +25,7 @@
     ],
     "targets": {
       "e2e": {
-        "cache": true,
+        "cache": false,
         "dependsOn": [
           {
             "target": "build",
@@ -39,14 +39,6 @@
             "target": "export",
             "dependencies": true
           }
-        ],
-        "inputs": [
-          "default",
-          "^production"
-        ],
-        "outputs": [
-          "{projectRoot}/test-results",
-          "{projectRoot}/playwright-report"
         ]
       }
     }
