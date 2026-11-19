@@ -1,0 +1,46 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { ShowcaseScreen } from './ShowcaseScreen';
+
+describe('ShowcaseScreen (web)', () => {
+  it('renders the host name and component gallery', () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'nt-ui' })).toBeInTheDocument();
+    expect(screen.getByText('Vitest')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Primary' })).toBeInTheDocument();
+  });
+
+  it('shows device info from the web bridge', async () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    expect(await screen.findByText('web')).toBeInTheDocument();
+  });
+
+  it('hashes through the platform bridge', async () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    fireEvent.change(screen.getByDisplayValue('hello, universal world'), {
+      target: { value: 'abc' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Hash' }));
+    await waitFor(() => {
+      expect(
+        screen.getByText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('switches theme via data-theme', () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }));
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('validates the email field', () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    fireEvent.change(screen.getByPlaceholderText('you@company.com'), {
+      target: { value: 'nope' },
+    });
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
+  });
+});

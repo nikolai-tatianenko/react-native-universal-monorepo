@@ -1,0 +1,49 @@
+{
+  "name": "@nt-ui/native-crypto",
+  "version": "0.1.0",
+  "description": "C++ TurboModule (New Architecture, JSI) exposing SHA-256 from a shared C++ core to iOS and Android.",
+  "license": "Apache-2.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "cpp",
+    "ios",
+    "android",
+    "*.podspec",
+    "react-native.config.js"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "react-native": ">=0.81"
+  },
+  "codegenConfig": {
+    "name": "NtCryptoSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "dev.ntui.crypto"
+    }
+  },
+  "nx": {
+    "name": "native-crypto",
+    "tags": [
+      "type:native",
+      "platform:native"
+    ]
+  },
+  "devDependencies": {
+    "react-native": "0.88.1"
+  }
+}

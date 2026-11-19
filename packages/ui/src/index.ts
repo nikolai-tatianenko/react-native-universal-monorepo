@@ -1,3 +1,5 @@
+/// <reference types="react-native-css/types" />
+
 // Utilities
 export { cn } from './lib/cn';
 export { TextClassContext, useTextClass } from './lib/text-class-context';
