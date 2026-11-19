@@ -1,0 +1,43 @@
+{
+  "name": "@nt-ui/platform",
+  "version": "0.1.0",
+  "description": "One typed API for device capabilities, implemented per runtime: TurboModules (iOS/Android), Electron IPC, Tauri (Rust) and the Web platform.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.native.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "react-native": "./src/index.native.ts",
+      "default": "./src/index.ts"
+    },
+    "./electron": {
+      "types": "./src/electron-contract.ts",
+      "default": "./src/electron-contract.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "platform",
+    "tags": [
+      "type:platform",
+      "scope:shared"
+    ]
+  },
+  "dependencies": {
+    "@nt-ui/native-crypto": "workspace:*",
+    "@nt-ui/native-device": "workspace:*"
+  },
+  "devDependencies": {
+    "react-native": "0.88.1",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["NtDeviceModule"]
+  },
+  "android": {
+    "modules": ["dev.ntui.device.NtDeviceModule"]
+  }
+}
