@@ -86,7 +86,8 @@ export default tseslint.config(
       '@nx/enforce-module-boundaries': [
         'error',
         {
-          enforceBuildableLibDependency: true,
+          // Workspace packages are consumed from source (ADR 0001), not prebuilt.
+          enforceBuildableLibDependency: false,
           allow: [],
           depConstraints: [
             {
@@ -132,6 +133,11 @@ export default tseslint.config(
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
     },
+  },
+  {
+    // Storybook manager code is bundled with the classic JSX runtime.
+    files: ['packages/storybook-addon-canvas/src/**/*.tsx'],
+    rules: { 'react/jsx-uses-react': 'error', 'react/react-in-jsx-scope': 'error' },
   },
   // Must be last: turns off rules that conflict with Prettier.
   prettier,

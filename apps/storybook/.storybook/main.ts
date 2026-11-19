@@ -7,7 +7,13 @@ import tailwindcss from '@tailwindcss/vite';
  */
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../../../packages/ui/src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-themes'],
+  addons: [
+    '@storybook/addon-docs',
+    '@storybook/addon-a11y',
+    '@storybook/addon-themes',
+    // Local addon: every story on one pan/zoom board (light + dark, 3 viewports).
+    '@nt-ui/storybook-addon-canvas',
+  ],
   framework: {
     name: '@storybook/react-native-web-vite',
     options: {},

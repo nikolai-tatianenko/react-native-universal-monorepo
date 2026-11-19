@@ -6,6 +6,7 @@ packages:
 
 # Packages allowed to run install scripts (pnpm 10 blocks them by default).
 onlyBuiltDependencies:
+  - electron
   - '@swc/core'
   - esbuild
   - nx

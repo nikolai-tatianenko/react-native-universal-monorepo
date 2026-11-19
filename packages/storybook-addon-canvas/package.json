@@ -1,0 +1,48 @@
+{
+  "name": "@nt-ui/storybook-addon-canvas",
+  "version": "0.1.0",
+  "description": "Storybook addon: a pan/zoom board that renders every story at once, side by side in light and dark, at phone/tablet/desktop widths.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "storybook-addon",
+    "canvas",
+    "design-review"
+  ],
+  "exports": {
+    "./manager": "./src/manager.tsx",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "storybook": "^10.0.0"
+  },
+  "storybook": {
+    "displayName": "Canvas board",
+    "supportedFrameworks": [
+      "react",
+      "react-native-web-vite"
+    ]
+  },
+  "nx": {
+    "name": "storybook-addon-canvas",
+    "tags": [
+      "type:tool",
+      "scope:docs"
+    ]
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "19.3.0",
+    "storybook": "10.6.7",
+    "vitest": "^4.1.12"
+  }
+}
