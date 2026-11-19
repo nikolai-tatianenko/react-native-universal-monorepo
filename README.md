@@ -166,18 +166,20 @@ pnpm graph           # interactive project graph
 ## Quality and CI
 
 - **TypeScript:** strict, with `noUncheckedIndexedAccess`, `noImplicitReturns` and friends.
-- **ESLint:** `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, React rules and Nx
-  module boundaries.
-- **Git hooks:** pre-commit runs `lint-staged` (eslint --fix, prettier); pre-push runs the fast
-  QualityGate gates.
-- **QualityGate** ([docs](docs/quality-gates.md)) is the single PASS/BLOCK decision. It is shared by
-  developers, CI (job summary, SARIF, commit status) and AI agents over MCP (`.mcp.json`).
-- **Native builds** (`.github/workflows/native.yml`):
-  - Android: Gradle build of the C++ TurboModule and the Kotlin Expo module, on every PR touching
-    native code.
-  - iOS: Xcode build, on `main` or manual dispatch.
-- **Release** (`.github/workflows/release.yml`): `nx release` with independent versions, changelogs
-  and tags for `tokens`, `tailwind-config`, `ui` and `storybook-addon-canvas`.
+- **ESLint:** `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, React rules, Nx module
+  boundaries and `@nx/dependency-checks` (every import declared in its `package.json`).
+- **Prettier:** includes `prettier-plugin-tailwindcss`, which sorts classes in `className`, `tv()` and
+  `cn()`.
+- **Native code:** `rustfmt` + `clippy -D warnings` (Tauri), `clang-format` (C++ / Objective-C++), and
+  `swift-format` (Swift, in the iOS build).
+- **Git hooks:** pre-commit runs `lint-staged`; pre-push runs the fast QualityGate gates.
+- **QualityGate** ([docs](docs/quality-gates.md)) is the single PASS/BLOCK decision for developers,
+  CI and AI agents (MCP, `.mcp.json`).
+- **CI/CD is manual-only.** Every workflow (CI, native builds, release) runs only through
+  `workflow_dispatch`. Native builds are Nx targets (`mobile:build-android`, `mobile:build-ios`) you
+  can also run locally. See **[docs/manual-runs.md](docs/manual-runs.md)**.
+- **Editor:** `.vscode/` recommends the ESLint, Prettier, Tailwind, Nx, Expo, rust-analyzer and
+  clang-format extensions, with format-on-save.
 
 ## Caching
 

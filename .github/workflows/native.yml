@@ -1,28 +1,26 @@
-name: Native builds
+name: Native builds (manual)
 
+# Manual only: Actions → "Native builds (manual)" → Run workflow, or
+#   gh workflow run native.yml --ref <branch> -f android=true -f ios=false
 # Compiles the Expo app with the C++ TurboModule and the Swift/Kotlin Expo
-# module. Android runs on PRs that touch native code; iOS (macOS runners are
-# billed at 10x on private repos) runs on main and on demand.
+# module through the same Nx targets you run locally:
+#   pnpm exec nx run mobile:build-android | mobile:build-ios
 on:
-  pull_request:
-    paths:
-      - 'apps/mobile/**'
-      - 'packages/native/**'
-      - 'packages/platform/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/native.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/**'
-      - 'packages/native/**'
-      - 'pnpm-lock.yaml'
   workflow_dispatch:
     inputs:
-      ios:
-        description: Also build iOS (macOS runner)
+      android:
+        description: Build Android (Ubuntu runner)
         type: boolean
         default: true
+      ios:
+        description: Build iOS (macOS runner, billed at 10x on private repos)
+        type: boolean
+        default: false
+      variant:
+        description: Build variant
+        type: choice
+        options: [Debug, Release]
+        default: Debug
 
 permissions:
   contents: read
@@ -31,11 +29,19 @@ concurrency:
   group: native-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NX_DAEMON: 'false'
+  NX_TUI: 'false'
+  NATIVE_VARIANT: ${{ inputs.variant }}
+
 jobs:
   android:
     name: Android (Gradle, C++ + Kotlin)
+    if: inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANDROID_ABIS: x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -49,23 +55,19 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - run: pnpm install --frozen-lockfile
-      - name: C++ core unit tests
-        run: pnpm exec nx run native-crypto:test
-      - name: Expo prebuild
-        working-directory: apps/mobile
-        run: CI=1 pnpm exec expo prebuild --platform android --no-install --clean
-      - name: Assemble debug APK (x86_64)
-        working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --stacktrace
+      - name: C++ core unit tests and format
+        run: pnpm exec nx run-many -t test format-check -p native-crypto
+      - name: Build APK
+        run: pnpm exec nx run mobile:build-android --output-style=static
       - uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          name: android-${{ inputs.variant }}-apk
+          path: apps/mobile/dist-native/android/*.apk
           if-no-files-found: error
 
   ios:
     name: iOS (Xcode, C++ + Swift)
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.ios)
+    if: inputs.ios
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -76,13 +78,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Expo prebuild
-        working-directory: apps/mobile
-        run: CI=1 pnpm exec expo prebuild --platform ios --clean
-      - name: Build for simulator
-        working-directory: apps/mobile/ios
-        run: |
-          set -o pipefail
-          xcodebuild -workspace ntui.xcworkspace -scheme ntui -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 200
+      # Reports style findings as warnings (not yet enforced with --strict).
+      - name: Swift lint (swift-format, bundled with Xcode)
+        run: xcrun swift-format lint --recursive packages/native/device/ios
+      - name: Build for the simulator
+        run: pnpm exec nx run mobile:build-ios --output-style=static
+      - name: Zip the .app
+        run: cd apps/mobile/dist-native/ios && zip -qr ntui-simulator.zip ntui.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-${{ inputs.variant }}-simulator-app
+          path: apps/mobile/dist-native/ios/ntui-simulator.zip
+          if-no-files-found: error

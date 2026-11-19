@@ -18,4 +18,4 @@ Sha256Digest sha256(std::string_view bytes) noexcept;
 /// Hash UTF-8 bytes and return lowercase hex.
 std::string sha256Hex(std::string_view bytes);
 
-} // namespace ntui
+}  // namespace ntui

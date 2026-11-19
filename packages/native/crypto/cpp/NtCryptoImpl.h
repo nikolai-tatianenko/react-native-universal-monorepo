@@ -20,4 +20,4 @@ class NtCryptoImpl : public NativeNtCryptoCxxSpec<NtCryptoImpl> {
   std::string implementation(jsi::Runtime& rt);
 };
 
-} // namespace facebook::react
+}  // namespace facebook::react

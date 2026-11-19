@@ -1,11 +1,11 @@
 // Host-side unit test for the shared C++ core. Uses the same known-answer
 // vectors as the TypeScript, WebCrypto and Rust implementations.
-#include "../cpp/NtSha256.hpp"
-
 #include <cstdio>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "../cpp/NtSha256.hpp"
 
 int main() {
   const std::vector<std::pair<std::string, std::string>> vectors = {

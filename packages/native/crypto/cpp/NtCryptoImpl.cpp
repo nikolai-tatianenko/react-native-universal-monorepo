@@ -1,8 +1,8 @@
 #include "NtCryptoImpl.h"
 
-#include "NtSha256.hpp"
-
 #include <utility>
+
+#include "NtSha256.hpp"
 
 namespace facebook::react {
 
@@ -24,4 +24,4 @@ std::string NtCryptoImpl::implementation(jsi::Runtime& /*rt*/) {
 #endif
 }
 
-} // namespace facebook::react
+}  // namespace facebook::react

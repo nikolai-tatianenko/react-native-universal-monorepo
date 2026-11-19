@@ -1,0 +1,13 @@
+# C++ / Objective-C++ style for native modules (packages/native/**).
+BasedOnStyle: Google
+ColumnLimit: 100
+IndentWidth: 2
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+DerivePointerAlignment: false
+PointerAlignment: Left
+SortIncludes: CaseSensitive
+---
+Language: ObjC
+BasedOnStyle: Google
+ColumnLimit: 100

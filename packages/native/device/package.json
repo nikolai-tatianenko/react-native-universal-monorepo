@@ -26,7 +26,14 @@
   "peerDependencies": {
     "expo": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-modules-core": "*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "expo": "58.0.26",
+    "expo-modules-core": "~58.1.0",
+    "react-native": "0.88.1"
   },
   "nx": {
     "name": "native-device",
@@ -34,11 +41,5 @@
       "type:native",
       "platform:native"
     ]
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.0",
-    "expo": "58.0.26",
-    "expo-modules-core": "~58.1.0",
-    "react-native": "0.88.1"
   }
 }
