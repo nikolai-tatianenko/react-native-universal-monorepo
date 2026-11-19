@@ -1,0 +1,12 @@
+appId: dev.ntui.desktop
+productName: nt-ui
+directories:
+  output: release
+files:
+  - out/**
+mac:
+  target: dmg
+win:
+  target: nsis
+linux:
+  target: AppImage

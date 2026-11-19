@@ -4,3 +4,8 @@ coverage
 storybook-static
 .nx
 pnpm-lock.yaml
+src-tauri
+**/src-tauri/target
+.output
+.wxt
+out
