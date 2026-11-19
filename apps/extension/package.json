@@ -35,5 +35,13 @@
     "react-native": "0.88.1",
     "tailwindcss": "^4.3.5",
     "wxt": "~0.21.5"
+  },
+  "dependencies": {
+    "@nt-ui/app": "workspace:*",
+    "@nt-ui/tailwind-config": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-css": "3.1.0-rc.1",
+    "react-native-web": "~0.21.4"
   }
 }
