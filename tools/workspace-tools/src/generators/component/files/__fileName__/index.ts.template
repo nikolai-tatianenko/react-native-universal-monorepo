@@ -1,0 +1,1 @@
+export { <%= className %>, <%= propertyName %>Variants, type <%= className %>Props } from './<%= className %>';

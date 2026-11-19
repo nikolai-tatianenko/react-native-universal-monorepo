@@ -1,0 +1,4 @@
+/* Registers component sources with Tailwind so their classes are generated. */
+@source './src';
+@source not './src/**/*.test.tsx';
+@source not './src/**/*.stories.tsx';

@@ -1,0 +1,14 @@
+/*
+ * React Native entry (Expo + NativeWind v5 / react-native-css), following
+ * https://docs.expo.dev/guides/tailwind/
+ *
+ *   // apps/mobile/global.css
+ *   @import "@nt-ui/tailwind-config/native.css";
+ *   @import "@nt-ui/ui/styles.css";
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import 'nativewind/theme';
+@import '@nt-ui/tokens/theme.css';
+@import '@nt-ui/tokens/colors.native.css';

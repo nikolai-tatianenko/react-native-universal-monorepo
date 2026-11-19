@@ -1,0 +1,39 @@
+{
+  "name": "@nt-ui/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook-static",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nt-ui/tailwind-config": "workspace:*",
+    "@nt-ui/tokens": "workspace:*",
+    "@nt-ui/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "10.6.7",
+    "@storybook/addon-docs": "10.6.7",
+    "@storybook/addon-themes": "10.6.7",
+    "@storybook/react-native-web-vite": "10.6.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-css": "3.1.0-rc.1",
+    "react-native-web": "0.21.2",
+    "storybook": "10.6.7",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8"
+  },
+  "nx": {
+    "name": "storybook",
+    "tags": [
+      "type:app",
+      "platform:web"
+    ]
+  }
+}

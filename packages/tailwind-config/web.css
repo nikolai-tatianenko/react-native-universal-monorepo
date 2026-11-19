@@ -1,0 +1,56 @@
+/*
+ * Web entry (Vite, Next.js, Rsbuild, Electron renderer, Tauri webview, extensions).
+ *
+ *   @import "@nt-ui/tailwind-config/web.css";
+ *   @import "@nt-ui/ui/styles.css";   // registers the component sources
+ */
+/*
+ * Utilities are imported WITHOUT a cascade layer on purpose: react-native-web
+ * injects unlayered reset styles (e.g. `background-color: transparent` on every
+ * View), and unlayered CSS always beats layered CSS. Theme and preflight stay
+ * layered so app CSS can still override them.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import '@nt-ui/tokens/theme.css';
+@import '@nt-ui/tokens/colors.web.css';
+
+/*
+ * Platform variants, identical to NativeWind's so one className works everywhere.
+ * Browsers treat unknown media types (ios/android/native) as non-matching.
+ */
+@custom-variant ios (@media ios);
+@custom-variant android (@media android);
+@custom-variant native (@media native);
+@custom-variant tv (@media (display-mode: tv));
+@custom-variant web (@supports selector(div > div));
+
+/* `dark:` follows the OS unless a data-theme attribute forces a theme. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* react-native-web root fills the viewport. */
+  #root {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+}
