@@ -69,23 +69,38 @@ export function createCacheServer(options: CacheServerOptions): Server {
   const maxBodyBytes = options.maxBodyBytes ?? 2 * 1024 * 1024 * 1024;
   const log = options.log ?? (() => undefined);
 
-  return createServer(async (req, res) => {
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = req.url ?? '/';
-    if (req.method === 'GET' && url === '/health') return send(res, 200, 'ok');
+    if (req.method === 'GET' && url === '/health') {
+      send(res, 200, 'ok');
+      return;
+    }
 
     const route = ROUTE.exec(url);
-    if (!route) return send(res, 404, 'Not found');
+    if (!route) {
+      send(res, 404, 'Not found');
+      return;
+    }
     const hash = decodeURIComponent(route[1] ?? '');
-    if (!HASH_PATTERN.test(hash)) return send(res, 400, 'Invalid hash');
+    if (!HASH_PATTERN.test(hash)) {
+      send(res, 400, 'Invalid hash');
+      return;
+    }
 
     const access = resolveAccess(req, options);
-    if (access === 'none') return send(res, 401, 'Missing or invalid bearer token');
+    if (access === 'none') {
+      send(res, 401, 'Missing or invalid bearer token');
+      return;
+    }
 
     const file = join(options.storageDir, hash.slice(0, 2), hash);
 
     try {
       if (req.method === 'GET') {
-        if (!(await exists(file))) return send(res, 404, 'The record was not found');
+        if (!(await exists(file))) {
+          send(res, 404, 'The record was not found');
+          return;
+        }
         const { size } = await stat(file);
         res.writeHead(200, {
           'content-type': 'application/octet-stream',
@@ -97,12 +112,19 @@ export function createCacheServer(options: CacheServerOptions): Server {
       }
 
       if (req.method === 'PUT') {
-        if (access !== 'write') return send(res, 403, 'Access forbidden (read-only token)');
+        if (access !== 'write') {
+          send(res, 403, 'Access forbidden (read-only token)');
+          return;
+        }
         const declared = Number(req.headers['content-length'] ?? NaN);
         if (Number.isFinite(declared) && declared > maxBodyBytes) {
-          return send(res, 413, 'Artifact too large');
+          send(res, 413, 'Artifact too large');
+          return;
         }
-        if (await exists(file)) return send(res, 409, 'Cannot override an existing record');
+        if (await exists(file)) {
+          send(res, 409, 'Cannot override an existing record');
+          return;
+        }
 
         await mkdir(join(options.storageDir, hash.slice(0, 2)), { recursive: true });
         const tmp = `${file}.${randomUUID()}.tmp`;
@@ -115,7 +137,8 @@ export function createCacheServer(options: CacheServerOptions): Server {
           await pipeline(req, createWriteStream(tmp, { flags: 'wx' }));
           if (await exists(file)) {
             await rm(tmp, { force: true });
-            return send(res, 409, 'Cannot override an existing record');
+            send(res, 409, 'Cannot override an existing record');
+            return;
           }
           await rename(tmp, file);
         } catch (error) {
@@ -123,14 +146,20 @@ export function createCacheServer(options: CacheServerOptions): Server {
           throw error;
         }
         log(`PUT ${hash} (${received} bytes)`);
-        return send(res, 200, 'Successfully uploaded the output');
+        send(res, 200, 'Successfully uploaded the output');
+        return;
       }
 
-      return send(res, 405, 'Method not allowed');
+      send(res, 405, 'Method not allowed');
+      return;
     } catch (error) {
       log(`ERROR ${req.method} ${hash}: ${(error as Error).message}`);
       if (!res.headersSent) send(res, 500, 'Internal error');
       else res.destroy();
     }
+  }
+
+  return createServer((req, res) => {
+    void handle(req, res);
   });
 }

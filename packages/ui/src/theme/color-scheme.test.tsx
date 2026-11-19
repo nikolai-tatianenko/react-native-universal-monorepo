@@ -10,6 +10,13 @@ function Probe() {
   return <span data-testid="probe">{`${scheme}:${background}`}</span>;
 }
 
+/** Run an update and flush the MutationObserver microtask inside act(). */
+const update = (fn: () => void) =>
+  act(async () => {
+    fn();
+    await Promise.resolve();
+  });
+
 describe('color scheme (web)', () => {
   afterEach(() => setColorScheme('system'));
 
@@ -17,19 +24,23 @@ describe('color scheme (web)', () => {
     render(<Probe />);
     expect(screen.getByTestId('probe')).toHaveTextContent(`light:${tokens.color.light.background}`);
 
-    await act(async () => setColorScheme('dark'));
+    await update(() => {
+      setColorScheme('dark');
+    });
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(getColorSchemePreference()).toBe('dark');
     expect(screen.getByTestId('probe')).toHaveTextContent(`dark:${tokens.color.dark.background}`);
 
-    await act(async () => setColorScheme('system'));
+    await update(() => {
+      setColorScheme('system');
+    });
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(getColorSchemePreference()).toBe('system');
   });
 
   it('follows data-theme changes made outside the API (e.g. Storybook toolbar)', async () => {
     render(<Probe />);
-    await act(async () => {
+    await update(() => {
       document.documentElement.setAttribute('data-theme', 'dark');
     });
     expect(screen.getByTestId('probe')).toHaveTextContent('dark:');

@@ -27,7 +27,7 @@ const CANDIDATES = [
 
 async function build(entry: string) {
   const css = await readFile(base + entry, 'utf8');
-  const compiler = await compileTailwind(css, { base, onDependency() {} });
+  const compiler = await compileTailwind(css, { base, onDependency: () => undefined });
   return compiler.build(CANDIDATES);
 }
 
@@ -40,7 +40,7 @@ test('web.css: semantic utilities resolve to runtime CSS variables', async () =>
 
 test('web.css: utilities are unlayered so they beat react-native-web resets', async () => {
   const css = await build('web.css');
-  const layered = css.match(/@layer utilities\s*{[\s\S]*?\.bg-primary/);
+  const layered = /@layer utilities\s*{[\s\S]*?\.bg-primary/.exec(css);
   assert.equal(layered, null, 'utilities must not be inside @layer utilities');
   assert.match(css, /\.bg-primary/);
 });

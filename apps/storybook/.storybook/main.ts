@@ -13,10 +13,10 @@ const config: StorybookConfig = {
     options: {},
   },
   core: { disableTelemetry: true },
-  async viteFinal(viteConfig) {
-    viteConfig.plugins = [...(viteConfig.plugins ?? []), tailwindcss()];
-    return viteConfig;
-  },
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    plugins: [...(viteConfig.plugins ?? []), tailwindcss()],
+  }),
 };
 
 export default config;

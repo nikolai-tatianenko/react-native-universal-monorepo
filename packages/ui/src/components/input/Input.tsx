@@ -25,7 +25,7 @@ export function Input({ className, invalid, disabled, editable, ...props }: Inpu
     <RNTextInput
       editable={!inactive}
       aria-disabled={inactive}
-      aria-invalid={invalid || undefined}
+      aria-invalid={invalid ? true : undefined}
       className={inputVariants({ invalid, disabled: inactive, className })}
       {...props}
     />

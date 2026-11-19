@@ -68,7 +68,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const inactive = Boolean(disabled || loading);
+  const inactive = disabled === true || loading === true;
   const styles = buttonVariants({ variant, size, fullWidth, disabled: inactive });
   const content = Children.map(children, (child) =>
     isValidElement(child) ? child : <Text>{child}</Text>,
@@ -79,7 +79,7 @@ export function Button({
       <Pressable
         role="button"
         aria-disabled={inactive}
-        aria-busy={loading || undefined}
+        aria-busy={loading ? true : undefined}
         disabled={inactive}
         className={styles.base({ className })}
         {...props}

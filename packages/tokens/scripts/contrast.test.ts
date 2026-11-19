@@ -6,7 +6,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const tokens = JSON.parse(await readFile(new URL('../dist/tokens.json', import.meta.url), 'utf8'));
+interface TokenFile {
+  color: Record<'light' | 'dark', Record<string, string>>;
+}
+
+const tokens = JSON.parse(
+  await readFile(new URL('../dist/tokens.json', import.meta.url), 'utf8'),
+) as TokenFile;
 
 function luminance(hex: string): number {
   const n = hex.replace('#', '').slice(0, 6);
@@ -23,7 +29,7 @@ export function contrast(a: string, b: string): number {
 const AA_TEXT = 4.5;
 
 for (const mode of ['light', 'dark'] as const) {
-  const c: Record<string, string> = tokens.color[mode];
+  const c = tokens.color[mode];
   const pairs: [string, string][] = Object.keys(c)
     .filter((k) => k.endsWith('-foreground'))
     .map((fg) => [fg.replace(/-foreground$/, ''), fg]);

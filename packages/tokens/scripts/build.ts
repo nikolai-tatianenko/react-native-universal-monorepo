@@ -13,13 +13,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 
-type Token = {
+interface Token {
   path: string[];
   name: string;
   $value: unknown;
   $type?: string;
   $description?: string;
-};
+}
 type Mode = 'light' | 'dark';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
