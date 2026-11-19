@@ -9,7 +9,9 @@
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.base.json",
       "{workspaceRoot}/.npmrc",
-      { "runtime": "node --version" }
+      {
+        "runtime": "node --version"
+      }
     ],
     "production": [
       "default",
@@ -61,6 +63,30 @@
     "start": {
       "dependsOn": ["^build"],
       "continuous": true
+    }
+  },
+  "release": {
+    "projects": ["tokens", "tailwind-config", "ui", "storybook-addon-canvas"],
+    "projectsRelationship": "independent",
+    "version": {
+      "conventionalCommits": true,
+      "preVersionCommand": "pnpm exec nx run-many -t build -p tokens",
+      "fallbackCurrentVersionResolver": "disk"
+    },
+    "changelog": {
+      "projectChangelogs": {
+        "createRelease": "github",
+        "renderOptions": {
+          "authors": false
+        }
+      }
+    },
+    "git": {
+      "commitMessage": "chore(release): publish {projectName} {version}",
+      "tag": true
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
     }
   }
 }

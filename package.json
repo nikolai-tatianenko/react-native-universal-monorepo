@@ -23,7 +23,9 @@
     "g:component": "nx g @nt-ui/workspace-tools:component",
     "prepare": "simple-git-hooks",
     "gate": "qualitygate run",
-    "gate:ui": "qualitygate ui"
+    "gate:ui": "qualitygate ui",
+    "release": "nx release",
+    "release:dry": "nx release --dry-run --skip-publish"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -32,17 +32,25 @@
       "react-native-web-vite"
     ]
   },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "19.3.0",
+    "storybook": "10.6.7",
+    "vitest": "^4.1.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikolai-tatianenko/react-native-universal-monorepo.git",
+    "directory": "packages/storybook-addon-canvas"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "nx": {
     "name": "storybook-addon-canvas",
     "tags": [
       "type:tool",
       "scope:docs"
     ]
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.0",
-    "react": "19.3.0",
-    "storybook": "10.6.7",
-    "vitest": "^4.1.12"
   }
 }

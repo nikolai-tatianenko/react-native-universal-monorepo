@@ -32,6 +32,14 @@
   "devDependencies": {
     "style-dictionary": "^5.8.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikolai-tatianenko/react-native-universal-monorepo.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "nx": {
     "name": "tokens",
     "tags": [
