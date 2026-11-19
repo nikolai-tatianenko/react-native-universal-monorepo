@@ -5,14 +5,16 @@
  *   @import "@nt-ui/ui/styles.css";   // registers the component sources
  */
 /*
- * Utilities are imported WITHOUT a cascade layer on purpose: react-native-web
- * injects unlayered reset styles (e.g. `background-color: transparent` on every
- * View), and unlayered CSS always beats layered CSS. Theme and preflight stay
- * layered so app CSS can still override them.
+ * Cascade contract with react-native-web:
+ * RNW injects UNLAYERED atomic reset classes (e.g. `background-color:
+ * transparent` on every View) at runtime, and where its <style> lands relative
+ * to ours differs per bundler (Vite: before, Next.js SSR: after). Utilities are
+ * therefore (1) unlayered and (2) scoped under :root, giving them specificity
+ * (0,2,0) > RNW's (0,1,0), so they win regardless of stylesheet order.
+ * Inline `style` props still override classes, as in React Native.
  */
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css';
 @import '@nt-ui/tokens/theme.css';
 @import '@nt-ui/tokens/colors.web.css';
 
@@ -36,6 +38,10 @@
       @slot;
     }
   }
+}
+
+:root {
+  @tailwind utilities;
 }
 
 @layer base {

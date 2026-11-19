@@ -10,7 +10,7 @@ import tseslint from 'typescript-eslint';
 /**
  * Architecture rules (enforced by @nx/enforce-module-boundaries):
  *
- *   type:app      -> anything below
+ *   type:app      -> anything below (feature, ui, platform, native, tokens)
  *   type:feature  -> type:ui, type:platform, type:tokens, type:util
  *   type:ui       -> type:tokens, type:util
  *   type:platform -> type:native, type:util
@@ -57,6 +57,11 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
   {
+    // CommonJS tool configs (Metro, Babel) are loaded with require().
+    files: ['**/*.{js,cjs}'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     plugins: { react },
     settings: { react: { version: 'detect' } },
@@ -90,6 +95,7 @@ export default tseslint.config(
                 'type:feature',
                 'type:ui',
                 'type:platform',
+                'type:native',
                 'type:tokens',
                 'type:util',
               ],

@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "nt-ui",
+    "slug": "nt-ui",
+    "scheme": "ntui",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "dev.ntui.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.ntui.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          },
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
