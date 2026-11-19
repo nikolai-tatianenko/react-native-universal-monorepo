@@ -36,6 +36,17 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # Tauri (WebKitGTK) system libraries for `cargo test` of apps/desktop-tauri.
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev xvfb
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop-tauri/src-tauri
+
       - run: pnpm install --frozen-lockfile
 
       # Local Nx cache persisted between runs: works with zero external services.
@@ -50,6 +61,20 @@ jobs:
 
       - run: pnpm format:check
       - run: pnpm exec nx affected -t lint typecheck test build build-storybook
+
+      # End-to-end: production builds of every web target, Storybook (Canvas
+      # board), the extension popup and the real Electron app.
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/e2e
+      - name: E2E
+        run: xvfb-run -a pnpm exec nx run e2e:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: apps/e2e/test-results
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'

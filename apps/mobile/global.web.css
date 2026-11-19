@@ -1,0 +1,6 @@
+/*
+ * Metro resolves platform-specific CSS: on web, Expo uses the same web entry as
+ * every other browser target (data-theme switching, base styles, RNW cascade).
+ */
+@import '@nt-ui/tailwind-config/web.css';
+@import '@nt-ui/app/styles.css';
