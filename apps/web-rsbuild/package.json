@@ -1,0 +1,37 @@
+{
+  "name": "@nt-ui/web-rsbuild",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build",
+    "preview": "rsbuild preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "web-rsbuild",
+    "tags": [
+      "type:app",
+      "platform:web"
+    ]
+  },
+  "dependencies": {
+    "@nt-ui/app": "workspace:*",
+    "@nt-ui/tailwind-config": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-css": "3.1.0-rc.1",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "^2.3.3",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "react-native": "0.88.1",
+    "tailwindcss": "^4.3.5"
+  }
+}

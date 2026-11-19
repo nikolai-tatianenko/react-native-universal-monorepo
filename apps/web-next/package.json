@@ -1,0 +1,43 @@
+{
+  "name": "@nt-ui/web-next",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "web-next",
+    "tags": [
+      "type:app",
+      "platform:web"
+    ],
+    "targets": {
+      "build": {
+        "outputs": [
+          "{projectRoot}/.next"
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "@nt-ui/app": "workspace:*",
+    "@nt-ui/tailwind-config": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-css": "3.1.0-rc.1",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "react-native": "0.88.1",
+    "tailwindcss": "^4.3.5"
+  }
+}

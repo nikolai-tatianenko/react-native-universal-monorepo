@@ -1,0 +1,12 @@
+@import '@nt-ui/tailwind-config/web.css';
+@import '@nt-ui/app/styles.css';
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
