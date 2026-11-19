@@ -171,3 +171,10 @@ storybook-static/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# QualityGate run output and CI evidence
+.qualitygate/
+.qualitygate-ci/
+
+# Vendored QualityGate CLI (not on npm yet), see docs/quality-gates.md
+!tools/qualitygate-toolbox-*.tgz

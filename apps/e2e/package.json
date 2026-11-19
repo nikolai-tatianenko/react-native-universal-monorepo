@@ -1,0 +1,50 @@
+{
+  "name": "@nt-ui/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "e2e",
+    "tags": [
+      "type:app",
+      "scope:e2e"
+    ],
+    "implicitDependencies": [
+      "web-vite",
+      "web-next",
+      "web-rsbuild",
+      "storybook",
+      "mobile",
+      "extension",
+      "desktop-electron"
+    ],
+    "targets": {
+      "e2e": {
+        "cache": false,
+        "dependsOn": [
+          {
+            "target": "build",
+            "dependencies": true
+          },
+          {
+            "target": "build-storybook",
+            "dependencies": true
+          },
+          {
+            "target": "export",
+            "dependencies": true
+          }
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/chrome": "^0.3.7"
+  }
+}

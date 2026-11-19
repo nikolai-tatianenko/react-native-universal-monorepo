@@ -1,5 +1,8 @@
 name: CI
 
+# QualityGate is the single PASS/BLOCK decision: it runs the same gates as
+# `pnpm gate` locally, the pre-push hook and AI agents over MCP
+# (.qualitygate.yml). The publisher job reports it on the pull request.
 on:
   push:
     branches: [main]
@@ -22,12 +25,15 @@ env:
   NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ github.event_name == 'push' && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}
 
 jobs:
-  main:
+  check:
+    name: QualityGate
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
 
@@ -35,6 +41,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+
+      # WebKitGTK for `cargo test` of apps/desktop-tauri; Xvfb for Electron E2E.
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev xvfb
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop-tauri/src-tauri
 
       - run: pnpm install --frozen-lockfile
 
@@ -46,10 +63,37 @@ jobs:
           restore-keys: |
             nx-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
-      - uses: nrwl/nx-set-shas@v4
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/e2e
 
-      - run: pnpm format:check
-      - run: pnpm exec nx affected -t lint typecheck test build build-storybook
+      - name: Run gates and render report
+        shell: bash
+        run: |
+          mkdir -p .qualitygate-ci
+          set +e
+          xvfb-run -a pnpm exec qualitygate run --json --no-live > .qualitygate-ci/result.json
+          status=$?
+          set -e
+          printf '%s\n' "$status" > .qualitygate-ci/exit-code
+          pnpm exec qualitygate report --input .qualitygate-ci/result.json --output .qualitygate-ci/report.md
+          pnpm exec qualitygate report --input .qualitygate-ci/result.json --output .qualitygate-ci/report.sarif --sarif
+          exit "$status"
+
+      - if: always()
+        shell: bash
+        run: |
+          if [ -f .qualitygate-ci/report.md ]; then cat .qualitygate-ci/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualitygate-report
+          include-hidden-files: true
+          path: |
+            .qualitygate-ci/
+            .qualitygate/
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
@@ -57,3 +101,80 @@ jobs:
           name: storybook-static
           path: apps/storybook/storybook-static
           if-no-files-found: ignore
+
+  publish:
+    name: Publish QualityGate result
+    needs: check
+    if: ${{ always() && needs.check.result != 'cancelled' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      # Publication runs trusted base-branch code, never code from the pull request.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Is QualityGate on the base branch?
+        id: base
+        shell: bash
+        run: |
+          if [ -f tools/qualitygate-toolbox-0.1.0.tgz ]; then echo "ready=true" >> "$GITHUB_OUTPUT";
+          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::QualityGate is not on the base branch yet; publishing starts after this is merged."; fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.base.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.base.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        if: steps.base.outputs.ready == 'true'
+      - uses: actions/download-artifact@v4
+        if: steps.base.outputs.ready == 'true'
+        with:
+          name: qualitygate-report
+          path: incoming
+
+      - name: Set the commit status
+        if: steps.base.outputs.ready == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_REPOSITORY: ${{ github.repository }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          pnpm exec qualitygate status --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
+          --head "$PR_HEAD" --report-url "$REPORT_URL" --input incoming/.qualitygate-ci/result.json --write --json
+
+      # Opt-in: set the repository variable QUALITYGATE_PR_MODE to "description"
+      # (managed block in the PR body) or "comment" (sticky comment).
+      - name: Update the managed description block
+        if: ${{ steps.base.outputs.ready == 'true' && vars.QUALITYGATE_PR_MODE == 'description' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_REPOSITORY: ${{ github.repository }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          pnpm exec qualitygate pr --provider github --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
+          --number "$PR_NUMBER" --head "$PR_HEAD" --input incoming/.qualitygate-ci/result.json --write --json
+      - name: Update the sticky comment
+        if: ${{ steps.base.outputs.ready == 'true' && vars.QUALITYGATE_PR_MODE == 'comment' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_REPOSITORY: ${{ github.repository }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          pnpm exec qualitygate comment --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
+          --number "$PR_NUMBER" --head "$PR_HEAD" --report-url "$REPORT_URL"
+          --input incoming/.qualitygate-ci/result.json --write --json

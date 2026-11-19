@@ -21,7 +21,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "g:component": "nx g @nt-ui/workspace-tools:component",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "gate": "qualitygate run",
+    "gate:ui": "qualitygate ui"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -40,12 +42,14 @@
     "lint-staged": "^17.6.1",
     "nx": "24.0.6",
     "prettier": "^3.10.1",
+    "qualitygate-toolbox": "file:tools/qualitygate-toolbox-0.1.0.tgz",
     "simple-git-hooks": "^2.14.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.73.0"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm exec lint-staged"
+    "pre-commit": "pnpm exec lint-staged",
+    "pre-push": "pnpm exec qualitygate run --gate format --gate lint --gate typecheck --gate tests --no-live"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

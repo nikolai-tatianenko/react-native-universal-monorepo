@@ -9,3 +9,7 @@ src-tauri
 .output
 .wxt
 out
+.qualitygate
+.qualitygate-ci
+test-results
+playwright-report
