@@ -11,15 +11,17 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint ."
   },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@nx/devkit": "24.0.6"
+  },
   "nx": {
     "name": "workspace-tools",
     "tags": [
       "type:tool",
       "scope:infra"
     ]
-  },
-  "devDependencies": {
-    "@nx/devkit": "24.0.6",
-    "vitest": "^4.1.12"
   }
 }

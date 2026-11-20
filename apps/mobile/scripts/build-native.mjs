@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * Native build used by the Nx targets `mobile:build-android` / `mobile:build-ios`
+ * (and by the manual "Native builds" workflow). Compiles the C++ TurboModule
+ * and the Swift/Kotlin Expo module into an installable app.
+ *
+ *   node scripts/build-native.mjs android|ios
+ *
+ * Environment:
+ *   NATIVE_VARIANT  Debug (default) | Release
+ *   ANDROID_ABIS    default "arm64-v8a,x86_64" (CI uses x86_64 only)
+ *
+ * Output: dist-native/<platform>/ (APK, or the simulator .app)
+ */
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const platform = process.argv[2];
+const variant = process.env.NATIVE_VARIANT === 'Release' ? 'Release' : 'Debug';
+const out = join(root, 'dist-native', platform ?? '');
+
+function run(command, args, cwd = root) {
+  console.log(`\n$ ${command} ${args.join(' ')}`);
+  execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: '1' } });
+}
+
+function fail(message) {
+  console.error(`\n✖ ${message}`);
+  process.exit(1);
+}
+
+if (platform !== 'android' && platform !== 'ios') fail('usage: build-native.mjs android|ios');
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+if (platform === 'android') {
+  if (!process.env.ANDROID_HOME && !process.env.ANDROID_SDK_ROOT) {
+    fail('Android SDK not found: set ANDROID_HOME (Android Studio → SDK Manager shows the path).');
+  }
+  run('pnpm', ['exec', 'expo', 'prebuild', '--platform', 'android', '--no-install', '--clean']);
+  const abis = process.env.ANDROID_ABIS ?? 'arm64-v8a,x86_64';
+  const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
+  run(
+    gradlew,
+    [`assemble${variant}`, `-PreactNativeArchitectures=${abis}`, '--no-daemon'],
+    join(root, 'android'),
+  );
+  const apkDir = join(root, 'android/app/build/outputs/apk', variant.toLowerCase());
+  for (const file of readdirSync(apkDir).filter((f) => f.endsWith('.apk'))) {
+    cpSync(join(apkDir, file), join(out, file));
+  }
+} else {
+  if (process.platform !== 'darwin') fail('iOS builds need macOS with Xcode and CocoaPods.');
+  run('pnpm', ['exec', 'expo', 'prebuild', '--platform', 'ios', '--clean']);
+  run('xcodebuild', [
+    '-workspace',
+    'ios/ntui.xcworkspace',
+    '-scheme',
+    'ntui',
+    '-configuration',
+    variant,
+    '-sdk',
+    'iphonesimulator',
+    '-destination',
+    'generic/platform=iOS Simulator',
+    '-derivedDataPath',
+    'ios/build',
+    'CODE_SIGNING_ALLOWED=NO',
+    'build',
+  ]);
+  const app = join(root, `ios/build/Build/Products/${variant}-iphonesimulator/ntui.app`);
+  if (!existsSync(app)) fail(`Expected ${app}`);
+  cpSync(app, join(out, 'ntui.app'), { recursive: true });
+}
+
+console.log(`\n✔ ${platform} ${variant} build → ${out}`);

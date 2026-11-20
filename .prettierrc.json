@@ -2,5 +2,9 @@
   "singleQuote": true,
   "semi": true,
   "printWidth": 100,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./packages/tailwind-config/web.css",
+  "tailwindFunctions": ["tv", "cn"],
+  "tailwindAttributes": ["className", "contentContainerClassName", "labelClassName"]
 }

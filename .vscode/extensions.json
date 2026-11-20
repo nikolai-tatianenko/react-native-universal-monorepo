@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "nrwl.angular-console",
+    "editorconfig.editorconfig",
+    "expo.vscode-expo-tools",
+    "rust-lang.rust-analyzer",
+    "tauri-apps.tauri-vscode",
+    "xaver.clang-format",
+    "ms-playwright.playwright",
+    "vitest.explorer"
+  ]
+}

@@ -44,7 +44,11 @@
     "prebuild": "expo prebuild --clean",
     "export": "expo export --platform ios --platform android --platform web --output-dir dist",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build-android": "node scripts/build-native.mjs android",
+    "build-ios": "node scripts/build-native.mjs ios",
+    "eas-android": "pnpm dlx eas-cli@27 build --platform android --profile preview --non-interactive",
+    "eas-ios": "pnpm dlx eas-cli@27 build --platform ios --profile preview --non-interactive"
   },
   "nx": {
     "name": "mobile",
@@ -64,6 +68,48 @@
         ],
         "outputs": [
           "{projectRoot}/dist"
+        ]
+      },
+      "build-android": {
+        "cache": true,
+        "dependsOn": [
+          "^build"
+        ],
+        "inputs": [
+          "default",
+          "^production",
+          "{projectRoot}/app.json",
+          "{workspaceRoot}/pnpm-lock.yaml",
+          {
+            "env": "NATIVE_VARIANT"
+          },
+          {
+            "env": "ANDROID_ABIS"
+          }
+        ],
+        "outputs": [
+          "{projectRoot}/dist-native/android"
+        ]
+      },
+      "build-ios": {
+        "cache": true,
+        "dependsOn": [
+          "^build"
+        ],
+        "inputs": [
+          "default",
+          "^production",
+          "{projectRoot}/app.json",
+          "{workspaceRoot}/pnpm-lock.yaml",
+          {
+            "env": "NATIVE_VARIANT"
+          },
+          {
+            "env": "ANDROID_ABIS"
+          }
+        ],
+        "outputs": [
+          "{projectRoot}/dist-native/ios"
         ]
       }
     }

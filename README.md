@@ -1,10 +1,14 @@
 # nt-ui: universal design system monorepo
 
-One set of **design tokens** and **components** for **iOS, Android, web, Electron, Tauri and browser
-extensions**, in an **Nx** monorepo with Tailwind CSS on the web and NativeWind on React Native.
+One set of **design tokens**, one **component library** and one **capability API** for **iOS, Android,
+web (Vite · Next.js · Rsbuild), Electron, Tauri and browser extensions**. Built as an **Nx**
+monorepo with Tailwind CSS v4 on the web, NativeWind v5 on React Native, and native modules written
+in C++, Swift, Kotlin and Rust.
+
+![The shared screen in dark mode: device lab and component gallery](docs/screenshots/showcase-dark.png)
 
 ```tsx
-// The same code renders natively on iOS/Android and as DOM on every web target.
+// One component tree, rendered natively on iOS/Android and as DOM everywhere else.
 <Card>
   <CardHeader>
     <CardTitle>Sign in</CardTitle>
@@ -17,64 +21,138 @@ extensions**, in an **Nx** monorepo with Tailwind CSS on the web and NativeWind 
 </Card>
 ```
 
+## What's inside
+
+| Area                | What it does                                                                                                            | Proof                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Tokens**          | W3C DTCG JSON → Style Dictionary v5 → Tailwind v4 `@theme`, light/dark CSS variables (web + native), typed JS           | WCAG AA contrast test on every semantic pair                    |
+| **Styling**         | Tailwind v4 (web) and NativeWind v5 / react-native-css (native) from one theme; the same `className` everywhere         | Contract tests compile both entries; E2E checks computed colors |
+| **UI kit**          | 12 accessible components on React Native primitives with `tailwind-variants`                                            | 28 Vitest tests through react-native-web                        |
+| **Storybook**       | react-native-web + Vite, a11y and theme addons, plus a custom **Canvas board** addon                                    | E2E on the board                                                |
+| **Platform bridge** | `getDeviceInfo`, `sha256`, `haptic`: C++ TurboModule, Expo Module (Swift/Kotlin), Electron IPC, Tauri (Rust), WebCrypto | Same known-answer vectors in TS, C++, Rust, Node, WebCrypto     |
+| **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + E2E (21 tests)                                         |
+| **Quality**         | Strict TS, type-aware ESLint, Prettier, module boundaries, git hooks, **QualityGate** PASS/BLOCK                        | `pnpm gate`                                                     |
+| **Caching**         | Nx local cache; optional remote cache (Nx Cloud or the bundled self-hosted server)                                      | Verified 12/12 remote hits                                      |
+
 ## Architecture
 
 ```mermaid
 flowchart TD
-  T["@nt-ui/tokens<br/>W3C DTCG JSON → Style Dictionary"] -->|theme.css · colors.*.css · typed JS| C["@nt-ui/tailwind-config<br/>web.css · native.css"]
+  T["@nt-ui/tokens<br/>DTCG → Style Dictionary"] --> C["@nt-ui/tailwind-config<br/>web.css · native.css"]
   T --> U
-  C --> U["@nt-ui/ui<br/>components on RN primitives + tailwind-variants"]
-  U --> SB["apps/storybook<br/>(react-native-web + Vite)"]
-  U -. phase 4-7 .-> W["Vite · Next.js · Rsbuild"]
-  U -. phase 5 .-> M["Expo (iOS / Android)<br/>NativeWind v5"]
-  U -. phase 7 .-> D["Electron · Tauri · Browser extension"]
-  P["@nt-ui/platform<br/>one TS API, per-platform impl"] -. phase 6 .-> N["TurboModules (C++/Swift/Kotlin)<br/>Fabric view · Expo module"]
+  C --> U["@nt-ui/ui<br/>RN primitives + tailwind-variants"]
+  U --> A["@nt-ui/app<br/>shared screens"]
+  P["@nt-ui/platform<br/>one capability API"] --> A
+  NC["@nt-ui/native-crypto<br/>C++ TurboModule"] --> P
+  ND["@nt-ui/native-device<br/>Expo Module · Swift/Kotlin"] --> P
+  A --> W["Vite · Next.js · Rsbuild"]
+  A --> M["Expo: iOS · Android · web"]
+  A --> D["Electron · Tauri"]
+  A --> X["WXT extension"]
+  U --> SB["Storybook + Canvas board"]
 ```
-
-| Layer      | How it works                                                                                                                                                                                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tokens     | [W3C DTCG](https://www.designtokens.org/) JSON → Style Dictionary v5 → Tailwind v4 `@theme`, CSS variables for light/dark, typed JS (px numbers for RN). A **WCAG AA contrast test** guards every semantic pair.                                                                                 |
-| Styling    | **Web:** Tailwind v4. **Native:** NativeWind v5 / react-native-css ([Expo guide](https://docs.expo.dev/guides/tailwind/)). Both import the same token theme, so `bg-primary` means the same thing everywhere. Platform variants (`web:`, `ios:`, `android:`, `native:`) behave the same on both. |
-| Components | Built on `react-native-css/components/*` primitives, so `className` works on native and on the web through react-native-web **without a Babel plugin**. Variants via `tailwind-variants`, text styles flow to labels through `TextClassContext` (RN has no CSS inheritance).                     |
-| Theming    | Semantic colors are CSS variables. Web: `data-theme` on `<html>` (or any subtree). Native: `Appearance`. One API: `setColorScheme('dark' \| 'light' \| 'system')`.                                                                                                                               |
-
-## Workspace
 
 ```
 apps/
-  storybook/            Component catalog (react-native-web + Vite), a11y + theme addons
+  web-vite/  web-next/  web-rsbuild/   Web targets (react-native-web)
+  mobile/                              Expo SDK 58, New Architecture, expo-router, NativeWind v5
+  desktop-electron/                    electron-vite, sandboxed preload bridge
+  desktop-tauri/                       Tauri v2, Rust commands
+  extension/                           WXT, Manifest V3 popup
+  storybook/                           Component catalog
+  e2e/                                 Playwright against production builds
 packages/
-  tokens/               DTCG source → theme.css, colors.web.css, colors.native.css, index.js/.d.ts
-  tailwind-config/      web.css (browsers, Electron, Tauri, extensions) · native.css (NativeWind)
-  ui/                   Avatar · Badge · Button · Card · Heading · Input · Label · Separator ·
-                        Spinner · Stack · Switch · Text, plus the theme API
+  tokens/  tailwind-config/  ui/  app/  platform/
+  native/crypto/                       C++ TurboModule (codegen spec, shared C++ core)
+  native/device/                       Expo Module (Swift + Kotlin) + native gradient view
+  storybook-addon-canvas/              Storybook "Canvas board" addon
 tools/
-  workspace-tools/      Local Nx plugin: `component` generator
-  nx-cache-server/      Zero-dependency self-hosted Nx remote cache (read/write tokens)
-docs/                   Remote cache guide, architecture decision records
+  workspace-tools/                     Nx plugin: component generator
+  nx-cache-server/                     Self-hosted Nx remote cache
 ```
 
-Module boundaries are enforced with Nx tags (`type:app → type:ui → type:tokens`, see
-[`eslint.config.mjs`](./eslint.config.mjs)).
+Module boundaries are enforced by Nx tags: `type:app → feature → ui / platform → native / tokens`.
+See [`eslint.config.mjs`](./eslint.config.mjs).
+
+## Highlights
+
+### One capability API, five native implementations
+
+`getPlatform().sha256(text)` answers from whatever the host offers, and the UI shows which one did:
+
+| Host                          | Implementation                                                        |
+| ----------------------------- | --------------------------------------------------------------------- |
+| iOS / Android                 | **Pure C++ TurboModule** (one implementation for both, sync over JSI) |
+| Tauri                         | Rust `#[tauri::command]`                                              |
+| Electron                      | Node `crypto` over a typed, sandboxed IPC bridge                      |
+| Browser / Next.js / extension | WebCrypto                                                             |
+| Expo Go / tests               | TypeScript fallback                                                   |
+
+![Tauri desktop app: the hash computed by the Rust command](docs/screenshots/tauri-desktop.png)
+
+### Storybook Canvas board
+
+A custom addon (`packages/storybook-addon-canvas`) that renders **every story at once** on a
+pannable, zoomable board:
+
+- light and dark side by side
+- phone, tablet and desktop widths
+- filter, fit and keyboard zoom
+- click through to any story
+
+![Canvas board: every component in light and dark](docs/screenshots/canvas-board.png)
+
+### Server-rendered react-native-web
+
+Next.js streams react-native-web's styles into the SSR HTML, so the page is fully styled before
+hydration (tested with JavaScript disabled).
+
+![Next.js with JavaScript disabled](docs/screenshots/next-ssr.png)
 
 ## Getting started
 
-Requirements: Node 22+, pnpm 10 (`corepack enable`).
+Requirements: Node 22+ and pnpm 10 (`corepack enable`). The desktop and native apps also need
+their own toolchains:
+
+- Rust and WebKitGTK for Tauri
+- Xcode or the Android SDK for `expo run:*`
 
 ```bash
 pnpm install
 ```
 
 ```bash
-pnpm storybook        # http://localhost:6006
+pnpm storybook                         # http://localhost:6006
 ```
 
 ```bash
-pnpm check            # lint + typecheck + test + build, all projects
+pnpm exec nx run web-vite:dev          # or web-next, web-rsbuild
 ```
 
 ```bash
-pnpm affected         # only what changed vs main
+pnpm exec nx run mobile:start          # Expo dev server
+```
+
+```bash
+pnpm exec nx run desktop-electron:dev
+```
+
+```bash
+pnpm --filter @nt-ui/desktop-tauri app:dev   # tauri dev (Rust + Vite)
+```
+
+```bash
+pnpm exec nx run extension:dev
+```
+
+Checks:
+
+```bash
+pnpm gate            # QualityGate: format, lint, typecheck, tests, build, e2e → PASS/BLOCK
+```
+
+```bash
+pnpm check           # the same via Nx (lint + typecheck + test + build)
 ```
 
 ```bash
@@ -82,43 +160,56 @@ pnpm g:component Tooltip   # scaffold component + test + story + export
 ```
 
 ```bash
-pnpm graph            # interactive project graph
+pnpm graph           # interactive project graph
 ```
+
+## Quality and CI
+
+- **TypeScript:** strict, with `noUncheckedIndexedAccess`, `noImplicitReturns` and friends.
+- **ESLint:** `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, React rules, Nx module
+  boundaries and `@nx/dependency-checks` (every import declared in its `package.json`).
+- **Prettier:** includes `prettier-plugin-tailwindcss`, which sorts classes in `className`, `tv()` and
+  `cn()`.
+- **Native code:** `rustfmt` + `clippy -D warnings` (Tauri), `clang-format` (C++ / Objective-C++), and
+  `swift-format` (Swift, in the iOS build).
+- **Git hooks:** pre-commit runs `lint-staged`; pre-push runs the fast QualityGate gates.
+- **QualityGate** ([docs](docs/quality-gates.md)) is the single PASS/BLOCK decision for developers,
+  CI and AI agents (MCP, `.mcp.json`).
+- **CI/CD is manual-only.** Every workflow (CI, native builds, release) runs only through
+  `workflow_dispatch`. Native builds are Nx targets (`mobile:build-android`, `mobile:build-ios`) you
+  can also run locally. See **[docs/manual-runs.md](docs/manual-runs.md)**.
+- **Editor:** `.vscode/` recommends the ESLint, Prettier, Tailwind, Nx, Expo, rust-analyzer and
+  clang-format extensions, with format-on-save.
 
 ## Caching
 
-Every `lint`, `typecheck`, `test`, `build` and `build-storybook` task is cached.
-
-- **Local cache:** on by default in `.nx/cache` (5 GB cap). A full no-op run of the workspace
-  takes under a second. CI also persists it with `actions/cache`.
-- **Remote cache:** optional. Add it with two environment variables, using Nx Cloud or the bundled
-  self-hosted server. See **[docs/remote-cache.md](./docs/remote-cache.md)**.
-
-```bash
-# .env (git-ignored), loaded automatically by Nx
-NX_SELF_HOSTED_REMOTE_CACHE_SERVER=https://nx-cache.example.com
-NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=<read-only token>
-```
-
-## Roadmap
-
-| Phase | Scope                                                                                                  | Status |
-| ----- | ------------------------------------------------------------------------------------------------------ | ------ |
-| 1     | Nx + pnpm foundation, local/remote cache, lint/format, CI                                              | ✅     |
-| 2     | Token pipeline, Tailwind/NativeWind presets, light/dark                                                | ✅     |
-| 3     | UI kit v1, Storybook, tests, Nx component generator                                                    | ✅     |
-| 4     | Web targets: Vite, Next.js (App Router), Rsbuild/Rspack                                                |        |
-| 5     | Expo app (New Architecture, expo-router, NativeWind)                                                   |        |
-| 6     | Native modules: C++ TurboModule, Swift/Kotlin TurboModule, Fabric view, Expo module; `platform` bridge |        |
-| 7     | Electron (IPC), Tauri v2 (Rust commands), browser extension (WXT)                                      |        |
-| 8     | E2E (Playwright, Maestro), deployed Storybook, `nx release` publishing                                 |        |
+- **Local:** `.nx/cache`, on by default; a fully cached run of the workspace takes about a second.
+  CI persists it with `actions/cache`.
+- **Remote** (optional): set `NX_SELF_HOSTED_REMOTE_CACHE_SERVER` and
+  `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN`. Use Nx Cloud or the bundled `tools/nx-cache-server`,
+  which has read/write tokens and immutable entries to mitigate CVE-2025-36852.
+  See [docs/remote-cache.md](docs/remote-cache.md).
 
 ## Decisions
 
-- [ADR 0001: Nx + pnpm (hoisted)](./docs/adr/0001-nx-pnpm-hoisted.md)
-- [ADR 0002: React Native primitives as the universal component base](./docs/adr/0002-rn-primitives.md)
-- [ADR 0003: Tokens in W3C DTCG with Style Dictionary](./docs/adr/0003-design-tokens.md)
-- [ADR 0004: NativeWind v5 + Tailwind v4, and the lightningcss pin](./docs/adr/0004-nativewind-v5.md)
+- [0001 Nx + pnpm (hoisted), just-in-time packages](docs/adr/0001-nx-pnpm-hoisted.md)
+- [0002 React Native primitives as the universal base](docs/adr/0002-rn-primitives.md)
+- [0003 Design tokens in W3C DTCG](docs/adr/0003-design-tokens.md)
+- [0004 NativeWind v5 + Tailwind v4, lightningcss pin](docs/adr/0004-nativewind-v5.md)
+- [0005 Utilities beat react-native-web resets in any order](docs/adr/0005-web-cascade.md)
+- [0006 One capability API, a native implementation per runtime](docs/adr/0006-platform-bridge.md)
+
+## Status
+
+| Area                                                                 | State                                                                                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                              |
+| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                 |
+| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                      |
+| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                           |
+| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                  |
+| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Implemented; codegen + C++ core tested locally; native compile runs in CI (Android on PRs, iOS on demand) |
+| Publishing to npm                                                    | Configured (`nx release`); needs an `NPM_TOKEN` secret                                                    |
 
 ## License
 

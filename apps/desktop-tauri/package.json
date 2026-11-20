@@ -11,23 +11,10 @@
     "app:build": "tauri build",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint ."
-  },
-  "nx": {
-    "name": "desktop-tauri",
-    "tags": [
-      "type:app",
-      "platform:desktop"
-    ],
-    "targets": {
-      "test": {
-        "dependsOn": [],
-        "inputs": [
-          "{projectRoot}/src-tauri/src/**/*",
-          "{projectRoot}/src-tauri/Cargo.toml"
-        ]
-      }
-    }
+    "lint": "eslint .",
+    "format": "cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "format-check": "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+    "lint-native": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings"
   },
   "dependencies": {
     "@nt-ui/app": "workspace:*",
@@ -46,5 +33,36 @@
     "react-native": "0.88.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.8"
+  },
+  "nx": {
+    "name": "desktop-tauri",
+    "tags": [
+      "type:app",
+      "platform:desktop"
+    ],
+    "targets": {
+      "test": {
+        "dependsOn": [],
+        "inputs": [
+          "{projectRoot}/src-tauri/src/**/*",
+          "{projectRoot}/src-tauri/Cargo.toml"
+        ]
+      },
+      "format-check": {
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/src-tauri/src/**/*"
+        ]
+      },
+      "lint-native": {
+        "cache": true,
+        "dependsOn": [],
+        "inputs": [
+          "{projectRoot}/src-tauri/src/**/*",
+          "{projectRoot}/src-tauri/Cargo.toml",
+          "{projectRoot}/src-tauri/Cargo.lock"
+        ]
+      }
+    }
   }
 }

@@ -27,13 +27,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint ."
   },
-  "nx": {
-    "name": "app",
-    "tags": [
-      "type:feature",
-      "scope:shared"
-    ]
-  },
   "dependencies": {
     "@nt-ui/platform": "workspace:*",
     "@nt-ui/tokens": "workspace:*",
@@ -50,5 +43,21 @@
     "react-native-css": "3.1.0-rc.1",
     "react-native-web": "~0.21.4",
     "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.81"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "nx": {
+    "name": "app",
+    "tags": [
+      "type:feature",
+      "scope:shared"
+    ]
   }
 }

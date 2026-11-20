@@ -53,6 +53,14 @@
     "react-native": ">=0.81",
     "react-native-css": ">=3.1.0-rc.1"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikolai-tatianenko/react-native-universal-monorepo.git",
+    "directory": "packages/ui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "nx": {
     "name": "ui",
     "tags": [

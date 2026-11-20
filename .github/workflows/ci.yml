@@ -1,12 +1,32 @@
-name: CI
+name: CI (manual)
 
-# QualityGate is the single PASS/BLOCK decision: it runs the same gates as
-# `pnpm gate` locally, the pre-push hook and AI agents over MCP
-# (.qualitygate.yml). The publisher job reports it on the pull request.
+# Manual only: Actions → "CI (manual)" → Run workflow, or
+#   gh workflow run ci.yml --ref <branch> -f gates=all
+# QualityGate is the single PASS/BLOCK decision. It runs the same gates as
+# `pnpm gate` locally and as AI agents over MCP (.qualitygate.yml).
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      gates:
+        description: 'Gates to run: "all" or a comma list (format,lint,typecheck,tests,build,e2e)'
+        default: all
+        type: string
+      publish-status:
+        description: Set a commit status with the decision on the selected commit
+        default: false
+        type: boolean
+      pr-number:
+        description: 'Optional PR number: report there too (needs repository variable QUALITYGATE_PR_MODE = description | comment)'
+        default: ''
+        type: string
+      write-cache:
+        description: Upload results to the remote Nx cache (uses NX_CACHE_WRITE_TOKEN; use only on trusted branches)
+        default: false
+        type: boolean
+      upload-storybook:
+        description: Upload the built Storybook as an artifact
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -21,8 +41,8 @@ env:
   # Optional remote cache (see docs/remote-cache.md). When the repository
   # variable is unset, Nx silently falls back to the local cache.
   NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ vars.NX_CACHE_SERVER }}
-  # CREEP mitigation: only trusted pushes to main may write; PRs read only.
-  NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ github.event_name == 'push' && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}
+  # CREEP mitigation: read-only unless the person running it opts in to writing.
+  NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ inputs.write-cache && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}
 
 jobs:
   check:
@@ -42,12 +62,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # WebKitGTK for `cargo test` of apps/desktop-tauri; Xvfb for Electron E2E.
+      # WebKitGTK for the Tauri Rust crate; Xvfb for Electron E2E.
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
-            libayatana-appindicator3-dev librsvg2-dev xvfb
+            libayatana-appindicator3-dev librsvg2-dev xvfb clang-format
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -69,10 +89,17 @@ jobs:
 
       - name: Run gates and render report
         shell: bash
+        env:
+          GATES: ${{ inputs.gates }}
         run: |
+          args=()
+          if [ -n "$GATES" ] && [ "$GATES" != "all" ]; then
+            IFS=',' read -ra selected <<< "$GATES"
+            for gate in "${selected[@]}"; do args+=(--gate "$(echo "$gate" | xargs)"); done
+          fi
           mkdir -p .qualitygate-ci
           set +e
-          xvfb-run -a pnpm exec qualitygate run --json --no-live > .qualitygate-ci/result.json
+          xvfb-run -a pnpm exec qualitygate run "${args[@]}" --json --no-live > .qualitygate-ci/result.json
           status=$?
           set -e
           printf '%s\n' "$status" > .qualitygate-ci/exit-code
@@ -96,7 +123,7 @@ jobs:
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
+        if: inputs.upload-storybook
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
@@ -105,76 +132,59 @@ jobs:
   publish:
     name: Publish QualityGate result
     needs: check
-    if: ${{ always() && needs.check.result != 'cancelled' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ always() && needs.check.result != 'cancelled' && (inputs.publish-status || inputs.pr-number != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
       statuses: write
     steps:
-      # Publication runs trusted base-branch code, never code from the pull request.
+      # A manual run is started by a maintainer, so the selected ref is trusted.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-
-      - name: Is QualityGate on the base branch?
-        id: base
-        shell: bash
-        run: |
-          if [ -f tools/qualitygate-toolbox-0.1.0.tgz ]; then echo "ready=true" >> "$GITHUB_OUTPUT";
-          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::QualityGate is not on the base branch yet; publishing starts after this is merged."; fi
-
       - uses: pnpm/action-setup@v4
-        if: steps.base.outputs.ready == 'true'
       - uses: actions/setup-node@v4
-        if: steps.base.outputs.ready == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-        if: steps.base.outputs.ready == 'true'
       - uses: actions/download-artifact@v4
-        if: steps.base.outputs.ready == 'true'
         with:
           name: qualitygate-report
           path: incoming
 
       - name: Set the commit status
-        if: steps.base.outputs.ready == 'true'
+        if: inputs.publish-status
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_REPOSITORY: ${{ github.repository }}
-          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD: ${{ github.sha }}
           REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
-          pnpm exec qualitygate status --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
-          --head "$PR_HEAD" --report-url "$REPORT_URL" --input incoming/.qualitygate-ci/result.json --write --json
+          pnpm exec qualitygate status --repository "$REPOSITORY" --head-repository "$REPOSITORY"
+          --head "$HEAD" --report-url "$REPORT_URL" --input incoming/.qualitygate-ci/result.json --write --json
 
-      # Opt-in: set the repository variable QUALITYGATE_PR_MODE to "description"
-      # (managed block in the PR body) or "comment" (sticky comment).
-      - name: Update the managed description block
-        if: ${{ steps.base.outputs.ready == 'true' && vars.QUALITYGATE_PR_MODE == 'description' }}
+      - name: Update the managed PR description block
+        if: ${{ inputs.pr-number != '' && vars.QUALITYGATE_PR_MODE == 'description' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_REPOSITORY: ${{ github.repository }}
-          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+          HEAD: ${{ github.sha }}
         run: >-
-          pnpm exec qualitygate pr --provider github --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
-          --number "$PR_NUMBER" --head "$PR_HEAD" --input incoming/.qualitygate-ci/result.json --write --json
-      - name: Update the sticky comment
-        if: ${{ steps.base.outputs.ready == 'true' && vars.QUALITYGATE_PR_MODE == 'comment' }}
+          pnpm exec qualitygate pr --provider github --repository "$REPOSITORY" --head-repository "$REPOSITORY"
+          --number "$PR_NUMBER" --head "$HEAD" --input incoming/.qualitygate-ci/result.json --write --json
+
+      - name: Update the sticky PR comment
+        if: ${{ inputs.pr-number != '' && vars.QUALITYGATE_PR_MODE == 'comment' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_REPOSITORY: ${{ github.repository }}
-          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+          HEAD: ${{ github.sha }}
           REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
-          pnpm exec qualitygate comment --repository "$PR_REPOSITORY" --head-repository "$PR_HEAD_REPOSITORY"
-          --number "$PR_NUMBER" --head "$PR_HEAD" --report-url "$REPORT_URL"
+          pnpm exec qualitygate comment --repository "$REPOSITORY" --head-repository "$REPOSITORY"
+          --number "$PR_NUMBER" --head "$HEAD" --report-url "$REPORT_URL"
           --input incoming/.qualitygate-ci/result.json --write --json

@@ -12,21 +12,29 @@ chrome:
   noSandbox: false
   launchTimeoutMs: 10000
 gates:
+  # Prettier (+ Tailwind class order) and native formatters: rustfmt, clang-format.
   - id: format
     type: command
     run: pnpm run format:check
     fix: pnpm run format
+    timeoutMs: 300000
 
   # Type-aware ESLint over the whole workspace in one process (every project's
   # tsconfig is loaded), so it gets a larger heap; findings carry file and line.
   - id: lint
     type: command
     run: >-
-      mkdir -p .qualitygate/node &&
+      mkdir -p .qualitygate/node && pnpm --filter @nt-ui/tokens build &&
       NODE_OPTIONS=--max-old-space-size=6144 pnpm exec eslint . --format json --output-file .qualitygate/node/eslint.json
     report: { format: eslint-json, path: .qualitygate/node/eslint.json }
     fix: pnpm exec eslint . --fix
     timeoutMs: 600000
+
+  # Native linters: clippy (Rust, warnings are errors).
+  - id: lint-native
+    type: command
+    run: pnpm exec nx run-many -t lint-native --output-style=static
+    timeoutMs: 900000
 
   - id: typecheck
     type: command
