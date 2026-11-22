@@ -62,6 +62,16 @@
           "{projectRoot}/src-tauri/Cargo.toml",
           "{projectRoot}/src-tauri/Cargo.lock"
         ]
+      },
+      "app:dev": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "app:build": {
+        "dependsOn": [
+          "^build"
+        ]
       }
     }
   }

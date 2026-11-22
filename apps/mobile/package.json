@@ -111,6 +111,21 @@
         "outputs": [
           "{projectRoot}/dist-native/ios"
         ]
+      },
+      "ios": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "android": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "web": {
+        "dependsOn": [
+          "^build"
+        ]
       }
     }
   }

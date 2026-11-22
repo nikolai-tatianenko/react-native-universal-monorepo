@@ -49,6 +49,11 @@ an item is done only when it has been **run and verified**, not when it merely c
       `95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3`, a Hermes engine, the
       native gradient, and working light/dark.
   - _Done when:_ screenshots are in `docs/screenshots/`.
+- [ ] **The Android showcase screen is blank.** Seen on 2026-11-21 on a Pixel 10 Pro Fold API 34
+      emulator (debug build): JS runs and the views mount, but the root `ScrollView` is laid out
+      with height 0. Likely cause (unconfirmed): `className` on the third-party `SafeAreaView` in
+      `apps/mobile/app/index.tsx` is not mapped on native, so `flex-1` is lost.
+  - _Done when:_ the screen renders on that emulator and iOS is checked for the same.
 - [ ] **Maestro runtime E2E.** Add `apps/mobile/.maestro/device-lab.yaml`, the Nx targets
       `mobile:e2e-android` / `mobile:e2e-ios`, and an optional `e2e` input in `native.yml`
       (emulator runner).

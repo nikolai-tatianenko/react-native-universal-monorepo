@@ -67,6 +67,7 @@ packages/
   native/device/                       Expo Module (Swift + Kotlin) + native gradient view
   storybook-addon-canvas/              Storybook "Canvas board" addon
 tools/
+  dashboard/                           Terminal dashboard (`pnpm dash`): run and build every app
   workspace-tools/                     Nx plugin: component generator
   nx-cache-server/                     Self-hosted Nx remote cache
 ```
@@ -119,6 +120,10 @@ their own toolchains:
 
 ```bash
 pnpm install
+```
+
+```bash
+pnpm dash                              # every app on one screen: run, build, logs (mouse or keys)
 ```
 
 ```bash

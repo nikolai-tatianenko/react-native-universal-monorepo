@@ -7,6 +7,7 @@ your machine or from a manual GitHub Actions dispatch.
 
 | What                                                                      | Command                                                                      |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Run and build every app from one screen (mouse or keys)                   | `pnpm dash`                                                                  |
 | Full PASS/BLOCK decision (same as CI)                                     | `pnpm gate`                                                                  |
 | One gate                                                                  | `pnpm exec qualitygate run --gate lint`                                      |
 | Dashboard                                                                 | `pnpm gate:ui`                                                               |

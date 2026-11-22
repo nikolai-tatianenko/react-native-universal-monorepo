@@ -172,6 +172,10 @@ storybook-static/
 next-env.d.ts
 *.tsbuildinfo
 
+# Gradle output of the native modules
+packages/native/*/android/build/
+packages/native/*/android/.cxx/
+
 # QualityGate run output and CI evidence
 .qualitygate/
 .qualitygate-ci/

@@ -1,0 +1,37 @@
+{
+  "name": "@nt-ui/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Terminal dashboard (Ink) to run and build every app, with mouse support.",
+  "type": "module",
+  "scripts": {
+    "start": "NODE_ENV=production node --import @swc-node/register/esm-register src/main.tsx",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "nx": {
+    "name": "dashboard",
+    "tags": [
+      "type:tool",
+      "scope:infra"
+    ],
+    "targets": {
+      "start": {
+        "dependsOn": []
+      },
+      "test": {
+        "dependsOn": []
+      }
+    }
+  },
+  "dependencies": {
+    "ink": "8.0.0",
+    "react": "19.3.0",
+    "string-width": "8.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "vitest": "^4.1.12"
+  }
+}
