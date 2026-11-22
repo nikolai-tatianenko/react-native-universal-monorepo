@@ -39,7 +39,7 @@ From **Actions → workflow → Run workflow**, or with the GitHub CLI:
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `CI (manual)`            | QualityGate: all gates or a selection; optional commit status / PR report / remote-cache write / Storybook artifact | `gh workflow run ci.yml --ref <branch> -f gates=all`                    |
 | `Native builds (manual)` | `mobile:build-android` and/or `mobile:build-ios` (Debug or Release), artifacts uploaded                             | `gh workflow run native.yml --ref <branch> -f android=true -f ios=true` |
-| `Release`                | `nx release` (dry run by default)                                                                                   | `gh workflow run release.yml -f dry-run=false`                          |
+| `Release`                | `nx release` (dry run by default; a real one only from `main`; can be started once the workflow is on `main`)       | `gh workflow run release.yml -f dry-run=false`                          |
 
 To turn automatic CI back on, add a `pull_request:` (and/or `push:`) trigger next to
 `workflow_dispatch:` in `.github/workflows/ci.yml`.

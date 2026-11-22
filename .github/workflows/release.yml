@@ -2,6 +2,10 @@ name: Release
 
 # Versions, changelogs, tags and publishes @nt-ui/tokens, tailwind-config, ui
 # and storybook-addon-canvas with `nx release` (conventional commits).
+#
+# Can be started once this file is on the default branch. A dry run then works from any branch,
+# without secrets or write access. A real release runs from the
+# default branch only; NPM_TOKEN belongs in the `release` environment, restricted to that branch.
 on:
   workflow_dispatch:
     inputs:
@@ -14,21 +18,80 @@ on:
         default: true
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
-  release:
+  dry-run:
+    if: inputs.dry-run
     runs-on: ubuntu-latest
     steps:
+      - name: Validate the version
+        env:
+          SPECIFIER: ${{ inputs.specifier }}
+        run: |
+          version='^(patch|minor|major|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$'
+          if [ -n "$SPECIFIER" ] && ! [[ "$SPECIFIER" =~ $version ]]; then
+            echo "::error::The version must be patch, minor, major or x.y.z."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: nx release (dry run)
+        env:
+          # Read-only here; avoids GitHub's anonymous API rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+          SPECIFIER: ${{ inputs.specifier }}
+        run: |
+          args=()
+          if [ -n "$SPECIFIER" ]; then args+=("$SPECIFIER"); fi
+          pnpm exec nx release "${args[@]}" --dry-run --yes
+
+  release:
+    if: ${{ !inputs.dry-run && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      # `==` in expressions ignores case, so a branch named `Main` would pass; bash does not.
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "::error::A real release runs from the default branch only."
+            exit 1
+          fi
+      - name: Validate the version
+        env:
+          SPECIFIER: ${{ inputs.specifier }}
+        run: |
+          version='^(patch|minor|major|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$'
+          if [ -n "$SPECIFIER" ] && ! [[ "$SPECIFIER" =~ $version ]]; then
+            echo "::error::The version must be patch, minor, major or x.y.z."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      # No dependency cache in a job that can publish.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - name: Configure git author
@@ -37,9 +100,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: nx release
         env:
+          SPECIFIER: ${{ inputs.specifier }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
-        run: >-
-          pnpm exec nx release ${{ inputs.specifier }}
-          ${{ inputs.dry-run && '--dry-run' || '' }} --yes
+        run: |
+          args=()
+          if [ -n "$SPECIFIER" ]; then args+=("$SPECIFIER"); fi
+          pnpm exec nx release "${args[@]}" --yes
+
+  refused:
+    if: ${{ !inputs.dry-run && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "::error::A real release runs from the default branch only. Use a dry run here."
+          exit 1

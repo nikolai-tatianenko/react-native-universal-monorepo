@@ -1,0 +1,256 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+interface Step {
+  id?: string;
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  env?: Record<string, string>;
+  with?: Record<string, unknown>;
+}
+
+interface Job {
+  if?: string;
+  environment?: string;
+  outputs?: Record<string, string>;
+  permissions?: Record<string, string>;
+  steps: Step[];
+}
+
+interface Workflow {
+  on: Record<string, unknown>;
+  permissions: Record<string, string>;
+  env?: Record<string, string>;
+  jobs: Record<string, Job>;
+}
+
+// Compared whole: `!=` for `==`, or one more `||`, would undo a rule and still "contain" it.
+const ON_DEFAULT = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+const OFF_DEFAULT = ON_DEFAULT.replace('==', '!=');
+
+const dir = new URL('../../../.github/workflows/', import.meta.url);
+const files = readdirSync(dir).filter((file) => /\.ya?ml$/.test(file));
+const load = (file: string) => parse(readFileSync(new URL(file, dir), 'utf8')) as Workflow;
+
+function job(workflow: Workflow, id: string): Job {
+  const found = workflow.jobs[id];
+  if (!found) throw new Error(`No job ${id}`);
+  return found;
+}
+
+function step(from: Job, name: string): Step {
+  const found = from.steps.find((candidate) => candidate.name === name);
+  if (!found) throw new Error(`No step ${name}`);
+  return found;
+}
+
+function bash(script: string | undefined, env: Record<string, string>) {
+  const args = ['-eo', 'pipefail', '-c', script ?? 'exit 99'];
+  return spawnSync('bash', args, { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+}
+
+describe.each(files)('%s', (file) => {
+  const workflow = load(file);
+
+  it('runs only when started by hand', () => {
+    expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);
+  });
+
+  it('is read-only unless a job says otherwise', () => {
+    expect(workflow.permissions).toEqual({ contents: 'read' });
+  });
+
+  it('keeps secrets out of workflow-wide env', () => {
+    expect(JSON.stringify(workflow.env ?? {})).not.toContain('secrets.');
+  });
+
+  it('never pastes an expression into a shell script', () => {
+    for (const { steps } of Object.values(workflow.jobs)) {
+      for (const { run } of steps) expect(run ?? '').not.toContain('${{');
+    }
+  });
+});
+
+/** The guard is needed because `==` in Actions expressions ignores case. */
+function expectBranchGuard(guard: Step) {
+  const run = (ref: string) => bash(guard.run, { GITHUB_REF: ref, DEFAULT_BRANCH: 'main' }).status;
+  expect(guard.env).toEqual({ DEFAULT_BRANCH: '${{ github.event.repository.default_branch }}' });
+  expect(run('refs/heads/main')).toBe(0);
+  for (const ref of ['refs/heads/Main', 'refs/heads/feature', 'refs/tags/main']) {
+    expect(run(ref), ref).not.toBe(0);
+  }
+}
+
+describe('ci.yml', () => {
+  const workflow = load('ci.yml');
+  const check = job(workflow, 'check');
+  const publish = job(workflow, 'publish');
+
+  it('takes the write token from an environment, on the default branch only', () => {
+    expect(check.environment).toBe(
+      `\${{ inputs.write-cache && ${ON_DEFAULT} && 'nx-cache-write' || '' }}`,
+    );
+    expect(step(check, 'Run gates and render report').env).toMatchObject({
+      NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: `\${{ inputs.write-cache && ${ON_DEFAULT} && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}`,
+    });
+  });
+
+  it('refuses cache writes from another branch before anything runs', () => {
+    expect(check.steps[0]?.if).toBe('inputs.write-cache');
+    expectBranchGuard(check.steps[0] ?? {});
+  });
+
+  it('hands the cache token to the step that runs Nx and no other', () => {
+    const holders = check.steps.filter((s) => JSON.stringify(s).includes('secrets.'));
+    expect(holders.map((s) => s.name)).toEqual(['Run gates and render report']);
+    expect(JSON.stringify(publish)).not.toContain('secrets.');
+  });
+
+  it('publishes only a full run, with code from the default branch', () => {
+    expect(publish.if).toBe(
+      "${{ always() && needs.check.result != 'cancelled' && inputs.gates == 'all' && (inputs.publish-status || inputs.pr-number != '') }}",
+    );
+    expect(publish.steps.find((s) => s.uses?.startsWith('actions/checkout@'))?.with).toEqual({
+      ref: '${{ github.event.repository.default_branch }}',
+      'persist-credentials': false,
+    });
+    expect(publish.steps.map((s) => s.run ?? '')).toContain(
+      'pnpm install --frozen-lockfile --ignore-scripts',
+    );
+  });
+
+  it('shares no cache with the code under test and never unpacks its artifact', () => {
+    for (const { uses, with: options } of publish.steps) {
+      expect(uses ?? '').not.toMatch(/actions\/(cache|download-artifact)/);
+      expect(options ?? {}).not.toHaveProperty('cache');
+    }
+  });
+
+  it('takes the artifact id from the upload of this very check', () => {
+    expect(check.outputs).toEqual({ 'artifact-id': '${{ steps.report.outputs.artifact-id }}' });
+    expect(check.steps.find((s) => s.id === 'report')?.with?.name).toBe('qualitygate-report');
+    expect(step(publish, 'Fetch the result as data').env).toMatchObject({
+      ARTIFACT_ID: '${{ needs.check.outputs.artifact-id }}',
+    });
+  });
+
+  it.each([
+    // What a re-run leaves when check died before its upload: only the last attempt's artifact.
+    ['no id, though an earlier artifact is listed', '', '1'],
+    ['an id that is a path', '7/../../9', '1'],
+    ['an artifact of another run', '7', '2'],
+  ])('refuses %s', (_, id, owner) => {
+    const root = mkdtempSync(join(tmpdir(), 'artifact-'));
+    try {
+      writeFileSync(
+        join(root, 'gh'),
+        '#!/bin/sh\necho "$*" >> "$CALLS"\ncase "$*" in *workflow_run*) echo "$OWNER";; *"/zip"*) printf zip;; *) echo 7;; esac\n',
+        { mode: 0o755 },
+      );
+      const calls = join(root, 'calls');
+      const result = bash(step(publish, 'Fetch the result as data').run, {
+        PATH: `${root}:${process.env.PATH ?? ''}`,
+        CALLS: calls,
+        OWNER: owner,
+        ARTIFACT_ID: id,
+        RUNNER_TEMP: root,
+        GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_RUN_ID: '1',
+      });
+      expect(result.status).not.toBe(0);
+      expect(existsSync(calls) ? readFileSync(calls, 'utf8') : '').not.toContain('/zip');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('reads one file from a hostile artifact and writes none of its paths', () => {
+    const root = mkdtempSync(join(tmpdir(), 'artifact-'));
+    try {
+      const zip = join(root, 'crafted.zip');
+      const python = spawnSync('python3', [
+        '-I',
+        '-c',
+        [
+          'import sys, zipfile',
+          'z = zipfile.ZipFile(sys.argv[1], "w")',
+          'z.writestr(".qualitygate-ci/result.json", "{\\"ok\\":true}")',
+          'z.writestr("a/../../../escaped", "owned")',
+          'z.writestr("../escaped", "owned")',
+          'z.close()',
+        ].join('\n'),
+        zip,
+      ]);
+      expect(python.status).toBe(0);
+
+      // Stands in for the GitHub CLI: an id for the listing, the crafted zip for the download.
+      writeFileSync(
+        join(root, 'gh'),
+        '#!/bin/sh\ncase "$*" in *"/zip"*) cat "$CRAFTED";; *workflow_run*) echo 1;; *) echo 7;; esac\n',
+        { mode: 0o755 },
+      );
+      const temp = mkdtempSync(join(root, 'temp-'));
+      const result = bash(step(publish, 'Fetch the result as data').run, {
+        PATH: `${root}:${process.env.PATH ?? ''}`,
+        CRAFTED: zip,
+        ARTIFACT_ID: '7',
+        RUNNER_TEMP: temp,
+        GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_RUN_ID: '1',
+      });
+
+      expect(result.status, result.stderr).toBe(0);
+      expect(readFileSync(join(temp, 'result.json'), 'utf8')).toBe('{"ok":true}');
+      expect(readdirSync(temp).sort()).toEqual(['report.zip', 'result.json']);
+      expect(existsSync(join(root, 'escaped'))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('release.yml', () => {
+  const workflow = load('release.yml');
+  const dryRun = job(workflow, 'dry-run');
+  const release = job(workflow, 'release');
+
+  it('gives a dry run neither secrets nor write access', () => {
+    expect(dryRun.if).toBe('inputs.dry-run');
+    expect(dryRun.permissions).toBeUndefined();
+    expect(dryRun.environment).toBeUndefined();
+    expect(JSON.stringify(dryRun)).not.toContain('secrets.');
+    expect(step(dryRun, 'nx release (dry run)').run).toContain('--dry-run');
+    const checkout = dryRun.steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with).toMatchObject({ 'persist-credentials': false });
+  });
+
+  it('releases from the default branch, through the release environment', () => {
+    expect(release.if).toBe(`\${{ !inputs.dry-run && ${ON_DEFAULT} }}`);
+    expect(release.environment).toBe('release');
+    expect(release.permissions).toEqual({ contents: 'write', 'id-token': 'write' });
+    expectBranchGuard(release.steps[0] ?? {});
+    for (const { with: options } of release.steps)
+      expect(options ?? {}).not.toHaveProperty('cache');
+  });
+
+  it('says why it refuses another branch', () => {
+    expect(job(workflow, 'refused').if).toBe(`\${{ !inputs.dry-run && ${OFF_DEFAULT} }}`);
+  });
+
+  it.each(['dry-run', 'release'])('%s validates the version before checkout', (id) => {
+    const { steps } = job(workflow, id);
+    const validate = step(job(workflow, id), 'Validate the version');
+    expect(steps.indexOf(validate)).toBeLessThan(steps.findIndex((s) => s.uses !== undefined));
+    const check = (SPECIFIER: string) => bash(validate.run, { SPECIFIER }).status;
+    for (const good of ['', 'patch', 'minor', '1.2.3', '2.0.0-rc.1']) expect(check(good)).toBe(0);
+    for (const bad of ['patch; id', '$(id)', '1.2.3 --otp=1', '--registry=x', 'patch\nid']) {
+      expect(check(bad), bad).not.toBe(0);
+    }
+  });
+});

@@ -30,7 +30,7 @@ in C++, Swift, Kotlin and Rust.
 | **UI kit**          | 12 accessible components on React Native primitives with `tailwind-variants`                                            | 28 Vitest tests through react-native-web                        |
 | **Storybook**       | react-native-web + Vite, a11y and theme addons, plus a custom **Canvas board** addon                                    | E2E on the board                                                |
 | **Platform bridge** | `getDeviceInfo`, `sha256`, `haptic`: C++ TurboModule, Expo Module (Swift/Kotlin), Electron IPC, Tauri (Rust), WebCrypto | Same known-answer vectors in TS, C++, Rust, Node, WebCrypto     |
-| **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + E2E (21 tests)                                         |
+| **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + E2E (22 tests)                                         |
 | **Quality**         | Strict TS, type-aware ESLint, Prettier, module boundaries, git hooks, **QualityGate** PASS/BLOCK                        | `pnpm gate`                                                     |
 | **Caching**         | Nx local cache; optional remote cache (Nx Cloud or the bundled self-hosted server)                                      | Verified 12/12 remote hits                                      |
 
@@ -206,15 +206,15 @@ pnpm graph           # interactive project graph
 
 ## Status
 
-| Area                                                                 | State                                                                                                     |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                              |
-| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                 |
-| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                      |
-| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                           |
-| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                  |
-| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Implemented; codegen + C++ core tested locally; native compile runs in CI (Android on PRs, iOS on demand) |
-| Publishing to npm                                                    | Configured (`nx release`); needs an `NPM_TOKEN` secret                                                    |
+| Area                                                                 | State                                                                                                        |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                                 |
+| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                    |
+| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                         |
+| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                              |
+| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                     |
+| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Implemented; codegen + C++ core tested locally; native compile runs in CI (Android on PRs, iOS on demand)    |
+| Publishing to npm                                                    | Configured (`nx release`); needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
 
 ## License
 

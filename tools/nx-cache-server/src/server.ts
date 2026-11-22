@@ -8,10 +8,11 @@
  *  - Separate read and write tokens. Give developers read-only tokens; only
  *    trusted CI on the default branch gets a write token.
  *  - Entries are immutable: a hash can be written once and never overwritten.
- *  - Writes are atomic (temp file + rename) so readers never see partial tars.
+ *  - Writes are atomic (temp file + hard link): readers never see partial tars, and
+ *    of several concurrent writers of one hash exactly one succeeds.
  */
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { link, mkdir, rm, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
@@ -81,7 +82,8 @@ export function createCacheServer(options: CacheServerOptions): Server {
       send(res, 404, 'Not found');
       return;
     }
-    const hash = decodeURIComponent(route[1] ?? '');
+    // Hashes never need escaping, so the raw segment is validated and nothing is decoded.
+    const hash = route[1] ?? '';
     if (!HASH_PATTERN.test(hash)) {
       send(res, 400, 'Invalid hash');
       return;
@@ -135,15 +137,16 @@ export function createCacheServer(options: CacheServerOptions): Server {
         });
         try {
           await pipeline(req, createWriteStream(tmp, { flags: 'wx' }));
-          if (await exists(file)) {
-            await rm(tmp, { force: true });
+          // Unlike rename, link fails when the target exists: check and write are one step.
+          await link(tmp, file);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
             send(res, 409, 'Cannot override an existing record');
             return;
           }
-          await rename(tmp, file);
-        } catch (error) {
-          await rm(tmp, { force: true });
           throw error;
+        } finally {
+          await rm(tmp, { force: true });
         }
         log(`PUT ${hash} (${received} bytes)`);
         send(res, 200, 'Successfully uploaded the output');
@@ -160,6 +163,11 @@ export function createCacheServer(options: CacheServerOptions): Server {
   }
 
   return createServer((req, res) => {
-    void handle(req, res);
+    handle(req, res).catch((error: unknown) => {
+      // One bad request must never take the server down.
+      log(`ERROR unhandled: ${String(error)}`);
+      if (!res.headersSent) send(res, 500, 'Internal error');
+      else res.destroy();
+    });
   });
 }

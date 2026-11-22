@@ -12,7 +12,7 @@ on:
         default: all
         type: string
       publish-status:
-        description: Set a commit status with the decision on the selected commit
+        description: Set a commit status with the decision on the selected commit (needs gates=all)
         default: false
         type: boolean
       pr-number:
@@ -20,7 +20,7 @@ on:
         default: ''
         type: string
       write-cache:
-        description: Upload results to the remote Nx cache (uses NX_CACHE_WRITE_TOKEN; use only on trusted branches)
+        description: Upload results to the remote Nx cache (default branch only; needs the nx-cache-write environment)
         default: false
         type: boolean
       upload-storybook:
@@ -38,18 +38,28 @@ concurrency:
 env:
   NX_DAEMON: 'false'
   NX_TUI: 'false'
-  # Optional remote cache (see docs/remote-cache.md). When the repository
-  # variable is unset, Nx silently falls back to the local cache.
-  NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ vars.NX_CACHE_SERVER }}
-  # CREEP mitigation: read-only unless the person running it opts in to writing.
-  NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ inputs.write-cache && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}
 
 jobs:
   check:
     name: QualityGate
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      artifact-id: ${{ steps.report.outputs.artifact-id }}
+    # The write token is a secret of this environment, whose branch rule admits only the default
+    # branch. A workflow edited on another branch cannot get it (docs/remote-cache.md).
+    environment: ${{ inputs.write-cache && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'nx-cache-write' || '' }}
     steps:
+      # `==` in expressions ignores case, so a branch named `Main` would pass; bash does not.
+      - name: Require the default branch
+        if: inputs.write-cache
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "::error::write-cache works from the default branch only."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -91,6 +101,11 @@ jobs:
         shell: bash
         env:
           GATES: ${{ inputs.gates }}
+          # Optional remote cache (see docs/remote-cache.md). When the repository
+          # variable is unset, Nx silently falls back to the local cache.
+          NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ vars.NX_CACHE_SERVER }}
+          # CREEP mitigation: write only from the default branch. Only this step sees the token.
+          NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ inputs.write-cache && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && secrets.NX_CACHE_WRITE_TOKEN || secrets.NX_CACHE_READ_TOKEN }}
         run: |
           args=()
           if [ -n "$GATES" ] && [ "$GATES" != "all" ]; then
@@ -113,6 +128,7 @@ jobs:
           if [ -f .qualitygate-ci/report.md ]; then cat .qualitygate-ci/report.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/upload-artifact@v4
+        id: report
         if: always()
         with:
           name: qualitygate-report
@@ -132,27 +148,52 @@ jobs:
   publish:
     name: Publish QualityGate result
     needs: check
-    if: ${{ always() && needs.check.result != 'cancelled' && (inputs.publish-status || inputs.pr-number != '') }}
+    if: ${{ always() && needs.check.result != 'cancelled' && inputs.gates == 'all' && (inputs.publish-status || inputs.pr-number != '') }}
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pull-requests: write
       statuses: write
     steps:
-      # A manual run is started by a maintainer, so the selected ref is trusted.
+      # This job can write statuses and PRs, so it never runs code from the ref under test: the
+      # reporter comes from the default branch, and the artifact is only read as data. A branch
+      # that edits this workflow can change that: the status is a report, not an attestation.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+      - name: Require the reporter on the default branch
+        run: |
+          if [ ! -f pnpm-lock.yaml ]; then
+            echo "::error::Publishing needs QualityGate on the default branch. Merge it there first."
+            exit 1
+          fi
       - uses: pnpm/action-setup@v4
+      # No dependency cache: the check job, which runs untrusted code, could have written it.
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: qualitygate-report
-          path: incoming
+      # Not actions/download-artifact: it writes to the paths named inside the archive, and the
+      # code under test can craft those. One known entry goes to stdout, nothing else is extracted.
+      - name: Fetch the result as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # From this check, never looked up by name: on a re-run that finds the last attempt's.
+          ARTIFACT_ID: ${{ needs.check.outputs.artifact-id }}
+        run: |
+          if ! [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::This check uploaded no QualityGate result."
+            exit 1
+          fi
+          artifact="repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
+          if [ "$(gh api "$artifact" --jq .workflow_run.id)" != "$GITHUB_RUN_ID" ]; then
+            echo "::error::The artifact belongs to another run."
+            exit 1
+          fi
+          gh api "$artifact/zip" > "$RUNNER_TEMP/report.zip"
+          unzip -p "$RUNNER_TEMP/report.zip" .qualitygate-ci/result.json > "$RUNNER_TEMP/result.json"
 
       - name: Set the commit status
         if: inputs.publish-status
@@ -163,7 +204,7 @@ jobs:
           REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
           pnpm exec qualitygate status --repository "$REPOSITORY" --head-repository "$REPOSITORY"
-          --head "$HEAD" --report-url "$REPORT_URL" --input incoming/.qualitygate-ci/result.json --write --json
+          --head "$HEAD" --report-url "$REPORT_URL" --input "$RUNNER_TEMP/result.json" --write --json
 
       - name: Update the managed PR description block
         if: ${{ inputs.pr-number != '' && vars.QUALITYGATE_PR_MODE == 'description' }}
@@ -174,7 +215,7 @@ jobs:
           HEAD: ${{ github.sha }}
         run: >-
           pnpm exec qualitygate pr --provider github --repository "$REPOSITORY" --head-repository "$REPOSITORY"
-          --number "$PR_NUMBER" --head "$HEAD" --input incoming/.qualitygate-ci/result.json --write --json
+          --number "$PR_NUMBER" --head "$HEAD" --input "$RUNNER_TEMP/result.json" --write --json
 
       - name: Update the sticky PR comment
         if: ${{ inputs.pr-number != '' && vars.QUALITYGATE_PR_MODE == 'comment' }}
@@ -187,4 +228,4 @@ jobs:
         run: >-
           pnpm exec qualitygate comment --repository "$REPOSITORY" --head-repository "$REPOSITORY"
           --number "$PR_NUMBER" --head "$HEAD" --report-url "$REPORT_URL"
-          --input incoming/.qualitygate-ci/result.json --write --json
+          --input "$RUNNER_TEMP/result.json" --write --json

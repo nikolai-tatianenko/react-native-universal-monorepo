@@ -12,7 +12,8 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "yaml": "2.9.1"
   },
   "dependencies": {
     "@nx/devkit": "24.0.6"
@@ -22,6 +23,15 @@
     "tags": [
       "type:tool",
       "scope:infra"
-    ]
+    ],
+    "targets": {
+      "test": {
+        "inputs": [
+          "default",
+          "^production",
+          "{workspaceRoot}/.github/workflows/**/*"
+        ]
+      }
+    }
   }
 }

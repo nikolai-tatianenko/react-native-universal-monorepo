@@ -17,13 +17,13 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [x] Platform bridge: C++ TurboModule, Swift/Kotlin Expo module, Electron IPC, Tauri (Rust),
       WebCrypto, TypeScript fallback, all tested against the same SHA-256 vectors
 - [x] Apps: Vite, Next.js (SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension
-- [x] E2E: 21 Playwright tests (all web targets, Storybook board, extension, real Electron app)
+- [x] E2E: 22 Playwright tests (all web targets, Storybook board, extension, real Electron app)
 - [x] Tauri binary built and run on Linux; Android APK compiled in CI (C++ + Kotlin)
 - [x] Native lint/format: clang-format (C++), rustfmt + clippy (Rust)
 - [x] QualityGate as the single PASS/BLOCK decision (local, hooks, CI, MCP), 7/7 gates in a fresh clone
 - [x] CI/CD manual-only (`workflow_dispatch`); native builds as Nx targets
       (`mobile:build-android`, `mobile:build-ios`)
-- [x] Release config (`nx release`, dry run verified)
+- [x] Release config (`nx release`)
 
 ## Remaining
 
@@ -89,6 +89,15 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 ### P3: delivery and visibility
 
+- [ ] **The release dry run fails before the first release.** `pnpm release:dry` and the Release
+      workflow exit 1 at the changelog step: there are no tags yet.
+  - _Done when:_ the first-release path is configured (`--first-release` or
+    `release.changelog.automaticFromRef`) and the dry run exits 0.
+- [ ] **Harden releases before the first real one.**
+  - npm rejects provenance from a private repository, and Nx tags before it publishes: drop
+    `NPM_CONFIG_PROVENANCE` while the repository is private.
+  - Build and publish in separate jobs, so install scripts never see write credentials or OIDC.
+  - Pin actions by commit SHA in the jobs that can write.
 - [ ] **Faster manual CI.** Cache apt packages, and skip WebKitGTK/Rust when the selected gates
       don't need them.
   - _Done when:_ a cached run spends under 2 minutes installing system packages.
@@ -112,7 +121,7 @@ an item is done only when it has been **run and verified**, not when it merely c
 | iOS verification      | Local Mac · GitHub macOS dispatch (10x minutes) · EAS cloud build (`EXPO_TOKEN`) |
 | Demo hosting          | Cloudflare Pages · Netlify · Vercel · GitHub Pages (paid plan for private repos) |
 | Desktop signing       | Unsigned artifacts only · Apple Developer ID + Windows code-signing secrets      |
-| npm publishing        | Add an `NPM_TOKEN` secret, then run the Release workflow                         |
+| npm publishing        | Add `NPM_TOKEN` to a main-only `release` environment, then run Release           |
 | Repository visibility | Keep private · make public for the portfolio                                     |
 
 ## Rules for anyone continuing

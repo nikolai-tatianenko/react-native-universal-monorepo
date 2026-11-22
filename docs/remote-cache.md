@@ -85,11 +85,28 @@ machines later trust. Use Option A or B instead.
 ## Security model (CREEP mitigation)
 
 1. **Split tokens.** Developers and PR builds get **read-only** tokens. Only CI runs on the
-   default branch get the **write** token. See the `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN`
-   expression in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
-2. **Immutable entries.** The bundled server refuses to overwrite an existing hash (`409`).
-3. **Atomic writes.** Artifacts are written to a temp file and renamed, so readers never see a
-   partial tarball.
+   default branch get the **write** token, and only the step that runs Nx sees it. See
+   [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+2. **Immutable entries.** The bundled server refuses to overwrite an existing hash (`409`), also
+   when several writers race.
+3. **Atomic writes.** Artifacts are written to a temp file and hard-linked into place, so readers
+   never see a partial tarball. The storage volume must support hard links.
+
+### Before adding the write token to GitHub
+
+The condition in the workflow only prevents mistakes: anyone who can push a branch can edit the
+workflow on it. What enforces the rule is the environment.
+
+1. Protect `main` with a ruleset (pull request required). Without it anyone who can push a branch
+   can push to `main` and get the secret. For releases, allow the release job to push there.
+2. Settings → Environments → create `nx-cache-write`.
+3. Deployment branches and tags → Selected → add only `main`.
+4. Add `NX_CACHE_WRITE_TOKEN` as a secret **of that environment**, never as a repository secret.
+   `NX_CACHE_READ_TOKEN` can stay a repository secret.
+
+Do the same for releases: environment `release`, branch `main`, secret `NPM_TOKEN`. On a private
+repository environment secrets and branch rules need a paid GitHub plan. Without one, do not add
+these two secrets.
 
 ## Verified behaviour
 

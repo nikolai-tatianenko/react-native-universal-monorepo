@@ -4,13 +4,13 @@ This repository is wired to [QualityGate](https://github.com/nikolai-tatianenko/
 It runs the project's own checks and gives developers, CI and AI agents the same decision, with
 evidence (findings with file and line, logs, reports).
 
-| Where     | How                                                                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Locally   | `pnpm gate` (all gates) · `pnpm gate:ui` (dashboard) · `pnpm exec qualitygate run --gate lint`                                                                               |
-| Git       | `pre-commit`: lint-staged (eslint --fix, prettier) · `pre-push`: format, lint, typecheck, tests                                                                              |
-| CI        | `.github/workflows/ci.yml` runs `qualitygate run` as the only decision; the report goes to the job summary, a SARIF file and an artifact                                     |
-| PR        | trusted `publish` job (base-branch code only) sets a commit status; set the repository variable `QUALITYGATE_PR_MODE` to `description` or `comment` to also report on the PR |
-| AI agents | `.mcp.json` registers the QualityGate MCP server (`list_gates`, `run_gates`, `get_run`)                                                                                      |
+| Where     | How                                                                                                                                                                                                                                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Locally   | `pnpm gate` (all gates) · `pnpm gate:ui` (dashboard) · `pnpm exec qualitygate run --gate lint`                                                                                                                                                                                                             |
+| Git       | `pre-commit`: lint-staged (eslint --fix, prettier) · `pre-push`: format, lint, typecheck, tests                                                                                                                                                                                                            |
+| CI        | `.github/workflows/ci.yml` runs `qualitygate run` as the only decision; the report goes to the job summary, a SARIF file and an artifact                                                                                                                                                                   |
+| PR        | trusted `publish` job (reporter from the default branch, so it works once merged there; `gates=all` only; a report, not an attestation: a branch can edit its own workflow) sets a commit status; set the repository variable `QUALITYGATE_PR_MODE` to `description` or `comment` to also report on the PR |
+| AI agents | `.mcp.json` registers the QualityGate MCP server (`list_gates`, `run_gates`, `get_run`)                                                                                                                                                                                                                    |
 
 ## Gates (`.qualitygate.yml`)
 
