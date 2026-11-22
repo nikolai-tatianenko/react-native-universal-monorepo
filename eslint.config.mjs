@@ -26,6 +26,8 @@ export default tseslint.config(
   {
     ignores: [
       '**/node_modules',
+      // Local state of agent plugins; they gitignore it from the inside, which ESLint does not read.
+      '.remember',
       '**/dist',
       '**/dist-native',
       '**/coverage',
