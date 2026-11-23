@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "nx run-many -t build",
-    "test": "nx run-many -t test",
+    "test": "pnpm test:tooling && nx run-many -t test --output-style=static",
     "lint": "nx run-many -t lint lint-native",
     "typecheck": "nx run-many -t typecheck",
     "check": "nx run-many -t lint lint-native format-check typecheck test build",
@@ -26,7 +26,12 @@
     "gate": "qualitygate run",
     "gate:ui": "qualitygate ui",
     "release": "nx release",
-    "release:dry": "nx release --dry-run --skip-publish"
+    "release:dry": "nx release --dry-run --skip-publish",
+    "dashboard": "pnpm --silent -C tools/dashboard start",
+    "audit:age": "node tools/supply-chain/audit.mjs",
+    "test:supply-chain": "node --test tools/supply-chain/*.test.mjs",
+    "check:compatibility": "node tools/supply-chain/compatibility.mjs",
+    "test:tooling": "node --test --test-concurrency=1 tools/supply-chain/*.test.mjs tools/native-lint/*.test.mjs tools/mobile-e2e/*.test.mjs tools/dashboard/src/*.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -43,14 +48,24 @@
     "globals": "^17.14.0",
     "jsonc-eslint-parser": "^3.3.0",
     "lightningcss": "1.30.1",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "17.6.0",
     "nx": "24.0.6",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "qualitygate-toolbox": "file:tools/qualitygate-toolbox-0.1.0.tgz",
     "simple-git-hooks": "^2.14.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "8.72.2",
+    "yaml": "2.9.1",
+    "@expo/metro-config": "58.0.22",
+    "@typescript-eslint/parser": "8.72.2",
+    "expo": "58.0.25",
+    "expo-router": "58.0.31",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@react-native/metro-config": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "semver": "7.8.5"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged",

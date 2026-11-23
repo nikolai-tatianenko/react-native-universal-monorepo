@@ -11,12 +11,12 @@
     "@nt-ui/platform": "workspace:*",
     "@nt-ui/tailwind-config": "workspace:*",
     "@nt-ui/ui": "workspace:*",
-    "expo": "58.0.26",
+    "expo": "58.0.25",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
-    "expo-dev-client": "~58.0.21",
+    "expo-dev-client": "58.0.20",
     "expo-linking": "~58.0.17",
-    "expo-router": "~58.0.32",
+    "expo-router": "58.0.31",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "nativewind": "5.0.0-rc.1",
@@ -24,6 +24,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-css": "3.1.0-rc.1",
+    "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
@@ -48,7 +49,9 @@
     "build-android": "node scripts/build-native.mjs android",
     "build-ios": "node scripts/build-native.mjs ios",
     "eas-android": "pnpm dlx eas-cli@27 build --platform android --profile preview --non-interactive",
-    "eas-ios": "pnpm dlx eas-cli@27 build --platform ios --profile preview --non-interactive"
+    "eas-ios": "pnpm dlx eas-cli@27 build --platform ios --profile preview --non-interactive",
+    "e2e-android": "node scripts/maestro.mjs android",
+    "e2e-ios": "node scripts/maestro.mjs ios"
   },
   "nx": {
     "name": "mobile",
@@ -106,11 +109,25 @@
           },
           {
             "env": "ANDROID_ABIS"
+          },
+          {
+            "runtime": "node -p \"process.platform + process.arch\""
+          },
+          {
+            "runtime": "xcodebuild -version"
           }
         ],
         "outputs": [
           "{projectRoot}/dist-native/ios"
         ]
+      },
+      "e2e-android": {
+        "cache": false,
+        "dependsOn": []
+      },
+      "e2e-ios": {
+        "cache": false,
+        "dependsOn": []
       },
       "ios": {
         "dependsOn": [

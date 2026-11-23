@@ -2,6 +2,7 @@
 
 ```bash
 pnpm dash
+# Alias: pnpm dashboard
 ```
 
 Every app on one screen: run, stop, restart, build, open, and read the logs. Works with the mouse
@@ -33,10 +34,17 @@ Security › Automation). Without it the app installs, but Expo cannot open it.
 `DASH_LANG=ru` and `DASH_THEME=light` override detection. A `!` in a row means a tool is missing;
 select the row to see the fix.
 
-Needs macOS or Linux, a terminal of at least 60×20, and mouse reporting for mouse control (iTerm2,
+Interactive mode needs macOS or Linux, a terminal of at least 60×20, and mouse reporting for mouse control (iTerm2,
 Ghostty, WezTerm, kitty, the VS Code terminal).
 
 ## Structure
 
 - `src/core`: no UI. The app catalog, task manager, process control and mouse parser.
 - `src/ui`: `Dashboard.tsx` connects state and input, `DashboardView.tsx` only renders.
+
+## Read-only snapshots
+
+`pnpm dashboard --once` prints current app processes and default dev ports; `--json` emits the
+same data without terminal codes. Redirected output defaults to a snapshot. These modes leave
+all apps running. Process detection uses working-directory ownership in this checkout, not
+port occupancy alone. macOS needs ps/lsof; unavailable inspection is shown as unknown.

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STORYBOOK_PORT } from './tests/targets';
 
 /**
  * End-to-end tests against production builds of every web-family target.
@@ -32,8 +33,8 @@ const servers = [
   {
     name: 'storybook',
     cwd: '.',
-    command: 'node serve-static.mjs ../storybook/storybook-static 4177',
-    port: 4177,
+    command: `node serve-static.mjs ../storybook/storybook-static ${STORYBOOK_PORT}`,
+    port: STORYBOOK_PORT,
   },
 ] as const;
 
@@ -50,7 +51,8 @@ export default defineConfig({
     command: s.command,
     cwd: s.cwd,
     url: `http://127.0.0.1:${String(s.port)}`,
-    reuseExistingServer: !process.env.CI,
+    // A different local app may occupy this port; never mistake it for Storybook.
+    reuseExistingServer: s.name === 'storybook' ? false : !process.env.CI,
     timeout: 120_000,
     env: { NEXT_TELEMETRY_DISABLED: '1' },
   })),

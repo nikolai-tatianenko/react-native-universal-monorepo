@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       gates:
-        description: 'Gates to run: "all" or a comma list (format,lint,typecheck,tests,build,e2e)'
+        description: 'Gates to run: "all" or a comma list (package-age,sdk-compatibility,format,lint,lint-native,typecheck,tests,build,e2e)'
         default: all
         type: string
       publish-status:
@@ -71,6 +71,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+
+      - uses: actions/setup-java@v4
+        if: inputs.gates == 'all' || inputs.gates == '' || contains(inputs.gates, 'lint-native') || contains(inputs.gates, 'tests')
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/cache@v4
+        if: inputs.gates == 'all' || inputs.gates == '' || contains(inputs.gates, 'lint-native') || contains(inputs.gates, 'tests')
+        with:
+          path: .cache/native-lint
+          key: ktlint-${{ runner.os }}-${{ hashFiles('tools/native-lint/ktlint.mjs') }}
 
       # WebKitGTK for the Tauri Rust crate; Xvfb for Electron E2E.
       - name: Install Linux desktop dependencies

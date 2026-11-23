@@ -12,6 +12,21 @@ chrome:
   noSandbox: false
   launchTimeoutMs: 10000
 gates:
+  # The resolver policy alone cannot validate a frozen lockfile.
+  - id: package-age
+    type: command
+    run: pnpm audit:age
+    artifacts:
+      - .qualitygate/package-age.json
+    timeoutMs: 900000
+
+  - id: sdk-compatibility
+    type: command
+    run: pnpm check:compatibility
+    artifacts:
+      - .qualitygate/sdk-compatibility.json
+    timeoutMs: 30000
+
   # Prettier (+ Tailwind class order) and native formatters: rustfmt, clang-format.
   - id: format
     type: command
@@ -45,7 +60,7 @@ gates:
   # contract tests, C++ TurboModule core, Rust (Tauri) and cache-server tests.
   - id: tests
     type: command
-    run: pnpm exec nx run-many -t test --output-style=static
+    run: pnpm test
     dependsOn: [typecheck]
     timeoutMs: 900000
 

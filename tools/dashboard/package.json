@@ -5,7 +5,7 @@
   "description": "Terminal dashboard (Ink) to run and build every app, with mouse support.",
   "type": "module",
   "scripts": {
-    "start": "NODE_ENV=production node --import @swc-node/register/esm-register src/main.tsx",
+    "start": "NODE_ENV=production node --import @swc-node/register/esm-register src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint ."
@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "@vitest/coverage-v8": "4.1.12"
   }
 }

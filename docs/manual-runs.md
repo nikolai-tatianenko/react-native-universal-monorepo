@@ -43,3 +43,75 @@ From **Actions → workflow → Run workflow**, or with the GitHub CLI:
 
 To turn automatic CI back on, add a `pull_request:` (and/or `push:`) trigger next to
 `workflow_dispatch:` in `.github/workflows/ci.yml`.
+
+## Workspace snapshots and package compatibility
+
+`pnpm dash` and `pnpm dashboard` open the existing mouse/keyboard task manager.
+Interactive quit stops tasks it started. `pnpm dashboard --once` and `--json` inspect existing
+processes without starting or stopping them. These observations are scoped to this checkout;
+an open default port does not prove app ownership. Missing process inspection is reported as
+unknown. Device/simulator apps require Maestro verification separately.
+
+Run `pnpm audit:age` to audit every registry package in the lockfile against the seven-day
+minimum age. The report is `.qualitygate/package-age.json`; missing publication dates or
+registry failures fail the audit. Review compatible downgrades before changing manifests.
+
+`pnpm gate` includes the package-age audit and SDK compatibility check. Run
+`pnpm check:compatibility` for a quick check of React/React DOM, lightningcss and every
+Expo-bundled dependency declared by mobile. Required peers are explicitly declared;
+`auto-install-peers=false` prevents selection of unpinned latest peers.
+
+If Storybook's E2E port 4177 is occupied by another application, run
+`E2E_STORYBOOK_PORT=4277 pnpm gate` (or the E2E target). The Storybook server is always
+started by Playwright; an occupied port fails instead of reusing a foreign application.
+The existing browser assertions and timeouts are unchanged.
+
+## Kotlin and Swift lint
+
+`pnpm exec nx run native-device:lint-native` runs pinned ktlint 1.8.0 without Gradle or the
+Android SDK. It requires Java 17+ (`JAVA_HOME` when the system Java launcher is not configured).
+The Maven Central JAR is cached under `.cache/native-lint` and its pinned SHA-256 is checked
+before every execution, including cached bytes. `KTLINT_CACHE_DIR` can move that local cache.
+
+Use `pnpm --filter @nt-ui/native-device format-kotlin` to format Kotlin. Run
+`node tools/native-lint/ktlint.mjs --self-test` for the valid/invalid Kotlin proof; the tooling
+tests also reject a corrupt cache before Java starts. Both CI workflows remain manual-only.
+The iOS workflow now enforces `xcrun swift-format lint --strict --recursive packages/native/device/ios`.
+
+### Native runtime E2E (Maestro)
+
+Install Maestro 2.11.0 and boot a local Android emulator or iOS simulator. These targets build a
+self-contained **Release** app, install it, and run `apps/mobile/.maestro/device-lab.yaml`:
+
+```sh
+pnpm exec nx run mobile:e2e-android
+pnpm exec nx run mobile:e2e-ios
+```
+
+Set `ANDROID_SERIAL` or `IOS_SIMULATOR_UDID` when more than one device is booted. Android defaults
+to emulators; a physical device requires explicit selection. Set `ANDROID_ABIS=arm64-v8a` for an
+ARM64 emulator, or `x86_64` for the manual Ubuntu workflow. The runner checks APK ABI metadata and
+iOS host architecture before installing. A Debug/dev-launcher build cannot establish standalone
+runtime behavior and is rejected.
+
+To reuse an existing Release artifact from the same checkout, use `MOBILE_E2E_SKIP_BUILD=1`.
+Build outputs include `build-info.json`; keep it alongside the binary. Reports and debugging
+artifacts go to `.qualitygate/mobile-e2e/<platform>/`; screenshots go to
+`docs/screenshots/<platform>/` by default (`MOBILE_E2E_SCREENSHOT_ROOT` changes the root,
+for example to `.qualitygate/mobile-captures` for clean-checkout verification). The flow checks Hermes, the C++ implementation badge, the exact
+SHA-256 vector, gallery controls, the native gradient and both themes.
+
+The manual Native workflow has an optional `e2e` input for Android. It forces Release, verifies
+the pinned Maestro ZIP checksum, boots an x86_64 emulator and uploads runtime evidence. Dispatching
+that workflow remains an explicit action; adding the input does not run CI.
+
+After a positive run, prove that the same installed binary rejects an incorrect expected hash:
+
+```sh
+node tools/mobile-e2e/negative-hash.mjs android emulator-5554
+node tools/mobile-e2e/negative-hash.mjs ios <simulator-udid>
+```
+
+This creates a temporary copy of the flow, replaces the expected hash with 64 zeros, and requires
+Maestro to fail specifically at that assertion. An unrelated launch or selector error fails the
+proof. Keep `.qualitygate/mobile-e2e/<platform>/negative/{report.xml,proof.json}` as evidence.

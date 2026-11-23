@@ -3,7 +3,7 @@
 Status of the nt-ui universal monorepo and what is left to do. Every item has acceptance criteria;
 an item is done only when it has been **run and verified**, not when it merely compiles.
 
-- Branch: `claude/dazzling-davinci-osrzg6` (draft PR #1)
+- Branch: `main`
 - How to run things: [docs/manual-runs.md](docs/manual-runs.md)
 - Prompt for a local AI agent that executes this plan: [docs/local-agent-prompt.md](docs/local-agent-prompt.md)
 
@@ -29,40 +29,44 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 ### P0: supply chain and baseline
 
-- [ ] **7-day minimum package age.** Add `minimumReleaseAge: 10080` to `pnpm-workspace.yaml`.
+- [x] **7-day minimum package age.** Add `minimumReleaseAge: 10080` to `pnpm-workspace.yaml`.
       Audit `pnpm-lock.yaml` for versions published less than 7 days ago, and downgrade them to the
       newest compatible version that is at least 7 days old. Keep these constraints:
   - Expo SDK 58 `bundledNativeModules.json`
   - identical `react`/`react-dom`
   - `lightningcss` stays at 1.30.1
 
-  _Done when:_ a fresh clone `pnpm install --frozen-lockfile` + `pnpm gate` → PASS, downgrades are
+  Run `pnpm audit:age` to inspect every locked registry version and retain
+  `.qualitygate/package-age.json`; registry failures or missing dates block verification.
+
+  _Done when:_ the age audit and a fresh clone `pnpm install --frozen-lockfile` + `pnpm gate` → PASS, downgrades are
   listed in the commit, and ADR 0007 is written.
 
 ### P1: prove the native layer runs (not just compiles)
 
-- [ ] **Kotlin lint (ktlint).** Use the pinned ktlint Gradle plugin in
+- [x] **Kotlin lint (ktlint).** Use the pinned ktlint Gradle plugin in
       `packages/native/device/android`, or a checksum-verified CLI; wire it into `lint-native`.
   - _Done when:_ a deliberate violation fails the check, and the real findings are fixed.
-- [ ] **Android on a device or emulator.** `nx run mobile:build-android` → install → the Device lab
+- [x] **Android on a device or emulator.** `nx run mobile:build-android` → install → the Device lab
       shows `C++ TurboModule (JSI, sync)`, hash
       `95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3`, a Hermes engine, the
       native gradient, and working light/dark.
   - _Done when:_ screenshots are in `docs/screenshots/`.
-- [ ] **The Android showcase screen is blank.** Seen on 2026-11-21 on a Pixel 10 Pro Fold API 34
-      emulator (debug build): JS runs and the views mount, but the root `ScrollView` is laid out
-      with height 0. Likely cause (unconfirmed): `className` on the third-party `SafeAreaView` in
-      `apps/mobile/app/index.tsx` is not mapped on native, so `flex-1` is lost.
-  - _Done when:_ the screen renders on that emulator and iOS is checked for the same.
-- [ ] **Maestro runtime E2E.** Add `apps/mobile/.maestro/device-lab.yaml`, the Nx targets
+- [ ] **Original Android API 34 regression recheck.** The blank-root fix is ported and verified
+      on Android 17 ARM64 and iOS 27.2. The original Pixel 10 Pro Fold API 34 image from main's
+      bug report was not available in this run; retain the exact-device recheck before closing
+      that additional case. The current local Fold AVD uses API 37.2.
+  - _Done when:_ repeat the original API 34 scenario; iOS runtime verification is already retained.
+- [x] **Maestro runtime E2E.** Add `apps/mobile/.maestro/device-lab.yaml`, the Nx targets
       `mobile:e2e-android` / `mobile:e2e-ios`, and an optional `e2e` input in `native.yml`
       (emulator runner).
   - _Done when:_ it passes, and fails if the expected hash is changed.
-- [ ] **iOS build and simulator run.** Run `nx run mobile:build-ios` (Mac, or a manual macOS
+- [x] **iOS build and simulator run.** Run `nx run mobile:build-ios` (Mac, or a manual macOS
       dispatch, or EAS) and repeat the Android checks. Fix the `swift-format --strict` findings,
       then make `--strict` permanent.
-  - _Decision needed:_ local Mac / GitHub macOS minutes (10x on a private repo) / EAS
-    (`EXPO_TOKEN`).
+  - _Verified:_ local Mac, Release builds, Android 17 ARM64 emulator and iOS 27.2 simulator.
+    Both Maestro flows pass; changing the expected hash fails at the exact assertion.
+    Native screenshots are retained in `docs/screenshots/`; no paid CI/EAS was used.
 
 ### P2: library and product quality
 
@@ -74,8 +78,13 @@ an item is done only when it has been **run and verified**, not when it merely c
   - _Done when:_ verified visually on each platform.
 - [ ] **Publishable `@nt-ui/ui`.** A `dist/` build (ESM + `.d.ts`, keeping the `.native` / `.web`
       variants), and `publishConfig` exports.
-  - _Done when:_ `pnpm pack` contains only the build output, the tarball renders a `Button` in a
-    throwaway Vite + react-native-web app, and `pnpm release:dry` still works.
+  - Include the exported `styles.css` entry and update its Tailwind `@source` paths to scan
+    the published files. Pack generated tokens as a dependency alongside the UI tarball.
+  - Wire the UI build into the release workflow so a clean runner produces `dist/` before packing.
+  - _Done when:_ inspect the tarball contents, verify computed `Button` styles and theme changes
+    in a throwaway Vite + react-native-web consumer, and verify native variant resolution and
+    theme changes in an Expo consumer using the packed packages. A clean release dry run must
+    build and pack those outputs successfully.
 - [ ] **Toast.** Generate it with `pnpm g:component Toast`. It needs:
   - a `toast()` API + `<Toaster />`, variants, auto-dismiss with pause;
   - `role="status"` / `aria-live`, safe-area placement on native;
@@ -86,6 +95,12 @@ an item is done only when it has been **run and verified**, not when it merely c
   - Tauri `device_info.osVersion` is empty: use a pinned OS-info crate.
   - The Electron renderer is unminified (about 1 MB): minify the production build.
   - The Electron E2E test and `cargo test` + clippy must stay green.
+
+### Workspace dashboard
+
+- [x] **React Ink dashboard.** `pnpm dash` / `pnpm dashboard` opens the mouse/keyboard
+      process manager already on main. `--once` / `--json` provide read-only process snapshots.
+      Interactive quit stops only tasks started by the dashboard; snapshots leave apps running.
 
 ### P3: delivery and visibility
 
@@ -118,7 +133,6 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 | Decision              | Options                                                                          |
 | --------------------- | -------------------------------------------------------------------------------- |
-| iOS verification      | Local Mac · GitHub macOS dispatch (10x minutes) · EAS cloud build (`EXPO_TOKEN`) |
 | Demo hosting          | Cloudflare Pages · Netlify · Vercel · GitHub Pages (paid plan for private repos) |
 | Desktop signing       | Unsigned artifacts only · Apple Developer ID + Windows code-signing secrets      |
 | npm publishing        | Add `NPM_TOKEN` to a main-only `release` environment, then run Release           |

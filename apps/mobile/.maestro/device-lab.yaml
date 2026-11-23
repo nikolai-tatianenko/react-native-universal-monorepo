@@ -1,0 +1,122 @@
+appId: dev.ntui.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Device lab'
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Light'
+    direction: UP
+- tapOn: 'Light'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: 'Light'
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'theme-light'
+          text: 'radio button, checked'
+- scrollUntilVisible:
+    element: '.*Hermes.*'
+    direction: DOWN
+- assertVisible: '.*Hermes.*'
+- scrollUntilVisible:
+    element: 'Hash'
+    direction: DOWN
+- tapOn: 'Hash'
+- scrollUntilVisible:
+    element:
+      id: '.*hash-result'
+    direction: DOWN
+- assertVisible: 'C\+\+ TurboModule \(JSI, sync\)'
+- assertVisible: '95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3'
+- takeScreenshot: 'device-lab-light'
+- scrollUntilVisible:
+    element: 'Buttons'
+    direction: DOWN
+    centerElement: true
+- assertVisible: 'Primary'
+- assertVisible: 'Secondary'
+- takeScreenshot: 'gallery-light'
+- scrollUntilVisible:
+    element:
+      id: '.*native-gradient'
+    direction: DOWN
+- assertVisible:
+    id: '.*native-gradient'
+- takeScreenshot: 'native-gradient-light'
+# Start in the scroll gutter so the hash TextInput cannot consume the drag.
+- swipe:
+    start: '5%, 25%'
+    end: '5%, 85%'
+    duration: 600
+- scrollUntilVisible:
+    element: 'Dark'
+    direction: UP
+    timeout: 30000
+- tapOn: 'Dark'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: 'Dark'
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'theme-dark'
+          text: 'radio button, checked'
+- scrollUntilVisible:
+    element:
+      id: '.*hash-result'
+    direction: DOWN
+- assertVisible: 'C\+\+ TurboModule \(JSI, sync\)'
+- assertVisible: '95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3'
+- takeScreenshot: 'device-lab-dark'
+- scrollUntilVisible:
+    element: 'Buttons'
+    direction: DOWN
+    centerElement: true
+- assertVisible: 'Primary'
+- takeScreenshot: 'gallery-dark'
+- scrollUntilVisible:
+    element:
+      id: '.*native-gradient'
+    direction: DOWN
+- assertVisible:
+    id: '.*native-gradient'
+- takeScreenshot: 'native-gradient-dark'
+# Start in the scroll gutter so the hash TextInput cannot consume the drag.
+- swipe:
+    start: '5%, 25%'
+    end: '5%, 85%'
+    duration: 600
+- scrollUntilVisible:
+    element: 'Light'
+    direction: UP
+    timeout: 30000
+- tapOn: 'Light'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: 'Light'
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'theme-light'
+          text: 'radio button, checked'

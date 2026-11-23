@@ -16,6 +16,10 @@ on:
         description: Build iOS (macOS runner, billed at 10x on private repos)
         type: boolean
         default: false
+      e2e:
+        description: Run Android Maestro on an emulator (forces a self-contained Release APK)
+        type: boolean
+        default: false
       variant:
         description: Build variant
         type: choice
@@ -32,7 +36,7 @@ concurrency:
 env:
   NX_DAEMON: 'false'
   NX_TUI: 'false'
-  NATIVE_VARIANT: ${{ inputs.variant }}
+  NATIVE_VARIANT: ${{ inputs.e2e && 'Release' || inputs.variant }}
 
 jobs:
   android:
@@ -57,13 +61,48 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: C++ core unit tests and format
         run: pnpm exec nx run-many -t test format-check -p native-crypto
+      - uses: actions/cache@v4
+        with:
+          path: .cache/native-lint
+          key: ktlint-${{ runner.os }}-${{ hashFiles('tools/native-lint/ktlint.mjs') }}
+      - name: Kotlin lint (pinned, checksum-verified ktlint)
+        run: pnpm exec nx run native-device:lint-native --output-style=static
       - name: Build APK
         run: pnpm exec nx run mobile:build-android --output-style=static
       - uses: actions/upload-artifact@v4
         with:
-          name: android-${{ inputs.variant }}-apk
-          path: apps/mobile/dist-native/android/*.apk
+          name: android-${{ inputs.e2e && 'Release' || inputs.variant }}-apk
+          path: apps/mobile/dist-native/android/
           if-no-files-found: error
+
+      - name: Install pinned Maestro 2.11.0
+        if: inputs.e2e
+        shell: bash
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.11.0/maestro.zip
+          printf '%s  %s\n' '5384593cb4e7a106489e75a821d157dd43f4e438df6bc308b72e82c685e1283a' "$RUNNER_TEMP/maestro.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/nt-ui-maestro"
+          echo "$RUNNER_TEMP/nt-ui-maestro/maestro/bin" >> "$GITHUB_PATH"
+      - name: Maestro runtime proof (Android)
+        if: inputs.e2e
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: MOBILE_E2E_SKIP_BUILD=1 pnpm exec nx run mobile:e2e-android --output-style=static
+      - name: Upload Android runtime evidence
+        if: always() && inputs.e2e
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-maestro
+          include-hidden-files: true
+          path: |
+            .qualitygate/mobile-e2e/android/
+            docs/screenshots/android/
+          if-no-files-found: warn
 
   ios:
     name: iOS (Xcode, C++ + Swift)
@@ -78,15 +117,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Reports style findings as warnings (not yet enforced with --strict).
+      # Enforce Swift style before compiling the simulator app.
       - name: Swift lint (swift-format, bundled with Xcode)
-        run: xcrun swift-format lint --recursive packages/native/device/ios
+        run: xcrun swift-format lint --strict --recursive packages/native/device/ios
       - name: Build for the simulator
         run: pnpm exec nx run mobile:build-ios --output-style=static
       - name: Zip the .app
-        run: cd apps/mobile/dist-native/ios && zip -qr ntui-simulator.zip ntui.app
+        run: cd apps/mobile/dist-native/ios && zip -qr ntui-simulator.zip ntui.app build-info.json
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-${{ inputs.variant }}-simulator-app
+          name: ios-${{ inputs.e2e && 'Release' || inputs.variant }}-simulator-app
           path: apps/mobile/dist-native/ios/ntui-simulator.zip
           if-no-files-found: error

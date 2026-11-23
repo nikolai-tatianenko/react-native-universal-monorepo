@@ -13,7 +13,7 @@
  * Output: dist-native/<platform>/ (APK, or the simulator .app)
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,7 +50,9 @@ if (platform === 'android') {
     join(root, 'android'),
   );
   const apkDir = join(root, 'android/app/build/outputs/apk', variant.toLowerCase());
-  for (const file of readdirSync(apkDir).filter((f) => f.endsWith('.apk'))) {
+  const apks = readdirSync(apkDir).filter((file) => file.endsWith('.apk'));
+  if (!apks.length) fail(`No APK produced in ${apkDir}`);
+  for (const file of apks) {
     cpSync(join(apkDir, file), join(out, file));
   }
 } else {
@@ -76,5 +78,23 @@ if (platform === 'android') {
   if (!existsSync(app)) fail(`Expected ${app}`);
   cpSync(app, join(out, 'ntui.app'), { recursive: true });
 }
+
+writeFileSync(
+  join(out, 'build-info.json'),
+  JSON.stringify(
+    {
+      platform,
+      variant,
+      architecture: process.arch,
+      abis:
+        platform === 'android'
+          ? (process.env.ANDROID_ABIS ?? 'arm64-v8a,x86_64').split(',')
+          : undefined,
+      builtAt: new Date().toISOString(),
+    },
+    null,
+    2,
+  ) + '\n',
+);
 
 console.log(`\n✔ ${platform} ${variant} build → ${out}`);

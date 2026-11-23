@@ -74,3 +74,57 @@ test('native.css: compiles to a React Native stylesheet with light/dark variable
   const primary = JSON.stringify(vars.get('nt-primary'));
   assert.match(primary, /prefers-color-scheme","dark"/, 'nt-primary must have a dark value');
 });
+
+test('native typography resolves to token line heights rather than multiplying rem lengths by font size', async () => {
+  const baseTokens = JSON.parse(await readFile(base + '../tokens/src/base.json', 'utf8')) as {
+    font: {
+      size: Record<string, { $value: string }>;
+      'line-height': Record<string, { $value: string }>;
+    };
+  };
+  const typography = baseTokens.font;
+  const sizes = Object.keys(typography.size).filter((name) => !name.startsWith('$'));
+  const compiler = await compileTailwind(await readFile(base + 'native.css', 'utf8'), {
+    base,
+    onDependency: () => undefined,
+  });
+  const { stylesheet } = compileNative(compiler.build(sizes.map((name) => `text-${name}`)), {
+    inlineRem: 16,
+  });
+  const sheet = stylesheet();
+  // Exercise the installed runtime resolver, not a second implementation of its line-height math.
+  const runtime: {
+    lineHeight: (resolve: (value: unknown) => unknown, descriptor: unknown[]) => number | undefined;
+  } = (await import(
+    new URL('./native/styles/line-height.js', import.meta.resolve('react-native-css')).href
+  )) as {
+    lineHeight: (resolve: (value: unknown) => unknown, descriptor: unknown[]) => number | undefined;
+  };
+  for (const size of sizes) {
+    const rules = new Map(sheet.s).get(`text-${size}`);
+    assert.ok(rules, `Missing native typography class text-${size}`);
+    const declarations = rules.flatMap((rule) => rule.d ?? []);
+    const expectedHeight = typography['line-height'][size];
+    assert.ok(expectedHeight, `Missing line-height token ${size}`);
+    const fontSize = (
+      declarations.find((value) => !Array.isArray(value) && 'fontSize' in value) as {
+        fontSize: number;
+      }
+    ).fontSize;
+    const descriptor = declarations.find(
+      (value) => Array.isArray(value) && value[1] === 'lineHeight',
+    ) as unknown[];
+    const resolve = (value: unknown): unknown => {
+      if (!Array.isArray(value)) return value;
+      const descriptor = value as unknown[];
+      if (descriptor[1] === 'var') {
+        const parameters = descriptor[2] as unknown[];
+        return parameters[0] === '__rn-css-em' ? fontSize : resolve(parameters[1]);
+      }
+      if (descriptor[1] === 'lineHeight') return runtime.lineHeight(resolve, descriptor);
+      if (value[1] === 'em') return Number(value[2]) * fontSize;
+      throw new Error(`Unexpected typography descriptor: ${JSON.stringify(value)}`);
+    };
+    assert.equal(resolve(descriptor[0]), parseFloat(expectedHeight.$value) * 16, size);
+  }
+});

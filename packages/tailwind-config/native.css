@@ -12,3 +12,19 @@
 @import 'nativewind/theme';
 @import '@nt-ui/tokens/theme.css';
 @import '@nt-ui/tokens/colors.native.css';
+
+/* react-native-css 3.1 resolves Tailwind's var(--tw-leading, <length>) through its
+ * unitless lineHeight resolver. Ratios preserve the token heights without a second
+ * font-size multiplication. The runtime contract test checks every size against
+ * tokens/src/base.json, so these overrides cannot silently drift. */
+@theme {
+  --text-xs--line-height: 1.3333333333;
+  --text-sm--line-height: 1.4285714286;
+  --text-base--line-height: 1.5;
+  --text-lg--line-height: 1.5555555556;
+  --text-xl--line-height: 1.4;
+  --text-2xl--line-height: 1.3333333333;
+  --text-3xl--line-height: 1.2;
+  --text-4xl--line-height: 1.1111111111;
+  --text-5xl--line-height: 1.0833333333;
+}

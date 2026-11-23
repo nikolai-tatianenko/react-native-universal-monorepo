@@ -213,8 +213,11 @@ pnpm graph           # interactive project graph
 | Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                         |
 | Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                              |
 | Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                     |
-| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Implemented; codegen + C++ core tested locally; native compile runs in CI (Android on PRs, iOS on demand)    |
+| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Verified Release runtime on Android/iOS: C++ hash, Hermes, gradient, both themes; manual native CI           |
 | Publishing to npm                                                    | Configured (`nx release`); needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
+
+Native runtime captures and reproduction commands: [screenshots](docs/screenshots/README.md),
+[package age](docs/adr/0007-package-age.md), [native layout](docs/adr/0009-native-runtime-layout.md).
 
 ## License
 

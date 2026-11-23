@@ -24,3 +24,6 @@ overrides:
 # Git hooks are installed by the root `prepare` script instead.
 ignoredBuiltDependencies:
   - simple-git-hooks
+
+# Delay registry releases for seven days to reduce supply-chain exposure.
+minimumReleaseAge: 10080

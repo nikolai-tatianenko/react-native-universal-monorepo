@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { launchProcess, ownedTree, processTree } from './process.ts';
+import { childEnvironment } from './environment.ts';
 
 const alive = (pid: number) => {
   try {
@@ -11,7 +12,11 @@ const alive = (pid: number) => {
   }
 };
 
-const options = { cwd: process.cwd(), env: process.env, graceMs: 1000 };
+const options = { cwd: process.cwd(), env: childEnvironment(process.env), graceMs: 1000 };
+const handles: ReturnType<typeof launchProcess>[] = [];
+afterEach(async () => {
+  for (const handle of handles.splice(0)) await handle.stop();
+});
 
 describe('processes', () => {
   it('finds descendants in any order', () => {
@@ -35,6 +40,7 @@ describe('processes', () => {
       (line) => lines.push(line),
       () => undefined,
     );
+    handles.push(handle);
     await vi.waitFor(() => expect(lines).toHaveLength(1), { timeout: 15_000 });
     const pid = Number(lines[0]);
     expect(alive(pid)).toBe(true);
@@ -69,6 +75,7 @@ describe('processes', () => {
       (line) => lines.push(line),
       () => undefined,
     );
+    handles.push(handle);
     await vi.waitFor(() => expect(lines).toHaveLength(1), { timeout: 15_000 });
     const pid = Number(lines[0]);
     handle.kill();
@@ -102,14 +109,16 @@ describe('processes', () => {
       (line) => lines.push(line),
       () => undefined,
     );
-    await vi.waitFor(() => expect(lines).toHaveLength(1), { timeout: 15_000 });
-    const pid = Number(lines[0]);
+    handles.push(handle);
     try {
+      await vi.waitFor(() => expect(lines).toHaveLength(1), { timeout: 15_000 });
+      const pid = Number(lines[0]);
       await handle.stop();
       await sleep(300);
       expect(alive(pid)).toBe(true);
     } finally {
-      if (alive(pid)) process.kill(pid, 'SIGKILL');
+      const pid = Number(lines.find((line) => /^\d+$/.test(line)));
+      if (Number.isInteger(pid) && pid > 0 && alive(pid)) process.kill(pid, 'SIGKILL');
     }
   });
 

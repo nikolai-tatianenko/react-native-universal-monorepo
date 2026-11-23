@@ -21,6 +21,7 @@ export function ThemeToggle() {
       {OPTIONS.map(({ value, label }) => (
         <Button
           key={value}
+          testID={`theme-${value}`}
           size="sm"
           role="radio"
           aria-checked={preference === value}
