@@ -27,10 +27,10 @@ in C++, Swift, Kotlin and Rust.
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | **Tokens**          | W3C DTCG JSON → Style Dictionary v5 → Tailwind v4 `@theme`, light/dark CSS variables (web + native), typed JS           | WCAG AA contrast test on every semantic pair                    |
 | **Styling**         | Tailwind v4 (web) and NativeWind v5 / react-native-css (native) from one theme; the same `className` everywhere         | Contract tests compile both entries; E2E checks computed colors |
-| **UI kit**          | 12 accessible components on React Native primitives with `tailwind-variants`                                            | 28 Vitest tests through react-native-web                        |
+| **UI kit**          | 19 accessible components on React Native primitives with `tailwind-variants` (incl. Toast, Dialog, Tabs, Select)        | 74 Vitest tests through react-native-web                        |
 | **Storybook**       | react-native-web + Vite, a11y and theme addons, plus a custom **Canvas board** addon                                    | E2E on the board                                                |
 | **Platform bridge** | `getDeviceInfo`, `sha256`, `haptic`: C++ TurboModule, Expo Module (Swift/Kotlin), Electron IPC, Tauri (Rust), WebCrypto | Same known-answer vectors in TS, C++, Rust, Node, WebCrypto     |
-| **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + E2E (22 tests)                                         |
+| **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + Playwright E2E, Maestro on Android + iOS               |
 | **Quality**         | Strict TS, type-aware ESLint, Prettier, module boundaries, git hooks, **QualityGate** PASS/BLOCK                        | `pnpm gate`                                                     |
 | **Caching**         | Nx local cache; optional remote cache (Nx Cloud or the bundled self-hosted server)                                      | Verified 12/12 remote hits                                      |
 
@@ -161,7 +161,7 @@ pnpm check           # the same via Nx (lint + typecheck + test + build)
 ```
 
 ```bash
-pnpm g:component Tooltip   # scaffold component + test + story + export
+pnpm g:component Popover   # scaffold component + test + story + export
 ```
 
 ```bash

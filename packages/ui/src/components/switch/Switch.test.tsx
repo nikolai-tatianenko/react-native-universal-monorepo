@@ -25,6 +25,16 @@ describe('Switch', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'false');
   });
 
+  it('toggles with the Space key on web (WAI-ARIA switch pattern)', () => {
+    const onCheckedChange = vi.fn();
+    render(<Switch aria-label="Bluetooth" onCheckedChange={onCheckedChange} />);
+    const toggle = screen.getByRole('switch');
+    const notPrevented = fireEvent.keyDown(toggle, { key: ' ' });
+    expect(notPrevented).toBe(false);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+  });
+
   it('ignores presses when disabled', () => {
     const onCheckedChange = vi.fn();
     render(<Switch aria-label="Off" disabled onCheckedChange={onCheckedChange} />);

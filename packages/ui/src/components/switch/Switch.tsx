@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from '../../lib/primitives';
 import { useControllableState } from '../../lib/use-controllable-state';
+import { onSpace } from '../../lib/web-a11y';
 
 export const switchVariants = tv({
   slots: {
@@ -27,13 +28,14 @@ export type SwitchProps = Omit<ComponentProps<typeof Pressable>, 'children' | 'o
   disabled?: boolean;
 };
 
-/** Accessible toggle (`role="switch"`), controlled or uncontrolled. */
+/** Accessible toggle (`role="switch"`), controlled or uncontrolled. Space and Enter toggle it on web. */
 export function Switch({
   checked: checkedProp,
   defaultChecked = false,
   onCheckedChange,
   disabled,
   className,
+  onKeyDown,
   ...props
 }: SwitchProps) {
   const [checked, setChecked] = useControllableState({
@@ -50,6 +52,10 @@ export function Switch({
       aria-disabled={disabled}
       disabled={disabled}
       onPress={() => setChecked(!checked)}
+      onKeyDown={(event) => {
+        onSpace(() => setChecked(!checked), disabled)(event);
+        onKeyDown?.(event);
+      }}
       className={styles.track({ className })}
       {...props}
     >

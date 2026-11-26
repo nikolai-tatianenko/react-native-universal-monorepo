@@ -13,11 +13,12 @@ an item is done only when it has been **run and verified**, not when it merely c
       dependency checks, module boundaries, git hooks
 - [x] Local Nx cache + optional remote cache (Nx Cloud or `tools/nx-cache-server`)
 - [x] Design tokens (DTCG → Style Dictionary → Tailwind v4 / NativeWind v5), WCAG AA contrast test
-- [x] UI kit (12 components), Storybook + **Canvas board** addon, component generator
+- [x] UI kit (19 components), Storybook + **Canvas board** addon, component generator
 - [x] Platform bridge: C++ TurboModule, Swift/Kotlin Expo module, Electron IPC, Tauri (Rust),
       WebCrypto, TypeScript fallback, all tested against the same SHA-256 vectors
 - [x] Apps: Vite, Next.js (SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension
-- [x] E2E: 22 Playwright tests (all web targets, Storybook board, extension, real Electron app)
+- [x] E2E: 36 Playwright tests (all web targets, Storybook board, Toast/Dialog/Tabs, form
+      components, extension, real Electron app)
 - [x] Tauri binary built and run on Linux; Android APK compiled in CI (C++ + Kotlin)
 - [x] Native lint/format: clang-format (C++), rustfmt + clippy (Rust)
 - [x] QualityGate as the single PASS/BLOCK decision (local, hooks, CI, MCP), 7/7 gates in a fresh clone
@@ -85,12 +86,35 @@ an item is done only when it has been **run and verified**, not when it merely c
     in a throwaway Vite + react-native-web consumer, and verify native variant resolution and
     theme changes in an Expo consumer using the packed packages. A clean release dry run must
     build and pack those outputs successfully.
-- [ ] **Toast.** Generate it with `pnpm g:component Toast`. It needs:
-  - a `toast()` API + `<Toaster />`, variants, auto-dismiss with pause;
-  - `role="status"` / `aria-live`, safe-area placement on native;
-  - stories, Vitest tests and a web E2E check.
-- [ ] **More components:** Dialog, Tabs, Select, Tooltip, form fields. Each must be accessible,
-      support the keyboard on web, work in both themes, and come with stories and tests.
+- [x] **Toast.** `toast()` / `toast.success()` / `toast.danger()` / `toast.dismiss()` + `<Toaster />`
+      (`packages/ui/src/components/toast`). Variants default/success/danger; auto-dismiss (5 s)
+      that pauses on hover, press and focus; the Toaster is a `role="status"` `aria-live="polite"`
+      region (plus `announceForAccessibility` on iOS); on native it sits inside the safe area
+      (`react-native-safe-area-context`, a required peer because the native build imports it
+      statically; read through its context so a missing provider just means no insets; guarded by
+      `packages/ui/scripts/manifest.test.ts`). `<Toaster limit>` dismisses the toasts it pushes
+      out, so they never resurface later. Verified: 11 Vitest tests, 3 Storybook E2E tests (live
+      region, hover pause with a fake clock, dismiss, dark tokens), stories on the Canvas board.
+  - _Not verified on a device:_ the native safe-area placement and the iOS announcement. Only the
+    iOS/Android JS bundles were built (`nx run mobile:export`); no emulator/simulator run.
+- [x] **Dialog** (`packages/ui/src/components/dialog`): React Native `<Modal>`, which
+      react-native-web renders as `role="dialog"` + `aria-modal` with a Tab focus trap, Escape to
+      close and focus returned to the trigger; named/described by `DialogTitle` /
+      `DialogDescription`; backdrop tap closes (opt-out); Android back closes. Verified: 8 Vitest
+      tests and 3 Storybook E2E tests (focus trap both ways, Escape, focus return, backdrop, light +
+      dark). _Not verified on a device_ (native JS bundles built only).
+- [x] **Tabs** (`packages/ui/src/components/tabs`): `tablist` / `tab` / `tabpanel` wired by id,
+      roving tabindex, Arrow keys (Left/Right or Up/Down when vertical), Home/End, disabled tabs
+      skipped. Verified: 8 Vitest tests and 2 Storybook E2E tests (keyboard, dark tokens).
+- [x] **More components:** Dialog, Tabs (above), Select, Tooltip, form fields. Each must be
+      accessible, support the keyboard on web, work in both themes, and come with stories and tests.
+  - [x] **Select, Tooltip, TextField, Checkbox** (Switch already existed; it now also toggles on
+        Space). Vitest through react-native-web, stories (also on the Canvas board) and web E2E
+        (`apps/e2e/tests/form-components.spec.ts`) cover roles, `aria-describedby`/`aria-invalid`,
+        keyboard and both themes. Tooltip adds `onLongPress` only on native: on web it would
+        make react-native-web swallow `onPress` after a slow click (Vitest regression test).
+        Native: the iOS and Android bundles build (`mobile:export`);
+        _not run on a device or simulator yet_ (they are not on the showcase screen).
 - [ ] **Small fixes.**
   - Tauri `device_info.osVersion` is empty: use a pinned OS-info crate.
   - The Electron renderer is unminified (about 1 MB): minify the production build.
@@ -101,6 +125,10 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [x] **React Ink dashboard.** `pnpm dash` / `pnpm dashboard` opens the mouse/keyboard
       process manager already on main. `--once` / `--json` provide read-only process snapshots.
       Interactive quit stops only tasks started by the dashboard; snapshots leave apps running.
+
+- [ ] **Tooltip on hover meets WCAG 1.4.13.** The bubble ignores the pointer and hides as soon as the
+      trigger loses hover, so it cannot be hovered itself. Needs a short hide delay and a hoverable
+      bubble on web, with an E2E check.
 
 ### P3: delivery and visibility
 
