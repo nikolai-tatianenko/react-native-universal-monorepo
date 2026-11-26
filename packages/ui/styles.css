@@ -1,4 +1,8 @@
-/* Registers component sources with Tailwind so their classes are generated. */
+/*
+ * Registers the component sources with Tailwind so their classes are generated.
+ * In the workspace that is src/; in the published package (no src/) it is dist/.
+ */
 @source './src';
+@source './dist';
 @source not './src/**/*.test.tsx';
 @source not './src/**/*.stories.tsx';

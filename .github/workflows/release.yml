@@ -6,6 +6,15 @@ name: Release
 # Can be started once this file is on the default branch. A dry run then works from any branch,
 # without secrets or write access. A real release runs from the
 # default branch only; NPM_TOKEN belongs in the `release` environment, restricted to that branch.
+#
+# A real release is two jobs, so dependency install scripts never run next to a credential:
+#   build    read-only, no secrets: `pnpm install` (with install scripts), builds dist/, uploads it
+#   release  contents: write + NPM_TOKEN: installs with --ignore-scripts, downloads dist/, then
+#            `nx release` versions, tags, writes changelogs and GitHub releases, and publishes.
+# Nx builds nothing itself (nx.json has no preVersionCommand), and the released packages have no
+# lifecycle scripts (tools/workspace-tools/src/workflows.test.ts enforces both).
+#
+# Every action is pinned to a full commit SHA; the comment names its version.
 on:
   workflow_dispatch:
     inputs:
@@ -34,12 +43,12 @@ jobs:
             echo "::error::The version must be patch, minor, major or x.y.z."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -48,6 +57,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # The publish dry run packs dist/, so build it as a real release would.
+      - name: Build the packages
+        run: pnpm exec nx run-many -t build -p tokens ui --output-style=static
       - name: nx release (dry run)
         env:
           # Read-only here; avoids GitHub's anonymous API rate limit.
@@ -58,13 +70,10 @@ jobs:
           if [ -n "$SPECIFIER" ]; then args+=("$SPECIFIER"); fi
           pnpm exec nx release "${args[@]}" --dry-run --yes
 
-  release:
+  # The only release job that runs dependency install scripts: no secrets, no write access.
+  build:
     if: ${{ !inputs.dry-run && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: write
-      id-token: write
     steps:
       # `==` in expressions ignores case, so a branch named `Main` would pass; bash does not.
       - name: Require the default branch
@@ -84,16 +93,71 @@ jobs:
             echo "::error::The version must be patch, minor, major or x.y.z."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      # No dependency cache: what this job builds gets published.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Build the packages
+        run: pnpm exec nx run-many -t build -p tokens ui --output-style=static
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-dist
+          path: |
+            packages/tokens/dist
+            packages/ui/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    if: ${{ !inputs.dry-run && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      # Provenance is off while the repository is private: npm rejects it from a private
+      # repository, and Nx has pushed the tags by the time it publishes. Once the repository is
+      # public, add `id-token: write` here and `NPM_CONFIG_PROVENANCE: 'true'` to `nx release`.
+    steps:
+      # `==` in expressions ignores case, so a branch named `Main` would pass; bash does not.
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "::error::A real release runs from the default branch only."
+            exit 1
+          fi
+      - name: Validate the version
+        env:
+          SPECIFIER: ${{ inputs.specifier }}
+        run: |
+          version='^(patch|minor|major|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$'
+          if [ -n "$SPECIFIER" ] && ! [[ "$SPECIFIER" =~ $version ]]; then
+            echo "::error::The version must be patch, minor, major or x.y.z."
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       # No dependency cache in a job that can publish.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
+      # Dependencies' install scripts never run next to GITHUB_TOKEN (write) or NPM_TOKEN. The root
+      # `prepare` script is skipped too: dist/ comes from the build job.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-dist
+          path: packages
       - name: Configure git author
         run: |
           git config user.name "github-actions[bot]"
@@ -103,7 +167,6 @@ jobs:
           SPECIFIER: ${{ inputs.specifier }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: 'true'
         run: |
           args=()
           if [ -n "$SPECIFIER" ]; then args+=("$SPECIFIER"); fi

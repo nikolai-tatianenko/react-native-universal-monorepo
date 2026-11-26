@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
+import { parse, parseDocument, type Scalar } from 'yaml';
 
 interface Step {
   id?: string;
@@ -17,6 +17,7 @@ interface Step {
 
 interface Job {
   if?: string;
+  needs?: string | string[];
   environment?: string;
   outputs?: Record<string, string>;
   permissions?: Record<string, string>;
@@ -36,7 +37,24 @@ const OFF_DEFAULT = ON_DEFAULT.replace('==', '!=');
 
 const dir = new URL('../../../.github/workflows/', import.meta.url);
 const files = readdirSync(dir).filter((file) => /\.ya?ml$/.test(file));
-const load = (file: string) => parse(readFileSync(new URL(file, dir), 'utf8')) as Workflow;
+const read = (file: string) => readFileSync(new URL(file, dir), 'utf8');
+const load = (file: string) => parse(read(file)) as Workflow;
+
+/** A job that holds a write permission, an environment (its secrets) or any secret. */
+function canWrite(job: Job): boolean {
+  return (
+    Object.values(job.permissions ?? {}).includes('write') ||
+    job.environment !== undefined ||
+    JSON.stringify(job).includes('secrets.')
+  );
+}
+
+/** `pnpm install` without `--ignore-scripts` runs every dependency's install scripts. */
+const runsInstallScripts = (run = '') =>
+  /\bpnpm (install|i)\b/.test(run) && !run.includes('--ignore-scripts');
+
+/** `owner/repo[/path]@<40 hex> # vX.Y.Z`: a tag can be moved, a commit cannot. */
+const PINNED = /^[\w.-]+\/[\w.-]+(\/[\w./-]+)?@[0-9a-f]{40}$/;
 
 function job(workflow: Workflow, id: string): Job {
   const found = workflow.jobs[id];
@@ -70,12 +88,40 @@ describe.each(files)('%s', (file) => {
     expect(JSON.stringify(workflow.env ?? {})).not.toContain('secrets.');
   });
 
+  it('pins every action to a full commit SHA, with its version, in jobs that can write', () => {
+    for (const [id, job] of Object.entries(workflow.jobs)) {
+      if (canWrite(job)) expectPinned(file, id);
+    }
+  });
+
+  // Write access includes `id-token: write` (OIDC). Install steps also never hold a secret.
+  it('never runs install scripts with write access or a secret', () => {
+    for (const [id, job] of Object.entries(workflow.jobs)) {
+      const writes = Object.values(job.permissions ?? {}).includes('write');
+      for (const s of job.steps.filter(({ run }) => runsInstallScripts(run))) {
+        expect(writes, `${id} runs install scripts`).toBe(false);
+        expect(JSON.stringify(s.env ?? {}), id).not.toContain('secrets.');
+        expect(JSON.stringify(s.env ?? {}), id).not.toContain('github.token');
+      }
+    }
+  });
+
   it('never pastes an expression into a shell script', () => {
     for (const { steps } of Object.values(workflow.jobs)) {
       for (const { run } of steps) expect(run ?? '').not.toContain('${{');
     }
   });
 });
+
+function expectPinned(file: string, id: string) {
+  const document = parseDocument(read(file));
+  job(load(file), id).steps.forEach(({ uses }, index) => {
+    if (uses === undefined) return;
+    const node = document.getIn(['jobs', id, 'steps', index, 'uses'], true) as Scalar;
+    expect(uses, `${id}: ${uses}`).toMatch(PINNED);
+    expect(node.comment?.trim(), `${id}: ${uses}`).toMatch(/^v\d+\.\d+\.\d+$/);
+  });
+}
 
 /** The guard is needed because `==` in Actions expressions ignores case. */
 function expectBranchGuard(guard: Step) {
@@ -218,7 +264,9 @@ describe('ci.yml', () => {
 describe('release.yml', () => {
   const workflow = load('release.yml');
   const dryRun = job(workflow, 'dry-run');
+  const build = job(workflow, 'build');
   const release = job(workflow, 'release');
+  const nxRelease = step(release, 'nx release');
 
   it('gives a dry run neither secrets nor write access', () => {
     expect(dryRun.if).toBe('inputs.dry-run');
@@ -230,20 +278,63 @@ describe('release.yml', () => {
     expect(checkout?.with).toMatchObject({ 'persist-credentials': false });
   });
 
+  it('builds what it publishes in a job without secrets or write access', () => {
+    expect(build.if).toBe(`\${{ !inputs.dry-run && ${ON_DEFAULT} }}`);
+    expect(build.permissions).toBeUndefined();
+    expect(build.environment).toBeUndefined();
+    expect(JSON.stringify(build)).not.toContain('secrets.');
+    expect(JSON.stringify(build)).not.toContain('github.token');
+    const checkout = build.steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with).toMatchObject({ 'persist-credentials': false });
+    expect(build.steps.map((s) => s.run ?? '')).toContain('pnpm install --frozen-lockfile');
+    expect(step(build, 'Build the packages').run).toBe(
+      'pnpm exec nx run-many -t build -p tokens ui --output-style=static',
+    );
+    const upload = build.steps.find((s) => s.uses?.startsWith('actions/upload-artifact@'));
+    expect(upload?.with).toMatchObject({ name: 'release-dist', 'if-no-files-found': 'error' });
+  });
+
+  it('publishes with credentials but without install scripts', () => {
+    expect(release.needs).toBe('build');
+    expect(release.steps.map((s) => s.run ?? '')).toContain(
+      'pnpm install --frozen-lockfile --ignore-scripts',
+    );
+    for (const { run } of release.steps) expect(runsInstallScripts(run), run).toBe(false);
+    const download = release.steps.find((s) => s.uses?.startsWith('actions/download-artifact@'));
+    expect(download?.with).toEqual({ name: 'release-dist', path: 'packages' });
+  });
+
   it('releases from the default branch, through the release environment', () => {
     expect(release.if).toBe(`\${{ !inputs.dry-run && ${ON_DEFAULT} }}`);
     expect(release.environment).toBe('release');
-    expect(release.permissions).toEqual({ contents: 'write', 'id-token': 'write' });
     expectBranchGuard(release.steps[0] ?? {});
-    for (const { with: options } of release.steps)
+    expectBranchGuard(build.steps[0] ?? {});
+    for (const { with: options } of [...build.steps, ...release.steps])
       expect(options ?? {}).not.toHaveProperty('cache');
+  });
+
+  // npm rejects provenance from a private repository, after Nx has already tagged. To turn it
+  // on once the repository is public, add `id-token: write` and NPM_CONFIG_PROVENANCE together.
+  it('asks for no OIDC token and no provenance while the repository is private', () => {
+    expect(release.permissions).toEqual({ contents: 'write' });
+    expect(nxRelease.env).toEqual({
+      SPECIFIER: '${{ inputs.specifier }}',
+      GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
+      NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}',
+    });
+    expect(read('release.yml')).not.toMatch(/^\s*NPM_CONFIG_PROVENANCE:/m);
+  });
+
+  // build's output is what gets published, so it is pinned like the jobs that write.
+  it.each(['dry-run', 'build', 'release'])('%s pins every action to a commit SHA', (id) => {
+    expectPinned('release.yml', id);
   });
 
   it('says why it refuses another branch', () => {
     expect(job(workflow, 'refused').if).toBe(`\${{ !inputs.dry-run && ${OFF_DEFAULT} }}`);
   });
 
-  it.each(['dry-run', 'release'])('%s validates the version before checkout', (id) => {
+  it.each(['dry-run', 'build', 'release'])('%s validates the version before checkout', (id) => {
     const { steps } = job(workflow, id);
     const validate = step(job(workflow, id), 'Validate the version');
     expect(steps.indexOf(validate)).toBeLessThan(steps.findIndex((s) => s.uses !== undefined));
@@ -253,4 +344,38 @@ describe('release.yml', () => {
       expect(check(bad), bad).not.toBe(0);
     }
   });
+});
+
+describe('nx release', () => {
+  const root = new URL('../../../', import.meta.url);
+  const nx = JSON.parse(readFileSync(new URL('nx.json', root), 'utf8')) as {
+    release: {
+      projects: string[];
+      version: Record<string, unknown>;
+      changelog: Record<string, unknown>;
+    };
+  };
+
+  // Without it the changelog step finds no previous tag and the dry run exits 1.
+  it('can make the first release: no previous tag is needed for the changelog', () => {
+    expect(nx.release.changelog.automaticFromRef).toBe(true);
+  });
+
+  it('builds nothing itself, so no build runs next to the publish credentials', () => {
+    expect(nx.release.version).not.toHaveProperty('preVersionCommand');
+  });
+
+  it.each(['tokens', 'tailwind-config', 'ui', 'storybook-addon-canvas'])(
+    '%s runs no lifecycle script when packed or published',
+    (project) => {
+      expect(nx.release.projects).toContain(project);
+      const manifest = JSON.parse(
+        readFileSync(new URL(`packages/${project}/package.json`, root), 'utf8'),
+      ) as { scripts?: Record<string, string> };
+      const lifecycle = /^(pre|post)?(install|prepare|pack|publish|publishOnly)$/;
+      expect(Object.keys(manifest.scripts ?? {}).filter((name) => lifecycle.test(name))).toEqual(
+        [],
+      );
+    },
+  );
 });

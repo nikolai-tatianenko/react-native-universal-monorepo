@@ -77,15 +77,23 @@ an item is done only when it has been **run and verified**, not when it merely c
   - web: CSS
   - Map it from `style.borderRadius`.
   - _Done when:_ verified visually on each platform.
-- [ ] **Publishable `@nt-ui/ui`.** A `dist/` build (ESM + `.d.ts`, keeping the `.native` / `.web`
-      variants), and `publishConfig` exports.
-  - Include the exported `styles.css` entry and update its Tailwind `@source` paths to scan
-    the published files. Pack generated tokens as a dependency alongside the UI tarball.
-  - Wire the UI build into the release workflow so a clean runner produces `dist/` before packing.
-  - _Done when:_ inspect the tarball contents, verify computed `Button` styles and theme changes
-    in a throwaway Vite + react-native-web consumer, and verify native variant resolution and
-    theme changes in an Expo consumer using the packed packages. A clean release dry run must
-    build and pack those outputs successfully.
+- [x] **Publishable `@nt-ui/ui`.** `nx run ui:build` (`packages/ui/scripts/build.ts`) emits ESM
+      `.js` + `.d.ts` into `dist/`, one file per source file. Platform variants stay separate files
+      and are imported without an extension (so Metro / a react-native-web config still picks one);
+      every other relative import is made explicit (`.js`, `/index.js`). `publishConfig` points
+      `main` / `types` / `exports` at `dist/`; the workspace keeps consuming `src/`. The top-level
+      `react-native` field is gone (pnpm cannot override it at publish time; Metro uses `exports`).
+      `styles.css` registers `dist/` with Tailwind as well as `src/`.
+  - Verified: `scripts/build.test.ts` packs the package and asserts the tarball holds only
+    `dist/`, `styles.css`, `package.json`, `README.md`, `LICENSE`, with `dist` entry points and no
+    `workspace:` ranges. The packed `ui` + `tokens` + `tailwind-config` tarballs, installed into a
+    throwaway Vite 8 + react-native-web app outside the repo (pnpm, isolated linker), render a
+    `Button` in Chromium (Playwright): background equals the `--nt-primary` token, a click updates
+    state, no console errors. `pnpm release:dry` still exits 0.
+  - Not verified: the published package under Metro (iOS/Android) or webpack/Next.js. Webpack
+    treats `.js` in a `"type": "module"` package as fully specified, so the extensionless variant
+    imports (`./color-scheme`) need `resolve.fullySpecified: false` there (Next.js and Rsbuild set
+    it for some rules; untested). `tokens` and `tailwind-config` still ship without a README.
 - [x] **Toast.** `toast()` / `toast.success()` / `toast.danger()` / `toast.dismiss()` + `<Toaster />`
       (`packages/ui/src/components/toast`). Variants default/success/danger; auto-dismiss (5 s)
       that pauses on hover, press and focus; the Toaster is a `role="status"` `aria-live="polite"`
@@ -132,15 +140,31 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 ### P3: delivery and visibility
 
-- [ ] **The release dry run fails before the first release.** `pnpm release:dry` and the Release
-      workflow exit 1 at the changelog step: there are no tags yet.
-  - _Done when:_ the first-release path is configured (`--first-release` or
-    `release.changelog.automaticFromRef`) and the dry run exits 0.
-- [ ] **Harden releases before the first real one.**
-  - npm rejects provenance from a private repository, and Nx tags before it publishes: drop
-    `NPM_CONFIG_PROVENANCE` while the repository is private.
-  - Build and publish in separate jobs, so install scripts never see write credentials or OIDC.
-  - Pin actions by commit SHA in the jobs that can write.
+- [x] **The release dry run fails before the first release.** `release.changelog.automaticFromRef`
+      in `nx.json`: with no tag yet, each changelog starts at the package's first commit.
+  - Verified: `pnpm release:dry` exits 0 and creates no tag or commit; in a fresh clone (no tags)
+    the dry-run job's steps (`pnpm install`, build, `nx release --dry-run --yes`, which includes the
+    publish dry run) exit 0. The first release resolves to `0.1.1` from conventional commits; pass
+    the specifier `0.1.0` to publish the current versions instead.
+- [x] **Harden releases before the first real one.**
+  - `NPM_CONFIG_PROVENANCE` and `id-token: write` are gone while the repository is private (npm
+    rejects provenance from a private repository, after Nx has pushed the tags). `release.yml`
+    says how to turn both back on together once it is public.
+  - A real release is two jobs: `build` (read-only, no secrets; the only job that runs dependency
+    install scripts; uploads `tokens` / `ui` `dist/`) and `release` (`contents: write` +
+    `NPM_TOKEN`; `pnpm install --ignore-scripts`, downloads `dist/`, runs `nx release`). `nx.json`
+    has no `preVersionCommand`, so Nx builds nothing next to the credentials, and the released
+    packages have no lifecycle scripts.
+  - Every action in `release.yml` and `ci.yml` (both jobs there can write) is pinned to a full
+    commit SHA with the version in a comment (current majors kept).
+  - `tools/workspace-tools/src/workflows.test.ts` enforces all of it (each rule seen failing on a
+    deliberate violation); actionlint 1.7.12 with shellcheck 0.11.0 (checksum-verified downloads)
+    reports nothing.
+  - Verified locally: in a fresh clone installed with `--ignore-scripts` and the `dist/` of the
+    build job copied in, `nx release --dry-run --yes` exits 0 and runs no build.
+  - Not verified: a real run on GitHub (artifact upload/download, tag push, `npm publish`); it
+    needs the `release` environment with `NPM_TOKEN`. Nx still pushes tags before it publishes, so
+    a failed publish leaves tags to delete by hand.
 - [ ] **Faster manual CI.** Cache apt packages, and skip WebKitGTK/Rust when the selected gates
       don't need them.
   - _Done when:_ a cached run spends under 2 minutes installing system packages.

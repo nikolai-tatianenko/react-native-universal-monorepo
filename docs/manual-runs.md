@@ -23,6 +23,7 @@ your machine or from a manual GitHub Actions dispatch.
 | Release build                                                             | `NATIVE_VARIANT=Release pnpm exec nx run mobile:build-android`               |
 | Cloud build without local SDKs (EAS)                                      | `pnpm --filter @nt-ui/mobile eas-android` / `eas-ios`                        |
 | Release dry run                                                           | `pnpm release:dry`                                                           |
+| Pack `@nt-ui/ui` as it would be published (`dist/` build)                 | `pnpm exec nx run ui:build && pnpm --filter @nt-ui/ui pack`                  |
 
 Native builds are Nx targets, so they are cached. Inputs include the native packages' C++, Kotlin
 and Swift sources, `app.json` and the lockfile. A second run with no changes is instant.
@@ -39,7 +40,7 @@ From **Actions → workflow → Run workflow**, or with the GitHub CLI:
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `CI (manual)`            | QualityGate: all gates or a selection; optional commit status / PR report / remote-cache write / Storybook artifact | `gh workflow run ci.yml --ref <branch> -f gates=all`                    |
 | `Native builds (manual)` | `mobile:build-android` and/or `mobile:build-ios` (Debug or Release), artifacts uploaded                             | `gh workflow run native.yml --ref <branch> -f android=true -f ios=true` |
-| `Release`                | `nx release` (dry run by default; a real one only from `main`; can be started once the workflow is on `main`)       | `gh workflow run release.yml -f dry-run=false`                          |
+| `Release`                | `nx release` (dry run by default; a real one only from `main`: a read-only `build` job, then `release` publishes)   | `gh workflow run release.yml -f dry-run=false`                          |
 
 To turn automatic CI back on, add a `pull_request:` (and/or `push:`) trigger next to
 `workflow_dispatch:` in `.github/workflows/ci.yml`.

@@ -183,6 +183,9 @@ pnpm graph           # interactive project graph
 - **CI/CD is manual-only.** Every workflow (CI, native builds, release) runs only through
   `workflow_dispatch`. Native builds are Nx targets (`mobile:build-android`, `mobile:build-ios`) you
   can also run locally. See **[docs/manual-runs.md](docs/manual-runs.md)**.
+- **Releases:** the build job (install scripts, no credentials) is separate from the release job
+  (`--ignore-scripts`, write token, `NPM_TOKEN`); actions in jobs that can write are pinned to a
+  commit SHA. `tools/workspace-tools/src/workflows.test.ts` enforces both.
 - **Editor:** `.vscode/` recommends the ESLint, Prettier, Tailwind, Nx, Expo, rust-analyzer and
   clang-format extensions, with format-on-save.
 
@@ -206,15 +209,15 @@ pnpm graph           # interactive project graph
 
 ## Status
 
-| Area                                                                 | State                                                                                                        |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                                 |
-| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                    |
-| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                         |
-| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                              |
-| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                     |
-| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Verified Release runtime on Android/iOS: C++ hash, Hermes, gradient, both themes; manual native CI           |
-| Publishing to npm                                                    | Configured (`nx release`); needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
+| Area                                                                 | State                                                                                                                                                                        |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                                                                                                 |
+| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                                                                                    |
+| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension)                                                                                                                         |
+| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux                                                                                                                              |
+| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                                                                                     |
+| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Verified Release runtime on Android/iOS: C++ hash, Hermes, gradient, both themes; manual native CI                                                                           |
+| Publishing to npm                                                    | Configured (`nx release`, `@nt-ui/ui` builds to `dist/`); dry run verified; a real release needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
 
 Native runtime captures and reproduction commands: [screenshots](docs/screenshots/README.md),
 [package age](docs/adr/0007-package-age.md), [native layout](docs/adr/0009-native-runtime-layout.md).
