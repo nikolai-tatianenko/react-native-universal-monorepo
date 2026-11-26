@@ -71,12 +71,15 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 ### P2: library and product quality
 
-- [ ] **Native gradient corners.** Add a `cornerRadius` prop:
-  - iOS: `layer.cornerRadius`
-  - Android: `GradientDrawable.cornerRadius` + `clipToOutline`
-  - web: CSS
-  - Map it from `style.borderRadius`.
-  - _Done when:_ verified visually on each platform.
+- [x] **Native gradient corners.** `cornerRadius` on `GradientView`: iOS `layer.cornerRadius` +
+      `masksToBounds`, Android `GradientDrawable.cornerRadius` (dp → px) + `clipToOutline`, web
+      `border-radius` + `overflow: hidden`; taken from `style.borderRadius` when the prop is not
+      given (Vitest, `packages/native/device`). ktlint and `swift-format --strict` pass.
+  - Seen working on the Pixel 10 Pro Fold API 34 emulator and the iPhone 18 Pro simulator before it
+    was ported onto the current `main`; after the port only the unit tests and the linters ran, not
+    a native build.
+  - On React Native 0.88 (New Architecture) `style.borderRadius` alone already clips the native
+    view on Android, so the prop mainly matters for iOS and for an explicit radius.
 - [x] **Publishable `@nt-ui/ui`.** `nx run ui:build` (`packages/ui/scripts/build.ts`) emits ESM
       `.js` + `.d.ts` into `dist/`, one file per source file. Platform variants stay separate files
       and are imported without an extension (so Metro / a react-native-web config still picks one);

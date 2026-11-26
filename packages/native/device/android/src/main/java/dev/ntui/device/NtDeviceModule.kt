@@ -45,6 +45,9 @@ class NtDeviceModule : Module() {
         Prop("angle") { view: NtGradientView, angle: Double? ->
           view.setAngle(angle ?: 0.0)
         }
+        Prop("cornerRadius") { view: NtGradientView, radius: Double? ->
+          view.setCornerRadius(radius ?: 0.0)
+        }
       }
     }
 

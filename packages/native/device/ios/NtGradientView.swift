@@ -31,6 +31,12 @@ class NtGradientView: ExpoView {
     gradient.startPoint = CGPoint(x: 0.5 - dx, y: 0.5 - dy)
     gradient.endPoint = CGPoint(x: 0.5 + dx, y: 0.5 + dy)
   }
+
+  /// Corner radius in points; masksToBounds clips the gradient sublayer and children to it.
+  func setCornerRadius(_ radius: Double) {
+    layer.cornerRadius = CGFloat(radius)
+    layer.masksToBounds = true
+  }
 }
 
 extension UIColor {

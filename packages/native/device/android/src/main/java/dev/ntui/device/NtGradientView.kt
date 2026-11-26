@@ -45,6 +45,12 @@ class NtGradientView(
       }
   }
 
+  /** Corner radius in dp (React Native points); the outline clips children to it too. */
+  fun setCornerRadius(radius: Double) {
+    drawable.cornerRadius = (radius * resources.displayMetrics.density).toFloat()
+    invalidateOutline()
+  }
+
   /** Accepts CSS-style #RGB, #RRGGBB and #RRGGBBAA. */
   private fun parse(hex: String): Int? {
     var value = hex.trim().removePrefix("#")

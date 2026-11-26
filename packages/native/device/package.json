@@ -20,6 +20,7 @@
     "expo-module.config.json"
   ],
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "lint-native": "node ../../../tools/native-lint/ktlint.mjs",
@@ -37,7 +38,8 @@
     "expo-modules-core": "~58.1.0",
     "react-native": "0.88.1",
     "react": "19.3.0",
-    "expo-router": "58.0.31"
+    "expo-router": "58.0.31",
+    "vitest": "^4.1.12"
   },
   "nx": {
     "name": "native-device",
