@@ -12,12 +12,20 @@ test.describe('Storybook', () => {
   });
 
   test('Canvas board shows every story in light and dark', async ({ page }) => {
+    // The board shows "0 stories" until its index.json fetch resolves. Hold that response back a
+    // little so the test always meets the loading state and must wait for the real count.
+    await page.route('**/index.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
     await page.goto(`${STORYBOOK_URL}/?path=/story/components-button--primary`);
     await page.getByRole('tab', { name: 'Canvas board' }).click();
     const board = page.getByTestId('canvas-board');
     await expect(board).toBeVisible();
 
-    const count = await page.getByTestId('canvas-count').textContent();
+    const countLabel = page.getByTestId('canvas-count');
+    await expect(countLabel).toHaveText(/^[1-9]\d* stories/);
+    const count = await countLabel.textContent();
     const stories = Number(/(\d+) stories/.exec(count ?? '')?.[1]);
     expect(stories).toBeGreaterThan(15);
     await expect(board.locator('iframe')).toHaveCount(stories * 2);
