@@ -17,7 +17,7 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [x] Platform bridge: C++ TurboModule, Swift/Kotlin Expo module, Electron IPC, Tauri (Rust),
       WebCrypto, TypeScript fallback, all tested against the same SHA-256 vectors
 - [x] Apps: Vite, Next.js (SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension
-- [x] E2E: 36 Playwright tests (all web targets, Storybook board, Toast/Dialog/Tabs, form
+- [x] E2E: 37 Playwright tests (all web targets, Storybook board, Toast/Dialog/Tabs, form
       components, extension, real Electron app)
 - [x] Tauri binary built and run on Linux; Android APK compiled in CI (C++ + Kotlin)
 - [x] Native lint/format: clang-format (C++), rustfmt + clippy (Rust)
@@ -123,10 +123,15 @@ an item is done only when it has been **run and verified**, not when it merely c
         make react-native-web swallow `onPress` after a slow click (Vitest regression test).
         Native: the iOS and Android bundles build (`mobile:export`);
         _not run on a device or simulator yet_ (they are not on the showcase screen).
-- [ ] **Small fixes.**
-  - Tauri `device_info.osVersion` is empty: use a pinned OS-info crate.
-  - The Electron renderer is unminified (about 1 MB): minify the production build.
-  - The Electron E2E test and `cargo test` + clippy must stay green.
+- [x] **Small fixes.**
+  - Tauri `device_info.osVersion` comes from `os_info` (pinned `=3.15.0`, no default features); an
+    undetectable version stays empty rather than "Unknown". Its new transitive `nix` is held at
+    0.31.3 (0.31.4 was younger than 7 days). Regression test `device_info_reports_the_os_version`
+    failed before the fix.
+  - The Electron renderer is minified: 1.05 MB → 0.41 MB. The Electron E2E suite asserts the built
+    renderer stays under 600 KB (failed before the fix).
+  - Verified on macOS: `cargo test` (4/4), `cargo clippy --all-targets -D warnings`,
+    `cargo fmt --check`, Electron E2E (2/2).
 
 ### Workspace dashboard
 
@@ -168,9 +173,21 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [ ] **Faster manual CI.** Cache apt packages, and skip WebKitGTK/Rust when the selected gates
       don't need them.
   - _Done when:_ a cached run spends under 2 minutes installing system packages.
+  - _Implemented, not verified on GitHub:_ a "Choose system packages" step maps the selected gates to
+    what they use (WebKitGTK + Rust cache for `lint-native`/`tests`, clang-format for `format`, Xvfb
+    and Chromium for `e2e`) and refuses unknown gates; apt packages come from
+    `awalsh128/cache-apt-pkgs-action` v1.6.3 pinned by commit. The selection script is unit-tested
+    for every gate (`workflows.test.ts`) and actionlint 1.7.12 passes. Left: dispatch `ci.yml`
+    twice (agents may not dispatch workflows) and read the install-step timings of the second run.
 - [ ] **Desktop installers (unsigned).** A manual `desktop.yml` with an OS matrix: Electron
       AppImage/DMG/NSIS and Tauri bundles, uploaded as artifacts.
   - _Decision needed for signing:_ Apple / Windows certificates as secrets.
+  - _Implemented:_ `.github/workflows/desktop.yml` (Linux always; macOS and Windows via boolean
+    inputs; `contents: read`, no secrets, no signing) runs `nx run desktop-electron:dist` and
+    `nx run desktop-tauri:app:build -- --bundles <list>`. Verified locally on macOS arm64: the
+    Electron DMG (app launches and hashes over IPC) and the Tauri DMG build with the exact CI
+    commands, both only ad-hoc signed. Left: dispatch the workflow (agents may not) to verify the
+    Linux AppImage/deb and the Windows NSIS builds and the artifact uploads.
 - [ ] **Live demos.** Storybook (with the Canvas board) plus one web app, via a manual deploy
       workflow.
   - _Decision needed:_ hosting (Cloudflare Pages / Netlify / Vercel; GitHub Pages needs a paid plan

@@ -5,25 +5,27 @@ your machine or from a manual GitHub Actions dispatch.
 
 ## On your machine
 
-| What                                                                      | Command                                                                      |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Run and build every app from one screen (mouse or keys)                   | `pnpm dash`                                                                  |
-| Full PASS/BLOCK decision (same as CI)                                     | `pnpm gate`                                                                  |
-| One gate                                                                  | `pnpm exec qualitygate run --gate lint`                                      |
-| Dashboard                                                                 | `pnpm gate:ui`                                                               |
-| Format everything (Prettier, Tailwind class order, rustfmt, clang-format) | `pnpm format`                                                                |
-| Check formatting                                                          | `pnpm format:check`                                                          |
-| Lint (type-aware ESLint, dependency checks, clippy)                       | `pnpm lint`                                                                  |
-| Typecheck · tests · builds                                                | `pnpm typecheck` · `pnpm test` · `pnpm build`                                |
-| Everything through Nx                                                     | `pnpm check`                                                                 |
-| Only what changed vs `main`                                               | `pnpm affected`                                                              |
-| E2E (production builds; Linux needs `xvfb-run -a`)                        | `pnpm exec nx run e2e:e2e`                                                   |
-| Android APK (needs `ANDROID_HOME`)                                        | `pnpm exec nx run mobile:build-android` → `apps/mobile/dist-native/android/` |
-| iOS simulator app (macOS + Xcode)                                         | `pnpm exec nx run mobile:build-ios` → `apps/mobile/dist-native/ios/`         |
-| Release build                                                             | `NATIVE_VARIANT=Release pnpm exec nx run mobile:build-android`               |
-| Cloud build without local SDKs (EAS)                                      | `pnpm --filter @nt-ui/mobile eas-android` / `eas-ios`                        |
-| Release dry run                                                           | `pnpm release:dry`                                                           |
-| Pack `@nt-ui/ui` as it would be published (`dist/` build)                 | `pnpm exec nx run ui:build && pnpm --filter @nt-ui/ui pack`                  |
+| What                                                                      | Command                                                                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Run and build every app from one screen (mouse or keys)                   | `pnpm dash`                                                                                                         |
+| Full PASS/BLOCK decision (same as CI)                                     | `pnpm gate`                                                                                                         |
+| One gate                                                                  | `pnpm exec qualitygate run --gate lint`                                                                             |
+| Dashboard                                                                 | `pnpm gate:ui`                                                                                                      |
+| Format everything (Prettier, Tailwind class order, rustfmt, clang-format) | `pnpm format`                                                                                                       |
+| Check formatting                                                          | `pnpm format:check`                                                                                                 |
+| Lint (type-aware ESLint, dependency checks, clippy)                       | `pnpm lint`                                                                                                         |
+| Typecheck · tests · builds                                                | `pnpm typecheck` · `pnpm test` · `pnpm build`                                                                       |
+| Everything through Nx                                                     | `pnpm check`                                                                                                        |
+| Only what changed vs `main`                                               | `pnpm affected`                                                                                                     |
+| E2E (production builds; Linux needs `xvfb-run -a`)                        | `pnpm exec nx run e2e:e2e`                                                                                          |
+| Android APK (needs `ANDROID_HOME`)                                        | `pnpm exec nx run mobile:build-android` → `apps/mobile/dist-native/android/`                                        |
+| iOS simulator app (macOS + Xcode)                                         | `pnpm exec nx run mobile:build-ios` → `apps/mobile/dist-native/ios/`                                                |
+| Release build                                                             | `NATIVE_VARIANT=Release pnpm exec nx run mobile:build-android`                                                      |
+| Unsigned Electron installer for this OS (DMG · NSIS · AppImage)           | `pnpm exec nx run desktop-electron:dist` → `apps/desktop-electron/release/`                                         |
+| Unsigned Tauri bundles for this OS (needs Rust; WebKitGTK on Linux)       | `pnpm exec nx run desktop-tauri:app:build -- --bundles dmg` → `apps/desktop-tauri/src-tauri/target/release/bundle/` |
+| Cloud build without local SDKs (EAS)                                      | `pnpm --filter @nt-ui/mobile eas-android` / `eas-ios`                                                               |
+| Release dry run                                                           | `pnpm release:dry`                                                                                                  |
+| Pack `@nt-ui/ui` as it would be published (`dist/` build)                 | `pnpm exec nx run ui:build && pnpm --filter @nt-ui/ui pack`                                                         |
 
 Native builds are Nx targets, so they are cached. Inputs include the native packages' C++, Kotlin
 and Swift sources, `app.json` and the lockfile. A second run with no changes is instant.
@@ -36,11 +38,17 @@ use `git commit --no-verify` or `git push --no-verify`. To remove them, run
 
 From **Actions → workflow → Run workflow**, or with the GitHub CLI:
 
-| Workflow                 | What it runs                                                                                                        | Example                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `CI (manual)`            | QualityGate: all gates or a selection; optional commit status / PR report / remote-cache write / Storybook artifact | `gh workflow run ci.yml --ref <branch> -f gates=all`                    |
-| `Native builds (manual)` | `mobile:build-android` and/or `mobile:build-ios` (Debug or Release), artifacts uploaded                             | `gh workflow run native.yml --ref <branch> -f android=true -f ios=true` |
-| `Release`                | `nx release` (dry run by default; a real one only from `main`: a read-only `build` job, then `release` publishes)   | `gh workflow run release.yml -f dry-run=false`                          |
+| Workflow                      | What it runs                                                                                                                             | Example                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `CI (manual)`                 | QualityGate: all gates or a selection; optional commit status / PR report / remote-cache write / Storybook artifact                      | `gh workflow run ci.yml --ref <branch> -f gates=all`                       |
+| `Native builds (manual)`      | `mobile:build-android` and/or `mobile:build-ios` (Debug or Release), artifacts uploaded                                                  | `gh workflow run native.yml --ref <branch> -f android=true -f ios=true`    |
+| `Desktop installers (manual)` | Unsigned Electron (AppImage/DMG/NSIS) and Tauri (AppImage + deb/DMG/NSIS) builds, artifacts uploaded; Linux always, macOS/Windows opt-in | `gh workflow run desktop.yml --ref <branch> -f macos=true -f windows=true` |
+| `Release`                     | `nx release` (dry run by default; a real one only from `main`: a read-only `build` job, then `release` publishes)                        | `gh workflow run release.yml -f dry-run=false`                             |
+
+`CI (manual)` installs only what the selected gates use: WebKitGTK and the Rust cache for
+`lint-native` and `tests`, clang-format for `format`, Xvfb and Chromium for `e2e`. The apt packages
+are restored from the Actions cache (`awalsh128/cache-apt-pkgs-action`, pinned by commit), so a
+second run with the same package list skips `apt-get`.
 
 To turn automatic CI back on, add a `pull_request:` (and/or `push:`) trigger next to
 `workflow_dispatch:` in `.github/workflows/ci.yml`.

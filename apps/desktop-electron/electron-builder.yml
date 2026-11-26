@@ -2,10 +2,16 @@ appId: dev.ntui.desktop
 productName: nt-ui
 directories:
   output: release
+# electron-vite bundles everything the app runs (main and preload need only `electron`), so the
+# dependencies' node_modules stay out of app.asar (~39 MB otherwise).
 files:
   - out/**
+  - '!node_modules/**'
+# Unsigned installers only (Plan.md "Desktop signing" is an open decision). `identity: null` stops
+# electron-builder from picking up a signing identity from the local keychain.
 mac:
   target: dmg
+  identity: null
 win:
   target: nsis
 linux:

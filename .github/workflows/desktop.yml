@@ -1,0 +1,124 @@
+name: Desktop installers (manual)
+
+# Manual only: Actions → "Desktop installers (manual)" → Run workflow, or
+#   gh workflow run desktop.yml --ref <branch> -f macos=true -f windows=false
+# Unsigned installers through the same Nx targets you run locally:
+#   pnpm exec nx run desktop-electron:dist                         (AppImage · DMG · NSIS)
+#   pnpm exec nx run desktop-tauri:app:build -- --bundles <list>   (AppImage + deb · DMG · NSIS)
+# Linux always runs; macOS and Windows runners bill at 10x and 2x on private repos, so they are
+# opt-in. No signing and no secrets: signing is an open decision (Plan.md).
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also build on macOS (DMG; billed at 10x on private repos)
+        type: boolean
+        default: false
+      windows:
+        description: Also build on Windows (NSIS; billed at 2x on private repos)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NX_DAEMON: 'false'
+  NX_TUI: 'false'
+
+jobs:
+  plan:
+    name: Choose runners
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Build the matrix
+        id: matrix
+        env:
+          MACOS: ${{ inputs.macos }}
+          WINDOWS: ${{ inputs.windows }}
+        run: |
+          entries='{"name":"linux","runner":"ubuntu-latest","tauri-bundles":"appimage,deb"}'
+          if [ "$MACOS" = true ]; then
+            entries="$entries,"'{"name":"macos","runner":"macos-15","tauri-bundles":"dmg"}'
+          fi
+          if [ "$WINDOWS" = true ]; then
+            entries="$entries,"'{"name":"windows","runner":"windows-latest","tauri-bundles":"nsis"}'
+          fi
+          echo "matrix={\"include\":[$entries]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Installers (${{ matrix.name }})
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        # Git Bash on Windows, so every step reads its inputs the same way.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # WebKitGTK and friends for the Tauri crate (macOS and Windows ship their webviews).
+      - name: Install Linux packages (cached)
+        if: runner.os == 'Linux'
+        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
+        with:
+          packages: libayatana-appindicator3-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev
+          version: '1'
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop-tauri/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      # electron-builder picks the host target from electron-builder.yml and never publishes.
+      - name: Electron installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: pnpm exec nx run desktop-electron:dist --output-style=static
+
+      - name: Tauri bundles
+        env:
+          BUNDLES: ${{ matrix.tauri-bundles }}
+          # linuxdeploy is itself an AppImage; runners have no FUSE.
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: pnpm exec nx run desktop-tauri:app:build --output-style=static -- --bundles "$BUNDLES"
+
+      # Artifacts are zipped without file modes: `chmod +x` an AppImage after download.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electron-${{ matrix.name }}
+          path: |
+            apps/desktop-electron/release/*.AppImage
+            apps/desktop-electron/release/*.dmg
+            apps/desktop-electron/release/*.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tauri-${{ matrix.name }}
+          path: |
+            apps/desktop-tauri/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/desktop-tauri/src-tauri/target/release/bundle/deb/*.deb
+            apps/desktop-tauri/src-tauri/target/release/bundle/dmg/*.dmg
+            apps/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

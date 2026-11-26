@@ -40,6 +40,11 @@ export default defineConfig({
       extensions: webExtensions,
     },
     define: { __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production') },
-    build: { rollupOptions: { input: resolve(__dirname, 'src/renderer/index.html') } },
+    build: {
+      // electron-vite leaves every bundle unminified by default; the renderer is the one that
+      // carries React, react-native-web and the UI kit (~1 MB unminified).
+      minify: true,
+      rollupOptions: { input: resolve(__dirname, 'src/renderer/index.html') },
+    },
   },
 });

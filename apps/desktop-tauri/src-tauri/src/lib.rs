@@ -24,6 +24,15 @@ fn os_name(os: &str) -> String {
     }
 }
 
+/// The OS release as text (`15.6.1`, `24.04`, `10.0.26100`); empty when it cannot be detected,
+/// so the Device lab shows just the OS name rather than "Unknown".
+fn version_text(version: &os_info::Version) -> String {
+    match version {
+        os_info::Version::Unknown => String::new(),
+        known => known.to_string(),
+    }
+}
+
 /// SHA-256 of the UTF-8 input as lowercase hex.
 pub fn sha256_hex(input: &str) -> String {
     Sha256::digest(input.as_bytes())
@@ -36,7 +45,7 @@ pub fn sha256_hex(input: &str) -> String {
 fn device_info() -> DeviceInfo {
     DeviceInfo {
         os: os_name(std::env::consts::OS),
-        os_version: String::new(),
+        os_version: version_text(os_info::get().version()),
         model: std::env::consts::ARCH.into(),
         engine: format!("Tauri {} · Rust", tauri::VERSION),
     }
@@ -91,5 +100,22 @@ mod tests {
         let json = serde_json::to_string(&device_info()).expect("serializable");
         assert!(json.contains("\"osVersion\""));
         assert!(json.contains("Tauri 2"));
+    }
+
+    // Regression: osVersion used to be an empty string on every OS.
+    #[test]
+    fn device_info_reports_the_os_version() {
+        let version = device_info().os_version;
+        assert!(!version.is_empty(), "osVersion is empty");
+        assert_ne!(version, "Unknown");
+    }
+
+    #[test]
+    fn an_unknown_os_version_stays_empty() {
+        assert_eq!(version_text(&os_info::Version::Unknown), "");
+        assert_eq!(
+            version_text(&os_info::Version::from_string("15.6.1")),
+            "15.6.1"
+        );
     }
 }

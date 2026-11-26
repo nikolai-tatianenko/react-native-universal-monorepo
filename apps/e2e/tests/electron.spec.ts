@@ -1,5 +1,5 @@
 import { _electron as electron, expect, test } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { DEFAULT_HASH } from './targets';
@@ -17,6 +17,16 @@ function electronBinary(): string | undefined {
 }
 
 const binary = electronBinary();
+
+// The production renderer, as electron-vite built it for this run (the e2e target builds first).
+test('ships a minified renderer', () => {
+  const assets = resolve(appDir, 'out/renderer/assets');
+  const scripts = readdirSync(assets).filter((file) => file.endsWith('.js'));
+  expect(scripts.length).toBeGreaterThan(0);
+  const bytes = scripts.reduce((sum, file) => sum + statSync(resolve(assets, file)).size, 0);
+  // About 1.05 MB unminified and 0.41 MB minified (React, react-native-web and the UI kit).
+  expect(bytes).toBeLessThan(600 * 1024);
+});
 
 test.describe('Electron', () => {
   // The binary is downloaded by electron's install script (CI does this). It is

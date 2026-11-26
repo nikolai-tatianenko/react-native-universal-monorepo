@@ -20,5 +20,7 @@ apps/mobile/ios
 apps/mobile/android
 apps/mobile/dist-native
 apps/mobile/expo-env.d.ts
+# Installers from `nx run desktop-electron:dist` (a whole Electron app per platform).
+apps/desktop-electron/release
 # Local state of agent plugins.
 .remember

@@ -18,6 +18,8 @@ interface Step {
 interface Job {
   if?: string;
   needs?: string | string[];
+  'runs-on'?: string;
+  strategy?: { matrix?: unknown };
   environment?: string;
   outputs?: Record<string, string>;
   permissions?: Record<string, string>;
@@ -25,7 +27,7 @@ interface Job {
 }
 
 interface Workflow {
-  on: Record<string, unknown>;
+  on: Record<string, { inputs?: Record<string, { type?: string; default?: unknown }> } | null>;
   permissions: Record<string, string>;
   env?: Record<string, string>;
   jobs: Record<string, Job>;
@@ -257,6 +259,208 @@ describe('ci.yml', () => {
       expect(existsSync(join(root, 'escaped'))).toBe(false);
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+/** Runs the "Choose system packages" step for a `gates` input and returns its outputs. */
+function systemPackages(script: string | undefined, gates: string) {
+  const root = mkdtempSync(join(tmpdir(), 'needs-'));
+  try {
+    const output = join(root, 'output');
+    writeFileSync(output, '');
+    const result = bash(script, { GATES: gates, GITHUB_OUTPUT: output });
+    const outputs: Record<string, string> = {};
+    for (const line of readFileSync(output, 'utf8').split('\n').filter(Boolean)) {
+      const at = line.indexOf('=');
+      outputs[line.slice(0, at)] = line.slice(at + 1);
+    }
+    return { status: result.status, outputs };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const WEBKIT =
+  'libayatana-appindicator3-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev';
+
+describe('ci.yml system packages', () => {
+  const check = job(load('ci.yml'), 'check');
+  const needs = step(check, 'Choose system packages');
+  const choose = (gates: string) => systemPackages(needs.run, gates);
+
+  it.each([
+    ['all', `clang-format ${WEBKIT} xvfb`, 'true', 'true'],
+    ['', `clang-format ${WEBKIT} xvfb`, 'true', 'true'],
+    ['typecheck', '', 'false', 'false'],
+    ['lint,typecheck,build', '', 'false', 'false'],
+    ['format', 'clang-format', 'false', 'false'],
+    ['lint-native', WEBKIT, 'true', 'false'],
+    ['tests', WEBKIT, 'true', 'false'],
+    ['e2e', 'xvfb', 'false', 'true'],
+    [' Tests , e2e,tests ', `${WEBKIT} xvfb`, 'true', 'true'],
+  ])('gates=%j installs only what they use', (gates, packages, rust, e2e) => {
+    expect(choose(gates)).toEqual({ status: 0, outputs: { packages, rust, e2e } });
+  });
+
+  it('knows every gate in .qualitygate.yml and refuses others', () => {
+    const config = parse(
+      readFileSync(new URL('../../../.qualitygate.yml', import.meta.url), 'utf8'),
+    ) as {
+      gates: { id: string }[];
+    };
+    for (const { id } of config.gates) expect(choose(id).status, id).toBe(0);
+    for (const bad of ['nope', 'lint;id', 'e2e,unknown'])
+      expect(choose(bad).status, bad).not.toBe(0);
+  });
+
+  it('takes the gates as data and runs before anything is installed', () => {
+    expect(needs.env).toEqual({ GATES: '${{ inputs.gates }}' });
+    const firstInstall = check.steps.findIndex((s) => s.name === 'Install Linux packages (cached)');
+    expect(check.steps.indexOf(needs)).toBeLessThan(firstInstall);
+  });
+
+  it('caches apt packages with an action pinned by commit', () => {
+    const apt = step(check, 'Install Linux packages (cached)');
+    expect(apt.uses).toMatch(/^awalsh128\/cache-apt-pkgs-action@[0-9a-f]{40}$/);
+    expect(apt.if).toBe("steps.needs.outputs.packages != ''");
+    expect(apt.with).toMatchObject({ packages: '${{ steps.needs.outputs.packages }}' });
+    for (const { run } of check.steps) expect(run ?? '').not.toMatch(/apt-get install/);
+  });
+
+  it('skips Rust, Chromium and the display when the gates do not need them', () => {
+    const rustCache = check.steps.find((s) => s.uses?.startsWith('Swatinem/rust-cache@'));
+    expect(rustCache?.if).toBe("steps.needs.outputs.rust == 'true'");
+    expect(step(check, 'Install Playwright Chromium').if).toBe("steps.needs.outputs.e2e == 'true'");
+    expect(step(check, 'Run gates and render report').env).toMatchObject({
+      NEEDS_DISPLAY: '${{ steps.needs.outputs.e2e }}',
+    });
+  });
+
+  it.each([
+    ['true', 'xvfb-run -a pnpm exec qualitygate run'],
+    ['false', 'pnpm exec qualitygate run'],
+  ])('wraps the gates in Xvfb only for E2E (NEEDS_DISPLAY=%s)', (display, expected) => {
+    const root = mkdtempSync(join(tmpdir(), 'display-'));
+    try {
+      // Stand-ins that record how they were called and succeed.
+      for (const tool of ['xvfb-run', 'pnpm']) {
+        writeFileSync(join(root, tool), `#!/bin/sh\necho "${tool} $*" >> "$CALLS"\n`, {
+          mode: 0o755,
+        });
+      }
+      const calls = join(root, 'calls');
+      const work = mkdtempSync(join(root, 'work-'));
+      const run = step(check, 'Run gates and render report').run;
+      const result = spawnSync('bash', ['-eo', 'pipefail', '-c', run ?? 'exit 99'], {
+        cwd: work,
+        env: {
+          PATH: `${root}:${process.env.PATH ?? ''}`,
+          CALLS: calls,
+          GATES: 'all',
+          NEEDS_DISPLAY: display,
+        },
+        encoding: 'utf8',
+      });
+      expect(result.status, result.stderr).toBe(0);
+      expect(readFileSync(calls, 'utf8').split('\n')[0]).toBe(`${expected} --json --no-live`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('desktop.yml', () => {
+  const workflow = load('desktop.yml');
+  const plan = job(workflow, 'plan');
+  const build = job(workflow, 'build');
+
+  function matrix(macos: string, windows: string) {
+    const root = mkdtempSync(join(tmpdir(), 'matrix-'));
+    try {
+      const output = join(root, 'output');
+      const result = bash(step(plan, 'Build the matrix').run, {
+        MACOS: macos,
+        WINDOWS: windows,
+        GITHUB_OUTPUT: output,
+      });
+      expect(result.status, result.stderr).toBe(0);
+      const line = readFileSync(output, 'utf8').trim();
+      expect(line.startsWith('matrix=')).toBe(true);
+      return JSON.parse(line.slice('matrix='.length)) as {
+        include: { name: string; runner: string; 'tauri-bundles': string }[];
+      };
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it('builds on Linux by default; macOS and Windows only when asked', () => {
+    expect(workflow.on.workflow_dispatch?.inputs).toEqual({
+      macos: expect.objectContaining({ type: 'boolean', default: false }) as unknown,
+      windows: expect.objectContaining({ type: 'boolean', default: false }) as unknown,
+    });
+    expect(step(plan, 'Build the matrix').env).toEqual({
+      MACOS: '${{ inputs.macos }}',
+      WINDOWS: '${{ inputs.windows }}',
+    });
+    const names = (macos: string, windows: string) =>
+      matrix(macos, windows).include.map((entry) => entry.name);
+    expect(names('false', 'false')).toEqual(['linux']);
+    expect(names('true', 'false')).toEqual(['linux', 'macos']);
+    expect(names('false', 'true')).toEqual(['linux', 'windows']);
+    expect(names('true', 'true')).toEqual(['linux', 'macos', 'windows']);
+  });
+
+  it('runs each entry on its runner with its Tauri bundles', () => {
+    expect(matrix('true', 'true').include).toEqual([
+      { name: 'linux', runner: 'ubuntu-latest', 'tauri-bundles': 'appimage,deb' },
+      { name: 'macos', runner: 'macos-15', 'tauri-bundles': 'dmg' },
+      { name: 'windows', runner: 'windows-latest', 'tauri-bundles': 'nsis' },
+    ]);
+    expect(build.needs).toBe('plan');
+    expect(build['runs-on']).toBe('${{ matrix.runner }}');
+    expect(build.strategy?.matrix).toBe('${{ fromJSON(needs.plan.outputs.matrix) }}');
+    expect(step(build, 'Tauri bundles').env).toMatchObject({
+      BUNDLES: '${{ matrix.tauri-bundles }}',
+    });
+  });
+
+  it('builds through the Nx targets used locally', () => {
+    expect(step(build, 'Electron installer').run).toBe(
+      'pnpm exec nx run desktop-electron:dist --output-style=static',
+    );
+    expect(step(build, 'Tauri bundles').run).toBe(
+      'pnpm exec nx run desktop-tauri:app:build --output-style=static -- --bundles "$BUNDLES"',
+    );
+  });
+
+  it('signs nothing: no secrets, no write access, no signing settings', () => {
+    const text = JSON.stringify(workflow);
+    expect(text).not.toContain('secrets.');
+    expect(text).not.toMatch(/CSC_LINK|CSC_KEY_PASSWORD|APPLE_|TAURI_SIGNING|WIN_CSC/);
+    for (const { permissions } of Object.values(workflow.jobs)) expect(permissions).toBeUndefined();
+    const checkout = build.steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with).toEqual({ 'persist-credentials': false });
+    expect(step(build, 'Electron installer').env).toEqual({ CSC_IDENTITY_AUTO_DISCOVERY: 'false' });
+  });
+
+  it('caches apt packages with an action pinned by commit, on Linux only', () => {
+    const apt = step(build, 'Install Linux packages (cached)');
+    expect(apt.uses).toMatch(/^awalsh128\/cache-apt-pkgs-action@[0-9a-f]{40}$/);
+    expect(apt.if).toBe("runner.os == 'Linux'");
+  });
+
+  it('uploads every installer and fails when one is missing', () => {
+    const uploads = build.steps.filter((s) => s.uses?.startsWith('actions/upload-artifact@'));
+    expect(uploads.map((s) => s.with?.name)).toEqual([
+      'electron-${{ matrix.name }}',
+      'tauri-${{ matrix.name }}',
+    ]);
+    for (const upload of uploads) expect(upload.with?.['if-no-files-found']).toBe('error');
+    const paths = uploads.map((s) => String(s.with?.path)).join('\n');
+    for (const kind of ['*.AppImage', '*.dmg', '*.exe', 'deb/*.deb', 'nsis/*.exe', 'dmg/*.dmg']) {
+      expect(paths).toContain(kind);
     }
   });
 });
