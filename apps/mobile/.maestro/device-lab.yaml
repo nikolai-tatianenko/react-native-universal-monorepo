@@ -13,8 +13,9 @@ appId: dev.ntui.mobile
     when:
       platform: Android
     commands:
+      # By id: a text match can land on the label inside the radio, which is never checked.
       - assertVisible:
-          text: 'Light'
+          id: 'theme-light'
           checked: true
 - runFlow:
     when:
@@ -66,8 +67,9 @@ appId: dev.ntui.mobile
     when:
       platform: Android
     commands:
+      # By id: a text match can land on the label inside the radio, which is never checked.
       - assertVisible:
-          text: 'Dark'
+          id: 'theme-dark'
           checked: true
 - runFlow:
     when:
@@ -110,8 +112,9 @@ appId: dev.ntui.mobile
     when:
       platform: Android
     commands:
+      # By id: a text match can land on the label inside the radio, which is never checked.
       - assertVisible:
-          text: 'Light'
+          id: 'theme-light'
           checked: true
 - runFlow:
     when:
@@ -120,3 +123,48 @@ appId: dev.ntui.mobile
       - assertVisible:
           id: 'theme-light'
           text: 'radio button, checked'
+# Tabs, Select, Checkbox, Text Field, Tooltip, Dialog and Toast (InteractiveGallery).
+- scrollUntilVisible:
+    element: 'Tabs'
+    direction: DOWN
+    centerElement: true
+- assertVisible: 'Usage this month and recent activity.'
+- tapOn: 'Members'
+- assertVisible: 'People who can open this workspace.'
+- scrollUntilVisible:
+    element: 'Accept the terms'
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: '.*gallery-workspace-name'
+- inputText: 'Acme'
+- hideKeyboard
+- tapOn: 'Accept the terms'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: '.*gallery-terms'
+          checked: true
+- tapOn: 'Pick a region'
+- assertVisible: 'United States'
+- tapOn: 'Europe'
+- assertNotVisible: 'United States'
+- assertVisible: 'Europe'
+- takeScreenshot: 'components-light'
+- scrollUntilVisible:
+    element: 'Show toast'
+    direction: DOWN
+    centerElement: true
+- longPressOn: 'Copy link'
+- assertVisible: 'Copy the link to your clipboard'
+- tapOn: 'Edit profile'
+- assertVisible: 'Changes are visible to your team.'
+- takeScreenshot: 'dialog-light'
+- tapOn:
+    id: '.*gallery-dialog-cancel'
+- assertNotVisible: 'Changes are visible to your team.'
+- tapOn: 'Show toast'
+- assertVisible: 'Your changes are live.'
+- takeScreenshot: 'toast-light'

@@ -53,11 +53,10 @@ an item is done only when it has been **run and verified**, not when it merely c
       `95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3`, a Hermes engine, the
       native gradient, and working light/dark.
   - _Done when:_ screenshots are in `docs/screenshots/`.
-- [ ] **Original Android API 34 regression recheck.** The blank-root fix is ported and verified
-      on Android 17 ARM64 and iOS 27.2. The original Pixel 10 Pro Fold API 34 image from main's
-      bug report was not available in this run; retain the exact-device recheck before closing
-      that additional case. The current local Fold AVD uses API 37.2.
-  - _Done when:_ repeat the original API 34 scenario; iOS runtime verification is already retained.
+- [x] **Original Android API 34 regression recheck.** The blank-root fix is ported and verified
+      on Android 17 ARM64 and iOS 27.2. On 2026-11-28 the Release app ran the full Maestro flow on
+      the Pixel_10_Pro_Fold_API34 emulator (system image android-34, ARM64): the screen rendered and
+      every step passed ([captures](docs/screenshots/README.md#interactive-components-2026-11-28)).
 - [x] **Maestro runtime E2E.** Add `apps/mobile/.maestro/device-lab.yaml`, the Nx targets
       `mobile:e2e-android` / `mobile:e2e-ios`, and an optional `e2e` input in `native.yml`
       (emulator runner).
@@ -76,8 +75,8 @@ an item is done only when it has been **run and verified**, not when it merely c
       `border-radius` + `overflow: hidden`; taken from `style.borderRadius` when the prop is not
       given (Vitest, `packages/native/device`). ktlint and `swift-format --strict` pass.
   - Seen working on the Pixel 10 Pro Fold API 34 emulator and the iPhone 18 Pro simulator before it
-    was ported onto the current `main`; after the port only the unit tests and the linters ran, not
-    a native build.
+    was ported onto the current `main`, and again in Release builds of the current code on both
+    (2026-11-28, rounded gradient in the captures).
   - On React Native 0.88 (New Architecture) `style.borderRadius` alone already clips the native
     view on Android, so the prop mainly matters for iOS and for an explicit radius.
 - [x] **Publishable `@nt-ui/ui`.** `nx run ui:build` (`packages/ui/scripts/build.ts`) emits ESM
@@ -106,14 +105,17 @@ an item is done only when it has been **run and verified**, not when it merely c
       `packages/ui/scripts/manifest.test.ts`). `<Toaster limit>` dismisses the toasts it pushes
       out, so they never resurface later. Verified: 11 Vitest tests, 3 Storybook E2E tests (live
       region, hover pause with a fake clock, dismiss, dark tokens), stories on the Canvas board.
-  - _Not verified on a device:_ the native safe-area placement and the iOS announcement. Only the
-    iOS/Android JS bundles were built (`nx run mobile:export`); no emulator/simulator run.
+  - _On a device (2026-11-28):_ shown from the showcase screen on the iPhone 18 Pro simulator and
+    the Pixel 10 Pro Fold API 34 emulator, above the home indicator / navigation bar
+    ([captures](docs/screenshots/README.md#interactive-components-2026-11-28)). The iOS
+    VoiceOver announcement was not checked.
 - [x] **Dialog** (`packages/ui/src/components/dialog`): React Native `<Modal>`, which
       react-native-web renders as `role="dialog"` + `aria-modal` with a Tab focus trap, Escape to
       close and focus returned to the trigger; named/described by `DialogTitle` /
       `DialogDescription`; backdrop tap closes (opt-out); Android back closes. Verified: 8 Vitest
       tests and 3 Storybook E2E tests (focus trap both ways, Escape, focus return, backdrop, light +
-      dark). _Not verified on a device_ (native JS bundles built only).
+      dark). Opened and cancelled through Maestro on the iPhone 18 Pro simulator and the Pixel 10 Pro
+      Fold API 34 emulator (2026-11-28).
 - [x] **Tabs** (`packages/ui/src/components/tabs`): `tablist` / `tab` / `tabpanel` wired by id,
       roving tabindex, Arrow keys (Left/Right or Up/Down when vertical), Home/End, disabled tabs
       skipped. Verified: 8 Vitest tests and 2 Storybook E2E tests (keyboard, dark tokens).
@@ -124,8 +126,11 @@ an item is done only when it has been **run and verified**, not when it merely c
         (`apps/e2e/tests/form-components.spec.ts`) cover roles, `aria-describedby`/`aria-invalid`,
         keyboard and both themes. Tooltip adds `onLongPress` only on native: on web it would
         make react-native-web swallow `onPress` after a slow click (Vitest regression test).
-        Native: the iOS and Android bundles build (`mobile:export`);
-        _not run on a device or simulator yet_ (they are not on the showcase screen).
+        Native (2026-11-28): on the showcase screen, and Maestro types into the Text Field, picks a
+        Select option, ticks the Checkbox, switches Tabs and long-presses the Tooltip on the
+        iPhone 18 Pro simulator and the Pixel 10 Pro Fold API 34 emulator. That run caught a
+        native bug: the long-press tooltip hid while the finger was still down; it now stays until
+        release and hides `hideAfter` ms later (Vitest regression test).
 - [x] **Small fixes.**
   - Tauri `device_info.osVersion` comes from `os_info` (pinned `=3.15.0`, no default features); an
     undetectable version stays empty rather than "Unknown". Its new transitive `nix` is held at

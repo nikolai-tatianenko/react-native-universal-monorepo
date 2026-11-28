@@ -119,6 +119,9 @@ for (const name of [
   'gallery-dark',
   'native-gradient-light',
   'native-gradient-dark',
+  'components-light',
+  'dialog-light',
+  'toast-light',
 ]) {
   const source = join(captured, `${name}.png`);
   if (!existsSync(source)) throw new Error(`Missing runtime screenshot ${source}`);

@@ -1,7 +1,18 @@
 import type { ReactNode } from 'react';
-import { Badge, Heading, HStack, ScrollView, Separator, Text, VStack } from '@nt-ui/ui';
+import {
+  Badge,
+  Heading,
+  HStack,
+  ScrollView,
+  Separator,
+  Text,
+  Toaster,
+  Box,
+  VStack,
+} from '@nt-ui/ui';
 import { ComponentGallery } from '../features/ComponentGallery';
 import { DeviceLab } from '../features/DeviceLab';
+import { InteractiveGallery } from '../features/InteractiveGallery';
 import { ThemeToggle } from '../features/ThemeToggle';
 
 export interface ShowcaseScreenProps {
@@ -11,31 +22,36 @@ export interface ShowcaseScreenProps {
   children?: ReactNode;
 }
 
-/** The shared screen every app target renders. */
+/** The shared screen every app target renders. The Toaster sits outside the scroll view. */
 export function ShowcaseScreen({ host, children }: ShowcaseScreenProps) {
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="mx-auto w-full max-w-3xl gap-8 px-5 py-8"
-    >
-      <VStack gap={3}>
-        <HStack justify="between" wrap gap={3}>
-          <HStack gap={2}>
-            <Heading level={1}>nt-ui</Heading>
-            <Badge variant="secondary">{host}</Badge>
+    <Box className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="mx-auto w-full max-w-3xl gap-8 px-5 py-8"
+      >
+        <VStack gap={3}>
+          <HStack justify="between" wrap gap={3}>
+            <HStack gap={2}>
+              <Heading level={1}>nt-ui</Heading>
+              <Badge variant="secondary">{host}</Badge>
+            </HStack>
+            <ThemeToggle />
           </HStack>
-          <ThemeToggle />
-        </HStack>
-        <Text variant="lead">
-          One design system for iOS, Android, web, Electron, Tauri and browser extensions.
-        </Text>
-      </VStack>
+          <Text variant="lead">
+            One design system for iOS, Android, web, Electron, Tauri and browser extensions.
+          </Text>
+        </VStack>
 
-      <Separator />
-      <DeviceLab />
-      <Separator />
-      <ComponentGallery />
-      {children}
-    </ScrollView>
+        <Separator />
+        <DeviceLab />
+        <Separator />
+        <ComponentGallery />
+        <Separator />
+        <InteractiveGallery />
+        {children}
+      </ScrollView>
+      <Toaster />
+    </Box>
   );
 }

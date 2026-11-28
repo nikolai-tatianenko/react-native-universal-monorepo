@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ShowcaseScreen } from './ShowcaseScreen';
 
@@ -42,5 +42,30 @@ describe('ShowcaseScreen (web)', () => {
       target: { value: 'nope' },
     });
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
+  });
+
+  it('switches tabs and toggles the terms checkbox', () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    expect(screen.getByText('Usage this month and recent activity.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(screen.getByText('People who can open this workspace.')).toBeInTheDocument();
+
+    const terms = screen.getByRole('checkbox', { name: 'Accept the terms' });
+    expect(terms).not.toBeChecked();
+    fireEvent.click(terms);
+    expect(terms).toBeChecked();
+  });
+
+  it('opens the dialog and shows a toast from the overlays section', async () => {
+    render(<ShowcaseScreen host="Vitest" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    expect(await screen.findByText('Changes are visible to your team.')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Changes are visible to your team.')).toBeNull();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show toast' }));
+    expect(await screen.findByText('Your changes are live.')).toBeInTheDocument();
   });
 });
