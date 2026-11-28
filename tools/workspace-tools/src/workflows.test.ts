@@ -20,7 +20,7 @@ interface Job {
   needs?: string | string[];
   'runs-on'?: string;
   strategy?: { matrix?: unknown };
-  environment?: string;
+  environment?: string | { name: string; url?: string };
   outputs?: Record<string, string>;
   permissions?: Record<string, string>;
   steps: Step[];
@@ -547,6 +547,45 @@ describe('release.yml', () => {
     for (const bad of ['patch; id', '$(id)', '1.2.3 --otp=1', '--registry=x', 'patch\nid']) {
       expect(check(bad), bad).not.toBe(0);
     }
+  });
+});
+
+describe('pages.yml', () => {
+  const workflow = load('pages.yml');
+  const build = job(workflow, 'build');
+  const deploy = job(workflow, 'deploy');
+
+  it('builds Storybook read-only, without secrets or a dependency cache', () => {
+    expect(build.if).toBe(`\${{ ${ON_DEFAULT} }}`);
+    expect(build.permissions).toBeUndefined();
+    expect(build.environment).toBeUndefined();
+    expect(JSON.stringify(build)).not.toContain('secrets.');
+    expect(JSON.stringify(build)).not.toContain('github.token');
+    const checkout = build.steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with).toMatchObject({ 'persist-credentials': false });
+    for (const { with: options } of build.steps) expect(options ?? {}).not.toHaveProperty('cache');
+    expect(step(build, 'Build Storybook').run).toBe(
+      'pnpm exec nx run storybook:build-storybook --output-style=static',
+    );
+    const upload = build.steps.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'));
+    expect(upload?.with).toEqual({ path: 'apps/storybook/storybook-static' });
+  });
+
+  it('deploys from the default branch only, with Pages rights and nothing else', () => {
+    expect(deploy.needs).toBe('build');
+    expect(deploy.if).toBe(`\${{ ${ON_DEFAULT} }}`);
+    expect(deploy.permissions).toEqual({ pages: 'write', 'id-token': 'write' });
+    expect(deploy.environment).toMatchObject({ name: 'github-pages' });
+    expect(deploy.steps.some(({ run }) => /\bpnpm\b/.test(run ?? ''))).toBe(false);
+    expect(deploy.steps.some(({ uses }) => uses?.startsWith('actions/checkout@'))).toBe(false);
+    expectBranchGuard(build.steps[0] ?? {});
+    expectBranchGuard(deploy.steps[0] ?? {});
+    expect(job(workflow, 'refused').if).toBe(`\${{ ${OFF_DEFAULT} }}`);
+  });
+
+  // build's output is what gets published, so it is pinned like the job that writes.
+  it.each(['build', 'deploy'])('%s pins every action to a commit SHA', (id) => {
+    expectPinned('pages.yml', id);
   });
 });
 
