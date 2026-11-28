@@ -53,7 +53,73 @@ describe('Tooltip', () => {
 
     fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
     fireEvent.mouseLeave(trigger);
+    // A short grace period lets the pointer reach the bubble (WCAG 1.4.13).
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
     expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  const hoverOpen = (trigger: HTMLElement) => {
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
+    fireEvent.mouseEnter(trigger);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+  };
+  const leave = (element: HTMLElement) => {
+    fireEvent.pointerLeave(element, { pointerType: 'mouse' });
+    fireEvent.mouseLeave(element);
+  };
+
+  it('stays open while the pointer moves onto the bubble, and hides after it leaves (WCAG 1.4.13)', () => {
+    vi.useFakeTimers();
+    renderTooltip();
+    const trigger = screen.getByRole('button');
+    hoverOpen(trigger);
+    leave(trigger);
+    const tooltip = screen.getByRole('tooltip');
+    fireEvent.mouseEnter(tooltip);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+    fireEvent.mouseLeave(tooltip);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('stays open while the trigger keeps keyboard focus, even when the pointer leaves', () => {
+    vi.useFakeTimers();
+    renderTooltip();
+    const trigger = screen.getByRole('button');
+    fireEvent.focus(trigger);
+    hoverOpen(trigger);
+    leave(trigger);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+    fireEvent.blur(trigger);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('a hover back onto the trigger cancels the pending hide', () => {
+    vi.useFakeTimers();
+    renderTooltip();
+    const trigger = screen.getByRole('button');
+    hoverOpen(trigger);
+    leave(trigger);
+    hoverOpen(trigger);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
   });
 
   it('keeps the trigger handlers and supports the controlled state', () => {

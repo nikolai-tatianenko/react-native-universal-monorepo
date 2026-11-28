@@ -2,6 +2,7 @@ import {
   cloneElement,
   useEffect,
   useId,
+  useRef,
   useState,
   type ComponentProps,
   type ReactElement,
@@ -18,7 +19,7 @@ export const tooltipVariants = tv({
     root: 'relative self-start',
     bubble: [
       'absolute left-0 z-50 rounded-md bg-foreground px-3 py-1.5 shadow-md',
-      'max-w-64 native:w-56 web:pointer-events-none web:w-max',
+      'max-w-64 native:w-56 web:w-max',
     ],
     text: 'text-sm text-background',
   },
@@ -53,6 +54,8 @@ export type TooltipProps = Omit<ComponentProps<typeof View>, 'children'> &
     onOpenChange?: (open: boolean) => void;
     /** Hover delay before showing, in ms (focus shows immediately). */
     delay?: number;
+    /** On web, how long the tooltip waits after the pointer leaves, in ms, so it can reach the bubble. */
+    hideDelay?: number;
     /** On native, how long a long-press tooltip stays visible, in ms. */
     hideAfter?: number;
   };
@@ -60,8 +63,10 @@ export type TooltipProps = Omit<ComponentProps<typeof View>, 'children'> &
 /**
  * Tooltip (`role="tooltip"`) for a single trigger.
  *
- * Web: shows on hover (after `delay`) and on keyboard focus, hides on leave,
- * blur and Escape; while open the trigger is `aria-describedby` the tooltip.
+ * Web: shows on hover (after `delay`) and on keyboard focus; while open the
+ * trigger is `aria-describedby` the tooltip. Meets WCAG 1.4.13: Escape dismisses
+ * it, the pointer can move onto the bubble (`hideDelay` bridges the gap), and it
+ * stays while the trigger keeps focus or either element keeps the pointer.
  * Native: shows on long press for `hideAfter` ms; a string `content` is also
  * the trigger's accessibility hint, so screen-reader users get it without the
  * gesture.
@@ -73,6 +78,7 @@ export function Tooltip({
   defaultOpen = false,
   onOpenChange,
   delay = 300,
+  hideDelay = 100,
   hideAfter = 1500,
   side,
   className,
@@ -87,6 +93,10 @@ export function Tooltip({
   // A hover waiting out `delay`, and a native long-press tooltip waiting out `hideAfter`.
   const [pending, setPending] = useState(false);
   const [transient, setTransient] = useState(false);
+  // The pointer left the trigger or bubble; hide unless it comes back within `hideDelay`.
+  const [closing, setClosing] = useState(false);
+  // Refs, not state: react-native-web's hover listener can hold a stale closure.
+  const focused = useRef(false);
   const styles = tooltipVariants({ side });
 
   useEffect(() => {
@@ -97,6 +107,15 @@ export function Tooltip({
     }, delay);
     return () => clearTimeout(timer);
   }, [pending, delay, setOpen]);
+
+  useEffect(() => {
+    if (!closing) return undefined;
+    const timer = setTimeout(() => {
+      setClosing(false);
+      setOpen(false);
+    }, hideDelay);
+    return () => clearTimeout(timer);
+  }, [closing, hideDelay, setOpen]);
 
   useEffect(() => {
     if (!open || !transient) return undefined;
@@ -120,30 +139,39 @@ export function Tooltip({
   // closure from when the hover started.
   const show = () => {
     setPending(false);
+    setClosing(false);
     setOpen(true);
   };
   const hide = () => {
     setPending(false);
     setTransient(false);
+    setClosing(false);
     setOpen(false);
+  };
+  const pointerLeft = () => {
+    setPending(false);
+    if (!focused.current) setClosing(true);
   };
 
   const child = children.props;
   const trigger = cloneElement(children, {
     onHoverIn: (event: MouseEvent) => {
+      setClosing(false);
       if (delay > 0) setPending(true);
       else show();
       child.onHoverIn?.(event);
     },
     onHoverOut: (event: MouseEvent) => {
-      hide();
+      pointerLeft();
       child.onHoverOut?.(event);
     },
     onFocus: (event: FocusEvent) => {
+      focused.current = true;
       show();
       child.onFocus?.(event);
     },
     onBlur: (event: BlurEvent) => {
+      focused.current = false;
       hide();
       child.onBlur?.(event);
     },
@@ -168,7 +196,16 @@ export function Tooltip({
     <View className={styles.root({ className })} {...props}>
       {trigger}
       {open ? (
-        <View nativeID={id} role="tooltip" aria-live="polite" className={styles.bubble()}>
+        <View
+          nativeID={id}
+          role="tooltip"
+          aria-live="polite"
+          className={styles.bubble()}
+          // react-native-web forwards these DOM handlers; React Native's View types omit them.
+          {...(Platform.OS === 'web'
+            ? { onMouseEnter: () => setClosing(false), onMouseLeave: pointerLeft }
+            : {})}
+        >
           {typeof content === 'string' ? (
             <RNText className={styles.text()}>{content}</RNText>
           ) : (

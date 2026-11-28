@@ -66,6 +66,32 @@ test.describe('Form components', () => {
     expect(dark).not.toBe('rgba(0, 0, 0, 0)');
   });
 
+  test('Tooltip (WCAG 1.4.13): the pointer can move onto the bubble, which stays until it leaves', async ({
+    page,
+  }) => {
+    await story(page, 'components-tooltip--default');
+    const trigger = page.getByRole('button', { name: 'Copy link' });
+    await trigger.hover();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+
+    const from = await trigger.boundingBox();
+    const to = await tooltip.boundingBox();
+    if (!from || !to) throw new Error('No layout for the trigger or the tooltip');
+    // Across the gap between them, as a hand on a mouse would.
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    const onBubble = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.closest('[role="tooltip"]') !== null,
+      [to.x + to.width / 2, to.y + to.height / 2],
+    );
+    expect(onBubble, 'the bubble receives the pointer').toBe(true);
+    await page.waitForTimeout(600);
+    await expect(tooltip).toBeVisible();
+
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height + 200, { steps: 4 });
+    await expect(tooltip).toHaveCount(0);
+  });
+
   test('Tooltip: shows on hover and keyboard focus, describes the trigger, hides on Escape', async ({
     page,
   }) => {

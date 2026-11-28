@@ -142,9 +142,10 @@ an item is done only when it has been **run and verified**, not when it merely c
       process manager already on main. `--once` / `--json` provide read-only process snapshots.
       Interactive quit stops only tasks started by the dashboard; snapshots leave apps running.
 
-- [ ] **Tooltip on hover meets WCAG 1.4.13.** The bubble ignores the pointer and hides as soon as the
-      trigger loses hover, so it cannot be hovered itself. Needs a short hide delay and a hoverable
-      bubble on web, with an E2E check.
+- [x] **Tooltip on hover meets WCAG 1.4.13.** The bubble now takes the pointer, a `hideDelay`
+      (100 ms) bridges the gap from the trigger, and it stays while the trigger keeps focus.
+      Escape still dismisses it. Unit tests plus an E2E check that moves the mouse onto the bubble
+      (it failed against the old component).
 
 ### P3: delivery and visibility
 
