@@ -197,13 +197,16 @@ an item is done only when it has been **run and verified**, not when it merely c
     Electron DMG (app launches and hashes over IPC) and the Tauri DMG build with the exact CI
     commands, both only ad-hoc signed. Left: dispatch the workflow (agents may not) to verify the
     Linux AppImage/deb and the Windows NSIS builds and the artifact uploads.
-- [ ] **Live demos.** Storybook (with the Canvas board) plus one web app, via a manual deploy
-      workflow.
-  - _Decision needed:_ hosting (Cloudflare Pages / Netlify / Vercel; GitHub Pages needs a paid plan
-    for private repos) and the token secret.
+- [x] **Live demos: Storybook.** `pages.yml` (manual) builds Storybook read-only and deploys it to
+      GitHub Pages from the default branch through the `github-pages` environment
+      (<https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>). Checked locally
+      under the repository subpath before the first deploy.
+  - [ ] A live web app next to it (the Vite build) is still open.
 - [ ] **Make the repository public** (portfolio) once the above is green.
-- [ ] **README showcase.** A GIF of the same screen on a phone, in Electron, in Tauri and in the
-      browser, with the Device lab naming the implementation that answered.
+- [x] **README showcase.** `docs/screenshots/same-screen.gif`: the Device lab on iPhone, Android,
+      the browser, Electron and Tauri, each naming the implementation that answered. The phone
+      frames come from the 2026-11-28 Maestro runs, the browser and Electron frames from Playwright,
+      the Tauri frame from the earlier Linux capture (`tauri-desktop.png`).
 - [ ] **Write-up.** "One design system for 9 platforms: what broke and how it was fixed", based on
       ADRs 0001–0006.
 

@@ -5,6 +5,14 @@ web (Vite · Next.js · Rsbuild), Electron, Tauri and browser extensions**. Buil
 monorepo with Tailwind CSS v4 on the web, NativeWind v5 on React Native, and native modules written
 in C++, Swift, Kotlin and Rust.
 
+![The same Device lab screen on iPhone, Android, the browser, Electron and Tauri, each naming the native implementation that computed the SHA-256](docs/screenshots/same-screen.gif)
+
+The same screen on five runtimes. One `sha256()` call, answered by C++ over JSI on iOS and Android,
+WebCrypto in the browser, Node over IPC in Electron and Rust in Tauri: same hash everywhere.
+
+**Live Storybook** (every component, light and dark, plus the Canvas board):
+<https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>
+
 ![The shared screen in dark mode: device lab and component gallery](docs/screenshots/showcase-dark.png)
 
 ```tsx
