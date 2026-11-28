@@ -39,6 +39,7 @@ interface TriggerProps {
   onFocus?: ((event: FocusEvent) => unknown) | null;
   onBlur?: ((event: BlurEvent) => unknown) | null;
   onLongPress?: ((...args: never[]) => unknown) | null;
+  onPressOut?: ((...args: never[]) => unknown) | null;
   accessibilityHint?: string;
 }
 
@@ -56,7 +57,7 @@ export type TooltipProps = Omit<ComponentProps<typeof View>, 'children'> &
     delay?: number;
     /** On web, how long the tooltip waits after the pointer leaves, in ms, so it can reach the bubble. */
     hideDelay?: number;
-    /** On native, how long a long-press tooltip stays visible, in ms. */
+    /** On native, how long a long-press tooltip stays visible after release, in ms. */
     hideAfter?: number;
   };
 
@@ -67,7 +68,8 @@ export type TooltipProps = Omit<ComponentProps<typeof View>, 'children'> &
  * trigger is `aria-describedby` the tooltip. Meets WCAG 1.4.13: Escape dismisses
  * it, the pointer can move onto the bubble (`hideDelay` bridges the gap), and it
  * stays while the trigger keeps focus or either element keeps the pointer.
- * Native: shows on long press for `hideAfter` ms; a string `content` is also
+ * Native: shows on long press, stays while the finger is down and hides
+ * `hideAfter` ms after release; a string `content` is also
  * the trigger's accessibility hint, so screen-reader users get it without the
  * gesture.
  */
@@ -97,6 +99,8 @@ export function Tooltip({
   const [closing, setClosing] = useState(false);
   // Refs, not state: react-native-web's hover listener can hold a stale closure.
   const focused = useRef(false);
+  // Native: a long press opened the tooltip and the finger is still down.
+  const [held, setHeld] = useState(false);
   const styles = tooltipVariants({ side });
 
   useEffect(() => {
@@ -180,9 +184,16 @@ export function Tooltip({
     ...(Platform.OS !== 'web'
       ? {
           onLongPress: (...args: never[]) => {
+            setHeld(true);
             show();
-            setTransient(true);
             child.onLongPress?.(...args);
+          },
+          onPressOut: (...args: never[]) => {
+            if (held) {
+              setHeld(false);
+              setTransient(true);
+            }
+            child.onPressOut?.(...args);
           },
         }
       : {}),

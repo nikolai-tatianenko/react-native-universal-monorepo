@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { Platform } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../button/Button';
 import { Tooltip } from './Tooltip';
@@ -159,5 +160,66 @@ describe('Tooltip', () => {
   it('places the bubble below the trigger with side="bottom"', () => {
     renderTooltip({ side: 'bottom', defaultOpen: true });
     expect(screen.getByRole('tooltip')).toHaveClass('top-full');
+  });
+
+  describe('native long press', () => {
+    const platform = Platform as { OS: string };
+    const os = platform.OS;
+    afterEach(() => {
+      platform.OS = os;
+    });
+
+    interface Handlers {
+      onLongPress?: () => void;
+      onPressOut?: () => void;
+    }
+    const seen: Handlers = {};
+    function Probe(props: Handlers) {
+      Object.assign(seen, props);
+      return null;
+    }
+
+    it('stays while the finger is down and hides hideAfter ms after release', () => {
+      vi.useFakeTimers();
+      platform.OS = 'ios';
+      render(
+        <Tooltip content="Copy to clipboard" hideAfter={1500}>
+          <Probe />
+        </Tooltip>,
+      );
+      act(() => {
+        seen.onLongPress?.();
+      });
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Copy to clipboard');
+      act(() => {
+        vi.advanceTimersByTime(4000);
+      });
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+      act(() => {
+        seen.onPressOut?.();
+      });
+      act(() => {
+        vi.advanceTimersByTime(1499);
+      });
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+
+    it('a short press that never long-pressed shows nothing', () => {
+      platform.OS = 'android';
+      render(
+        <Tooltip content="Copy to clipboard">
+          <Probe />
+        </Tooltip>,
+      );
+      act(() => {
+        seen.onPressOut?.();
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+    });
   });
 });
