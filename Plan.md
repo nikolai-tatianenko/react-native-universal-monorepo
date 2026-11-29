@@ -200,9 +200,12 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [x] **Live demos: Storybook.** `pages.yml` (manual) builds Storybook read-only and deploys it to
       GitHub Pages from the default branch through the `github-pages` environment
       (<https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>). Checked locally
-      under the repository subpath before the first deploy.
+      under the repository subpath before the first deploy; first deploy 2026-11-29 (run
+      46214594491), 62 stories served, no console errors.
   - [ ] A live web app next to it (the Vite build) is still open.
-- [ ] **Make the repository public** (portfolio) once the above is green.
+- [x] **Make the repository public** (portfolio), 2026-11-29, after a full-history secret scan.
+  - [ ] Turn npm provenance (`NPM_CONFIG_PROVENANCE` + `id-token: write`) back on in
+        `release.yml` before the first real release, as its comment describes.
 - [x] **README showcase.** `docs/screenshots/same-screen.gif`: the Device lab on iPhone, Android,
       the browser, Electron and Tauri, each naming the implementation that answered. The phone
       frames come from the 2026-11-28 Maestro runs, the browser and Electron frames from Playwright,
@@ -212,12 +215,10 @@ an item is done only when it has been **run and verified**, not when it merely c
 
 ## Open decisions (owner: you)
 
-| Decision              | Options                                                                          |
-| --------------------- | -------------------------------------------------------------------------------- |
-| Demo hosting          | Cloudflare Pages · Netlify · Vercel · GitHub Pages (paid plan for private repos) |
-| Desktop signing       | Unsigned artifacts only · Apple Developer ID + Windows code-signing secrets      |
-| npm publishing        | Add `NPM_TOKEN` to a main-only `release` environment, then run Release           |
-| Repository visibility | Keep private · make public for the portfolio                                     |
+| Decision        | Options                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| Desktop signing | Unsigned artifacts only · Apple Developer ID + Windows code-signing secrets |
+| npm publishing  | Add `NPM_TOKEN` to a main-only `release` environment, then run Release      |
 
 ## Rules for anyone continuing
 
