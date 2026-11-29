@@ -35,4 +35,4 @@ React DOM share 19.3.0; lightningcss remains 1.30.1. No additional transitive ov
 minimum-age exclusions remain. `pnpm gate` now runs the age audit and
 `pnpm check:compatibility` as mandatory gates. The latter validates the SDK bundle and singleton
 React/Expo/CSS versions. Full old/new versions and publication dates are recorded in
-[the remediation ledger](../../.tasks/package-age-downgrades.md).
+[the remediation ledger](../package-age-downgrades.md).

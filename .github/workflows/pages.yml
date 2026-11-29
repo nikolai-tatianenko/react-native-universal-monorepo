@@ -1,10 +1,11 @@
-name: Storybook on GitHub Pages (manual)
+name: Web app and Storybook on GitHub Pages (manual)
 
-# Manual only: Actions → "Storybook on GitHub Pages (manual)" → Run workflow, or
+# Manual only: Actions → "Web app and Storybook on GitHub Pages (manual)" → Run workflow, or
 #   gh workflow run pages.yml --ref main
-# Publishes apps/storybook (every component, light and dark, plus the Canvas board) to
-# https://<owner>.github.io/<repo>/. Storybook emits relative URLs, so the repository subpath
-# needs no configuration. Settings → Pages → Source must be "GitHub Actions".
+# Publishes the Vite web app to https://<owner>.github.io/<repo>/ and apps/storybook (every
+# component, light and dark, plus the Canvas board) to …/<repo>/storybook/. Both emit relative
+# URLs, so the repository subpath needs no configuration. Settings → Pages → Source must be
+# "GitHub Actions".
 #
 # Two jobs, so dependency install scripts never run next to a write token:
 #   build   read-only, no secrets: `pnpm install`, builds storybook-static, uploads it
@@ -48,11 +49,19 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
+      - name: Build the web app
+        run: pnpm exec nx run web-vite:build --output-style=static
       - name: Build Storybook
         run: pnpm exec nx run storybook:build-storybook --output-style=static
+      # The app at the site root, Storybook under /storybook/. Both emit relative URLs.
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/storybook
+          cp -R apps/web-vite/dist/. _site/
+          cp -R apps/storybook/storybook-static/. _site/storybook/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: apps/storybook/storybook-static
+          path: _site
 
   deploy:
     needs: build

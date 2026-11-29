@@ -10,8 +10,12 @@ in C++, Swift, Kotlin and Rust.
 The same screen on five runtimes. One `sha256()` call, answered by C++ over JSI on iOS and Android,
 WebCrypto in the browser, Node over IPC in Electron and Rust in Tauri: same hash everywhere.
 
-**Live Storybook** (every component, light and dark, plus the Canvas board):
-<https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>
+**Live demos:**
+
+- Web app (the shared showcase screen, built by Vite):
+  <https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>
+- Storybook (every component, light and dark, plus the Canvas board):
+  <https://nikolai-tatianenko.github.io/react-native-universal-monorepo/storybook/>
 
 ![The shared screen in dark mode: device lab and component gallery](docs/screenshots/showcase-dark.png)
 

@@ -15,6 +15,8 @@ const webExtensions = [
 ];
 
 export default defineConfig({
+  // Relative asset URLs, so the build works at any subpath (GitHub Pages serves it under /<repo>/).
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],

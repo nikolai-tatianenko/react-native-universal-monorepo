@@ -197,12 +197,19 @@ an item is done only when it has been **run and verified**, not when it merely c
     Electron DMG (app launches and hashes over IPC) and the Tauri DMG build with the exact CI
     commands, both only ad-hoc signed. Left: dispatch the workflow (agents may not) to verify the
     Linux AppImage/deb and the Windows NSIS builds and the artifact uploads.
-- [x] **Live demos: Storybook.** `pages.yml` (manual) builds Storybook read-only and deploys it to
-      GitHub Pages from the default branch through the `github-pages` environment
-      (<https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>). Checked locally
-      under the repository subpath before the first deploy; first deploy 2026-11-29 (run
-      46214594491), 62 stories served, no console errors.
-  - [ ] A live web app next to it (the Vite build) is still open.
+- [x] **Live demos: web app and Storybook.** `pages.yml` (manual) builds both read-only and
+      deploys them to GitHub Pages from the default branch through the `github-pages` environment:
+      the Vite web app at <https://nikolai-tatianenko.github.io/react-native-universal-monorepo/>,
+      Storybook at <https://nikolai-tatianenko.github.io/react-native-universal-monorepo/storybook/>.
+      Vite builds with `base: './'`, so both work under the repository subpath; checked locally
+      under that subpath before each deploy. First (Storybook-only) deploy 2026-11-29, run 46214594491.
+- [ ] **Device checks still open.**
+  - [ ] Toast: the iOS VoiceOver announcement (`announceForAccessibility`), by hand on a device or
+        simulator with VoiceOver on.
+  - [ ] Galaxy Tab S7 (Android tablet): rerun `device-lab.yaml` once it is connected again; the
+        theme assertions now match by id.
+  - [ ] Upgrade the local Maestro from 2.0.2 to 2.11.0 (the version CI and
+        `apps/mobile/scripts/maestro.mjs` expect), then rerun both phone flows.
 - [x] **Make the repository public** (portfolio), 2026-11-29, after a full-history secret scan.
   - [ ] Turn npm provenance (`NPM_CONFIG_PROVENANCE` + `id-token: write`) back on in
         `release.yml` before the first real release, as its comment describes.

@@ -555,7 +555,7 @@ describe('pages.yml', () => {
   const build = job(workflow, 'build');
   const deploy = job(workflow, 'deploy');
 
-  it('builds Storybook read-only, without secrets or a dependency cache', () => {
+  it('builds the web app and Storybook read-only, without secrets or a dependency cache', () => {
     expect(build.if).toBe(`\${{ ${ON_DEFAULT} }}`);
     expect(build.permissions).toBeUndefined();
     expect(build.environment).toBeUndefined();
@@ -567,8 +567,15 @@ describe('pages.yml', () => {
     expect(step(build, 'Build Storybook').run).toBe(
       'pnpm exec nx run storybook:build-storybook --output-style=static',
     );
+    expect(step(build, 'Build the web app').run).toBe(
+      'pnpm exec nx run web-vite:build --output-style=static',
+    );
+    // The app at the site root, Storybook under /storybook/.
+    const assemble = step(build, 'Assemble the site').run ?? '';
+    expect(assemble).toContain('cp -R apps/web-vite/dist/. _site/');
+    expect(assemble).toContain('cp -R apps/storybook/storybook-static/. _site/storybook/');
     const upload = build.steps.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'));
-    expect(upload?.with).toEqual({ path: 'apps/storybook/storybook-static' });
+    expect(upload?.with).toEqual({ path: '_site' });
   });
 
   it('deploys from the default branch only, with Pages rights and nothing else', () => {

@@ -183,3 +183,5 @@ packages/native/*/android/.cxx/
 # Vendored QualityGate CLI (not on npm yet), see docs/quality-gates.md
 !tools/qualitygate-toolbox-*.tgz
 
+# Local notes of coding agents (plans, reviews, memory); never published.
+.tasks/
