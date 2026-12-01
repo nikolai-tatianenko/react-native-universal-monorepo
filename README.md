@@ -5,10 +5,12 @@ web (Vite · Next.js · Rsbuild), Electron, Tauri and browser extensions**. Buil
 monorepo with Tailwind CSS v4 on the web, NativeWind v5 on React Native, and native modules written
 in C++, Swift, Kotlin and Rust.
 
-![The same Device lab screen on iPhone, Android, the browser, Electron and Tauri, each naming the native implementation that computed the SHA-256](docs/screenshots/same-screen.gif)
+![The same home page on an iPhone, an Android phone, a browser, a browser extension and an Electron window, scrolling together; each one lights its own runtime and names the native code that computed the SHA-256](docs/screenshots/every-device.gif)
 
-The same screen on five runtimes. One `sha256()` call, answered by C++ over JSI on iOS and Android,
-WebCrypto in the browser, Node over IPC in Electron and Rust in Tauri: same hash everywhere.
+One React Native screen on an iPhone, an Android phone, the browser, a browser extension and
+Electron, captured from the real builds. Each lights its own runtime chip, and one `sha256()` call
+is answered by C++ over JSI on the phones, WebCrypto in the browser and the extension, Node over IPC
+in Electron (and Rust in Tauri): the same hash everywhere.
 
 **Live demos:**
 
@@ -17,7 +19,7 @@ WebCrypto in the browser, Node over IPC in Electron and Rust in Tauri: same hash
 - Storybook (every component, light and dark, plus the Canvas board):
   <https://nikolai-tatianenko.github.io/react-native-universal-monorepo/storybook/>
 
-![The shared screen in dark mode: device lab and component gallery](docs/screenshots/showcase-dark.png)
+![The home page in the browser, dark theme](docs/screenshots/home-dark.png)
 
 ```tsx
 // One component tree, rendered natively on iOS/Android and as DOM everywhere else.

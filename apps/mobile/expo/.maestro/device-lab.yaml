@@ -2,12 +2,14 @@ appId: dev.universalds.mobile
 ---
 - launchApp:
     clearState: true
+# The home page opens on the hero; the device lab is further down.
 - extendedWaitUntil:
-    visible: 'Device lab'
+    visible: 'One interface.*'
     timeout: 60000
 - scrollUntilVisible:
     element: 'Light'
     direction: UP
+    timeout: 90000
 - tapOn: 'Light'
 - runFlow:
     when:
@@ -27,15 +29,18 @@ appId: dev.universalds.mobile
 - scrollUntilVisible:
     element: '.*Hermes.*'
     direction: DOWN
+    timeout: 90000
 - assertVisible: '.*Hermes.*'
 - scrollUntilVisible:
     element: 'Hash'
     direction: DOWN
+    timeout: 90000
 - tapOn: 'Hash'
 - scrollUntilVisible:
     element:
       id: '.*hash-result'
     direction: DOWN
+    timeout: 90000
 - assertVisible: 'C\+\+ TurboModule \(JSI, sync\)'
 - assertVisible: '95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3'
 - takeScreenshot: 'device-lab-light'
@@ -43,6 +48,7 @@ appId: dev.universalds.mobile
     element: 'Buttons'
     direction: DOWN
     centerElement: true
+    timeout: 90000
 - assertVisible: 'Primary'
 - assertVisible: 'Secondary'
 - takeScreenshot: 'gallery-light'
@@ -50,6 +56,7 @@ appId: dev.universalds.mobile
     element:
       id: '.*native-gradient'
     direction: DOWN
+    timeout: 90000
 - assertVisible:
     id: '.*native-gradient'
 - takeScreenshot: 'native-gradient-light'
@@ -61,7 +68,10 @@ appId: dev.universalds.mobile
 - scrollUntilVisible:
     element: 'Dark'
     direction: UP
-    timeout: 30000
+    # From the bottom of the page back to the top bar.
+    timeout: 120000
+    speed: 80
+- waitForAnimationToEnd
 - tapOn: 'Dark'
 - runFlow:
     when:
@@ -82,6 +92,7 @@ appId: dev.universalds.mobile
     element:
       id: '.*hash-result'
     direction: DOWN
+    timeout: 90000
 - assertVisible: 'C\+\+ TurboModule \(JSI, sync\)'
 - assertVisible: '95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3'
 - takeScreenshot: 'device-lab-dark'
@@ -89,12 +100,14 @@ appId: dev.universalds.mobile
     element: 'Buttons'
     direction: DOWN
     centerElement: true
+    timeout: 90000
 - assertVisible: 'Primary'
 - takeScreenshot: 'gallery-dark'
 - scrollUntilVisible:
     element:
       id: '.*native-gradient'
     direction: DOWN
+    timeout: 90000
 - assertVisible:
     id: '.*native-gradient'
 - takeScreenshot: 'native-gradient-dark'
@@ -106,7 +119,10 @@ appId: dev.universalds.mobile
 - scrollUntilVisible:
     element: 'Light'
     direction: UP
-    timeout: 30000
+    # From the bottom of the page back to the top bar.
+    timeout: 120000
+    speed: 80
+- waitForAnimationToEnd
 - tapOn: 'Light'
 - runFlow:
     when:
@@ -128,6 +144,7 @@ appId: dev.universalds.mobile
     element: 'Tabs'
     direction: DOWN
     centerElement: true
+    timeout: 90000
 - assertVisible: 'Usage this month and recent activity.'
 - tapOn: 'Members'
 - assertVisible: 'People who can open this workspace.'
@@ -135,6 +152,7 @@ appId: dev.universalds.mobile
     element: 'Accept the terms'
     direction: DOWN
     centerElement: true
+    timeout: 90000
 - tapOn:
     id: '.*gallery-workspace-name'
 - inputText: 'Acme'
@@ -157,6 +175,7 @@ appId: dev.universalds.mobile
     element: 'Show toast'
     direction: DOWN
     centerElement: true
+    timeout: 90000
 - longPressOn: 'Copy link'
 - assertVisible: 'Copy the link to your clipboard'
 - tapOn: 'Edit profile'

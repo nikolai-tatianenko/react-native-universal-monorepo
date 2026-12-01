@@ -213,10 +213,18 @@ an item is done only when it has been **run and verified**, not when it merely c
 - [x] **Make the repository public** (portfolio), 2026-11-29, after a full-history secret scan.
   - [ ] Turn npm provenance (`NPM_CONFIG_PROVENANCE` + `id-token: write`) back on in
         `release.yml` before the first real release, as its comment describes.
-- [x] **README showcase.** `docs/screenshots/same-screen.gif`: the Device lab on iPhone, Android,
-      the browser, Electron and Tauri, each naming the implementation that answered. The phone
-      frames come from the 2026-11-28 Maestro runs, the browser and Electron frames from Playwright,
-      the Tauri frame from the earlier Linux capture (`tauri-desktop.png`).
+- [x] **README showcase** (2026-12-01). `docs/screenshots/every-device.gif` and `every-device.png`:
+      the new home page on an iPhone 18 Pro simulator (iOS 27.2), a Pixel 7 Pro emulator
+      (API 33), the browser, the extension popup and Electron, captured from Release and
+      production builds and scrolled together through the hero, the device lab after Hash and
+      the components.
+  - [ ] Tauri is missing from it: capturing its window needs Screen Recording permission for the
+        terminal. `tauri-desktop.png` is still the earlier Linux capture of the old screen.
+- [x] **Renamed to universal-ds** (2026-12-01): `@universal-ds/*` packages, `--uds-*` CSS
+      variables, `Uds*` native classes, `dev.universalds.*` bundle ids. Publishing needs the npm
+      scope `@universal-ds`.
+- [x] **Premium home page** (2026-12-01): dark indigo product page with a live runtime strip;
+      the dark theme uses the new `ink` scale.
 - [x] **Apps grouped by platform** (2026-11-30): `apps/web/{vite,next,rsbuild,storybook}`,
       `apps/desktop/{electron,tauri}`, `apps/mobile/expo`, `apps/browser/extension`; `apps/e2e`
       tests all of them. Nx project names did not change. Each group has `pnpm check:<group>`
