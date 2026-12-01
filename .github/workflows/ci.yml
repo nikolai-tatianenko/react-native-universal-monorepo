@@ -137,7 +137,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: steps.needs.outputs.rust == 'true'
         with:
-          workspaces: apps/desktop-tauri/src-tauri
+          workspaces: apps/desktop/tauri/src-tauri
 
       - run: pnpm install --frozen-lockfile
 
@@ -202,7 +202,7 @@ jobs:
         if: inputs.upload-storybook
         with:
           name: storybook-static
-          path: apps/storybook/storybook-static
+          path: apps/web/storybook/storybook-static
           if-no-files-found: ignore
 
   publish:

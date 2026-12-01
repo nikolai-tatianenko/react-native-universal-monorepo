@@ -572,8 +572,8 @@ describe('pages.yml', () => {
     );
     // The app at the site root, Storybook under /storybook/.
     const assemble = step(build, 'Assemble the site').run ?? '';
-    expect(assemble).toContain('cp -R apps/web-vite/dist/. _site/');
-    expect(assemble).toContain('cp -R apps/storybook/storybook-static/. _site/storybook/');
+    expect(assemble).toContain('cp -R apps/web/vite/dist/. _site/');
+    expect(assemble).toContain('cp -R apps/web/storybook/storybook-static/. _site/storybook/');
     const upload = build.steps.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'));
     expect(upload?.with).toEqual({ path: '_site' });
   });

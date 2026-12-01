@@ -8,32 +8,32 @@ import { STORYBOOK_PORT } from './tests/targets';
 const servers = [
   {
     name: 'vite',
-    cwd: '../web-vite',
+    cwd: '../web/vite',
     command: 'pnpm exec vite preview --port 4173 --strictPort --host 127.0.0.1',
     port: 4173,
   },
   {
     name: 'rsbuild',
-    cwd: '../web-rsbuild',
+    cwd: '../web/rsbuild',
     command: 'pnpm exec rsbuild preview --port 4174 --host 127.0.0.1',
     port: 4174,
   },
   {
     name: 'next',
-    cwd: '../web-next',
+    cwd: '../web/next',
     command: 'pnpm exec next start --port 4175 --hostname 127.0.0.1',
     port: 4175,
   },
   {
     name: 'expo-web',
     cwd: '.',
-    command: 'node serve-static.mjs ../mobile/dist 4176 --spa',
+    command: 'node serve-static.mjs ../mobile/expo/dist 4176 --spa',
     port: 4176,
   },
   {
     name: 'storybook',
     cwd: '.',
-    command: `node serve-static.mjs ../storybook/storybook-static ${STORYBOOK_PORT}`,
+    command: `node serve-static.mjs ../web/storybook/storybook-static ${STORYBOOK_PORT}`,
     port: STORYBOOK_PORT,
   },
 ] as const;

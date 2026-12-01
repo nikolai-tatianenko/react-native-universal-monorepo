@@ -109,17 +109,17 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  apps/desktop-electron:
+  apps/desktop/electron:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/platform':
         specifier: workspace:*
-        version: link:../../packages/platform
+        version: link:../../../packages/platform
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -170,14 +170,14 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@1.8.0))(terser@5.51.2)(yaml@2.9.1)
 
-  apps/desktop-tauri:
+  apps/desktop/tauri:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -225,14 +225,14 @@ importers:
         specifier: ^0.3.7
         version: 0.3.7
 
-  apps/extension:
+  apps/browser/extension:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -268,29 +268,29 @@ importers:
         specifier: ~0.21.5
         version: 0.21.5(@rsbuild/core@2.3.2)(@rspack/core@2.3.2(@swc/helpers@0.5.24))(esbuild@0.28.2)(eslint@9.39.5(jiti@2.7.0))(oxc-parser@0.127.0)(rolldown@1.2.19)(typescript@5.9.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
 
-  apps/mobile:
+  apps/mobile/expo:
     dependencies:
       '@expo/metro-runtime':
         specifier: ~58.0.17
         version: 58.0.17(expo@58.0.25)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/native-crypto':
         specifier: workspace:*
-        version: link:../../packages/native/crypto
+        version: link:../../../packages/native/crypto
       '@nt-ui/native-device':
         specifier: workspace:*
-        version: link:../../packages/native/device
+        version: link:../../../packages/native/device
       '@nt-ui/platform':
         specifier: workspace:*
-        version: link:../../packages/platform
+        version: link:../../../packages/platform
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       '@nt-ui/ui':
         specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../../packages/ui
       expo:
         specifier: 58.0.25
         version: 58.0.25(@babel/core@7.29.13)(@expo/metro-runtime@58.0.17)(expo-router@58.0.31)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.13)(@react-native/metro-config@0.88.1)(react-native@0.88.1(@react-native/metro-config@0.88.1)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
@@ -362,21 +362,21 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
 
-  apps/storybook:
+  apps/web/storybook:
     dependencies:
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       '@nt-ui/tokens':
         specifier: workspace:*
-        version: link:../../packages/tokens
+        version: link:../../../packages/tokens
       '@nt-ui/ui':
         specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../../packages/ui
     devDependencies:
       '@nt-ui/storybook-addon-canvas':
         specifier: workspace:*
-        version: link:../../packages/storybook-addon-canvas
+        version: link:../../../packages/storybook-addon-canvas
       '@storybook/addon-a11y':
         specifier: 10.6.7
         version: 10.6.7(storybook@10.6.7(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.0))
@@ -417,14 +417,14 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
 
-  apps/web-next:
+  apps/web/next:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@22.20.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -457,14 +457,14 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/web-rsbuild:
+  apps/web/rsbuild:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -500,14 +500,14 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/web-vite:
+  apps/web/vite:
     dependencies:
       '@nt-ui/app':
         specifier: workspace:*
-        version: link:../../packages/app
+        version: link:../../../packages/app
       '@nt-ui/tailwind-config':
         specifier: workspace:*
-        version: link:../../packages/tailwind-config
+        version: link:../../../packages/tailwind-config
       react:
         specifier: 19.3.0
         version: 19.3.0

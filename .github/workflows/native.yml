@@ -72,7 +72,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: android-${{ inputs.e2e && 'Release' || inputs.variant }}-apk
-          path: apps/mobile/dist-native/android/
+          path: apps/mobile/expo/dist-native/android/
           if-no-files-found: error
 
       - name: Install pinned Maestro 2.11.0
@@ -123,9 +123,9 @@ jobs:
       - name: Build for the simulator
         run: pnpm exec nx run mobile:build-ios --output-style=static
       - name: Zip the .app
-        run: cd apps/mobile/dist-native/ios && zip -qr ntui-simulator.zip ntui.app build-info.json
+        run: cd apps/mobile/expo/dist-native/ios && zip -qr ntui-simulator.zip ntui.app build-info.json
       - uses: actions/upload-artifact@v4
         with:
           name: ios-${{ inputs.e2e && 'Release' || inputs.variant }}-simulator-app
-          path: apps/mobile/dist-native/ios/ntui-simulator.zip
+          path: apps/mobile/expo/dist-native/ios/ntui-simulator.zip
           if-no-files-found: error

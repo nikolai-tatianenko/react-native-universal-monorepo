@@ -11,7 +11,7 @@ const fixture: Snapshot = {
   rows: [
     {
       id: 'web-vite',
-      directory: '/repo/apps/web-vite',
+      directory: '/repo/apps/web/vite',
       target: 'dev',
       port: 5173,
       status: 'running',
@@ -20,7 +20,7 @@ const fixture: Snapshot = {
     },
     {
       id: 'web-next',
-      directory: '/repo/apps/web-next',
+      directory: '/repo/apps/web/next',
       target: 'dev',
       port: 3000,
       status: 'idle',
@@ -29,7 +29,7 @@ const fixture: Snapshot = {
     },
     {
       id: 'mobile',
-      directory: '/repo/apps/mobile',
+      directory: '/repo/apps/mobile/expo',
       target: 'start',
       port: 8081,
       status: 'unknown',

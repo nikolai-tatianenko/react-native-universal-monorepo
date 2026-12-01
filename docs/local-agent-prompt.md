@@ -113,7 +113,7 @@ Each task lists its acceptance criteria. Commit after each one, with `pnpm gate`
 
 ### B. Android build locally (needs `ANDROID_HOME`)
 
-`pnpm exec nx run mobile:build-android` produces an APK in `apps/mobile/dist-native/android/`.
+`pnpm exec nx run mobile:build-android` produces an APK in `apps/mobile/expo/dist-native/android/`.
 Install it on an emulator or device (`adb install`), open the app, tap **Hash** in the Device lab and
 confirm:
 
@@ -128,7 +128,7 @@ Take screenshots.
 
 ### C. Mobile runtime E2E with Maestro
 
-- Add `apps/mobile/.maestro/device-lab.yaml`. It should:
+- Add `apps/mobile/expo/.maestro/device-lab.yaml`. It should:
   - launch the app and tap **Hash**;
   - assert the texts `C++ TurboModule` and the hash above;
   - toggle Dark and Light;

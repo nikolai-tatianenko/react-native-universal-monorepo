@@ -57,7 +57,7 @@ an item is done only when it has been **run and verified**, not when it merely c
       on Android 17 ARM64 and iOS 27.2. On 2026-11-28 the Release app ran the full Maestro flow on
       the Pixel_10_Pro_Fold_API34 emulator (system image android-34, ARM64): the screen rendered and
       every step passed ([captures](docs/screenshots/README.md#interactive-components-2026-11-28)).
-- [x] **Maestro runtime E2E.** Add `apps/mobile/.maestro/device-lab.yaml`, the Nx targets
+- [x] **Maestro runtime E2E.** Add `apps/mobile/expo/.maestro/device-lab.yaml`, the Nx targets
       `mobile:e2e-android` / `mobile:e2e-ios`, and an optional `e2e` input in `native.yml`
       (emulator runner).
   - _Done when:_ it passes, and fails if the expected hash is changed.
@@ -209,7 +209,7 @@ an item is done only when it has been **run and verified**, not when it merely c
   - [ ] Galaxy Tab S7 (Android tablet): rerun `device-lab.yaml` once it is connected again; the
         theme assertions now match by id.
   - [ ] Upgrade the local Maestro from 2.0.2 to 2.11.0 (the version CI and
-        `apps/mobile/scripts/maestro.mjs` expect), then rerun both phone flows.
+        `apps/mobile/expo/scripts/maestro.mjs` expect), then rerun both phone flows.
 - [x] **Make the repository public** (portfolio), 2026-11-29, after a full-history secret scan.
   - [ ] Turn npm provenance (`NPM_CONFIG_PROVENANCE` + `id-token: write`) back on in
         `release.yml` before the first real release, as its comment describes.
@@ -217,6 +217,12 @@ an item is done only when it has been **run and verified**, not when it merely c
       the browser, Electron and Tauri, each naming the implementation that answered. The phone
       frames come from the 2026-11-28 Maestro runs, the browser and Electron frames from Playwright,
       the Tauri frame from the earlier Linux capture (`tauri-desktop.png`).
+- [x] **Apps grouped by platform** (2026-11-30): `apps/web/{vite,next,rsbuild,storybook}`,
+      `apps/desktop/{electron,tauri}`, `apps/mobile/expo`, `apps/browser/extension`; `apps/e2e`
+      tests all of them. Nx project names did not change. Each group has `pnpm check:<group>`
+      (every target of the projects tagged `platform:<group>`); `pnpm gate` still runs every
+      group together. `tools/workspace-tools/src/layout.test.ts` (part of the `tests` gate) keeps
+      folders, tags, workspace globs and the group scripts in sync.
 - [ ] **Write-up.** "One design system for 9 platforms: what broke and how it was fixed", based on
       ADRs 0001–0006.
 

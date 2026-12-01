@@ -16,7 +16,7 @@
   "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" },
   "[cpp]": { "editor.defaultFormatter": "xaver.clang-format" },
   "[objective-cpp]": { "editor.defaultFormatter": "xaver.clang-format" },
-  "rust-analyzer.linkedProjects": ["apps/desktop-tauri/src-tauri/Cargo.toml"],
+  "rust-analyzer.linkedProjects": ["apps/desktop/tauri/src-tauri/Cargo.toml"],
   "rust-analyzer.check.command": "clippy",
   "files.exclude": {
     "**/.nx": true,

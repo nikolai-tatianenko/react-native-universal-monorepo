@@ -35,18 +35,32 @@ export interface Snapshot {
   warnings: string[];
 }
 
+/** Folders under `dir` that hold a package.json; a folder without one is a group (apps/web, …). */
+async function appDirectories(dir: string, depth = 2): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === 'node_modules') continue;
+    const directory = await realpath(join(dir, entry.name));
+    const hasManifest = await readFile(join(directory, 'package.json'), 'utf8').then(
+      () => true,
+      () => false,
+    );
+    if (hasManifest) found.push(directory);
+    else if (depth > 1) found.push(...(await appDirectories(directory, depth - 1)));
+  }
+  return found;
+}
+
 export async function discover(root: string): Promise<Project[]> {
   const projects: Project[] = [];
-  for (const entry of await readdir(join(root, 'apps'), { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const directory = await realpath(join(root, 'apps', entry.name));
+  for (const directory of await appDirectories(join(root, 'apps'))) {
     const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')) as {
       nx?: { name?: string };
       scripts?: Record<string, string>;
     };
     const target = ['app:dev', 'dev', 'start'].find((name) => manifest.scripts?.[name]);
     if (!target) continue;
-    const id = manifest.nx?.name ?? entry.name;
+    const id = manifest.nx?.name ?? basename(directory);
     projects.push({ id, directory, target, port: ports[id] });
   }
   return projects.sort((a, b) => a.id.localeCompare(b.id));

@@ -2,4 +2,4 @@
 @import '@nt-ui/ui/styles.css';
 
 /* Stories are excluded from the library's sources; Storybook needs them too. */
-@source '../../../packages/ui/src/**/*.stories.tsx';
+@source '../../../../packages/ui/src/**/*.stories.tsx';

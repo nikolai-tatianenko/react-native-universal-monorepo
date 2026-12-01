@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
  * react-native-web, the same path used by every web/desktop target.
  */
 const config: StorybookConfig = {
-  stories: ['../src/**/*.mdx', '../../../packages/ui/src/**/*.stories.@(ts|tsx)'],
+  stories: ['../src/**/*.mdx', '../../../../packages/ui/src/**/*.stories.@(ts|tsx)'],
   addons: [
     '@storybook/addon-docs',
     '@storybook/addon-a11y',

@@ -13,7 +13,7 @@ const directory = join(root, '.qualitygate/mobile-e2e', platform, 'negative');
 mkdirSync(directory, { recursive: true });
 const expected = '95606c4ce163de297628bad2015111fd2200cd91b67729ba28fc7b9752b623c3';
 const wrong = '0'.repeat(64);
-const original = readFileSync(join(root, 'apps/mobile/.maestro/device-lab.yaml'), 'utf8');
+const original = readFileSync(join(root, 'apps/mobile/expo/.maestro/device-lab.yaml'), 'utf8');
 if (!original.includes(expected))
   throw new Error('The runtime flow no longer contains the known SHA-256 vector');
 const flow = join(directory, 'wrong-hash.yaml');

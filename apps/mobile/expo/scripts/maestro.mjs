@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = fileURLToPath(new URL('../', import.meta.url));
-const root = resolve(app, '../..');
+const root = resolve(app, '../../..');
 const platform = process.argv[2];
 const args = process.argv.slice(3);
 if (!['android', 'ios'].includes(platform) || args.some((arg) => arg !== '--skip-build')) {

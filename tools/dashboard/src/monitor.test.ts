@@ -6,13 +6,13 @@ import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { belongs, discover, parseCwds, parseProcesses, probe } from './monitor.ts';
 
-test('discovery uses app scripts and Nx ids, excluding test-only projects', async () => {
+test('discovery walks the group folders, uses app scripts and Nx ids, skips test-only projects', async () => {
   const root = await mkdtemp(join(tmpdir(), 'nt-dashboard-'));
   try {
     for (const [name, manifest] of Object.entries({
-      web: { nx: { name: 'web-vite' }, scripts: { dev: 'vite' } },
+      'web/vite': { nx: { name: 'web-vite' }, scripts: { dev: 'vite' } },
       e2e: { scripts: { test: 'playwright test' } },
-      desktop: { scripts: { dev: 'vite', 'app:dev': 'tauri dev' } },
+      'desktop/tauri': { scripts: { dev: 'vite', 'app:dev': 'tauri dev' } },
     })) {
       await mkdir(join(root, 'apps', name), { recursive: true });
       await writeFile(join(root, 'apps', name, 'package.json'), JSON.stringify(manifest));
@@ -21,7 +21,7 @@ test('discovery uses app scripts and Nx ids, excluding test-only projects', asyn
     assert.deepEqual(
       result.map(({ id, target, port }) => ({ id, target, port })),
       [
-        { id: 'desktop', target: 'app:dev', port: undefined },
+        { id: 'tauri', target: 'app:dev', port: undefined },
         { id: 'web-vite', target: 'dev', port: 5173 },
       ],
     );
@@ -30,12 +30,12 @@ test('discovery uses app scripts and Nx ids, excluding test-only projects', asyn
   }
 });
 test('process ownership requires an app directory boundary and runtime command', () => {
-  const project = { id: 'web-vite', directory: '/repo/apps/web-vite', target: 'dev' };
+  const project = { id: 'web-vite', directory: '/repo/apps/web/vite', target: 'dev' };
   const matches = (cwd: string, command: string) => belongs(project, { pid: 12, cwd, command });
-  assert.equal(matches('/repo/apps/web-vite', 'node /repo/node_modules/vite/bin/vite.js'), true);
-  assert.equal(matches('/repo/apps/web-vite/subfolder', 'node vite'), true);
-  assert.equal(matches('/repo/apps/web-vite-other', 'node vite'), false);
-  assert.equal(matches('/other/apps/web-vite', 'node vite'), false);
+  assert.equal(matches('/repo/apps/web/vite', 'node /repo/node_modules/vite/bin/vite.js'), true);
+  assert.equal(matches('/repo/apps/web/vite/subfolder', 'node vite'), true);
+  assert.equal(matches('/repo/apps/web/vite-other', 'node vite'), false);
+  assert.equal(matches('/other/apps/web/vite', 'node vite'), false);
   assert.equal(matches(project.directory, 'node vite build'), false);
   assert.equal(matches(project.directory, 'node vitest run'), false);
   assert.equal(matches(project.directory, 'node unrelated.js'), false);

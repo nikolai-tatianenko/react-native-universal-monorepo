@@ -1,4 +1,6 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { APPS } from './catalog.ts';
 
@@ -7,15 +9,22 @@ interface Manifest {
   nx?: { name?: string };
 }
 
-const appsDir = new URL('../../../../apps/', import.meta.url);
+const appsDir = fileURLToPath(new URL('../../../../apps/', import.meta.url));
+// apps/e2e holds a package.json; apps/web, apps/desktop, … are groups of apps.
+const appDirs = readdirSync(appsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap((entry) => {
+    const dir = join(appsDir, entry.name);
+    if (existsSync(join(dir, 'package.json'))) return [dir];
+    return readdirSync(dir, { withFileTypes: true })
+      .filter((child) => child.isDirectory() && existsSync(join(dir, child.name, 'package.json')))
+      .map((child) => join(dir, child.name));
+  });
 const projects = new Map(
-  readdirSync(appsDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry): [string, Manifest] => {
-      const file = new URL(`${entry.name}/package.json`, appsDir);
-      const manifest = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
-      return [manifest.nx?.name ?? entry.name, manifest];
-    }),
+  appDirs.map((dir): [string, Manifest] => {
+    const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
+    return [manifest.nx?.name ?? basename(dir), manifest];
+  }),
 );
 
 describe('catalog', () => {

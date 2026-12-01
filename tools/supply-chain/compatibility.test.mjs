@@ -15,7 +15,7 @@ const workspace = new URL('../../', import.meta.url);
 test('compatibility CLI accepts the workspace and rejects duplicate React, CSS drift and manifest mismatch', async () => {
   const root = await mkdtemp(join(tmpdir(), 'nt-sdk-compatibility-'));
   try {
-    await mkdir(join(root, 'apps/mobile'), { recursive: true });
+    await mkdir(join(root, 'apps/mobile/expo'), { recursive: true });
     await symlink(
       fileURLToPath(new URL('node_modules', workspace)),
       join(root, 'node_modules'),
@@ -23,10 +23,10 @@ test('compatibility CLI accepts the workspace and rejects duplicate React, CSS d
     );
     const lock = parse(await readFile(new URL('pnpm-lock.yaml', workspace), 'utf8'));
     const mobile = JSON.parse(
-      await readFile(new URL('apps/mobile/package.json', workspace), 'utf8'),
+      await readFile(new URL('apps/mobile/expo/package.json', workspace), 'utf8'),
     );
     const lockPath = join(root, 'pnpm-lock.yaml');
-    const mobilePath = join(root, 'apps/mobile/package.json');
+    const mobilePath = join(root, 'apps/mobile/expo/package.json');
     const run = () => checkCompatibility(pathToFileURL(`${root}/`));
     await writeFile(lockPath, JSON.stringify(lock));
     await writeFile(mobilePath, JSON.stringify(mobile));

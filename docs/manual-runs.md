@@ -18,11 +18,11 @@ your machine or from a manual GitHub Actions dispatch.
 | Everything through Nx                                                     | `pnpm check`                                                                                                        |
 | Only what changed vs `main`                                               | `pnpm affected`                                                                                                     |
 | E2E (production builds; Linux needs `xvfb-run -a`)                        | `pnpm exec nx run e2e:e2e`                                                                                          |
-| Android APK (needs `ANDROID_HOME`)                                        | `pnpm exec nx run mobile:build-android` → `apps/mobile/dist-native/android/`                                        |
-| iOS simulator app (macOS + Xcode)                                         | `pnpm exec nx run mobile:build-ios` → `apps/mobile/dist-native/ios/`                                                |
+| Android APK (needs `ANDROID_HOME`)                                        | `pnpm exec nx run mobile:build-android` → `apps/mobile/expo/dist-native/android/`                                   |
+| iOS simulator app (macOS + Xcode)                                         | `pnpm exec nx run mobile:build-ios` → `apps/mobile/expo/dist-native/ios/`                                           |
 | Release build                                                             | `NATIVE_VARIANT=Release pnpm exec nx run mobile:build-android`                                                      |
-| Unsigned Electron installer for this OS (DMG · NSIS · AppImage)           | `pnpm exec nx run desktop-electron:dist` → `apps/desktop-electron/release/`                                         |
-| Unsigned Tauri bundles for this OS (needs Rust; WebKitGTK on Linux)       | `pnpm exec nx run desktop-tauri:app:build -- --bundles dmg` → `apps/desktop-tauri/src-tauri/target/release/bundle/` |
+| Unsigned Electron installer for this OS (DMG · NSIS · AppImage)           | `pnpm exec nx run desktop-electron:dist` → `apps/desktop/electron/release/`                                         |
+| Unsigned Tauri bundles for this OS (needs Rust; WebKitGTK on Linux)       | `pnpm exec nx run desktop-tauri:app:build -- --bundles dmg` → `apps/desktop/tauri/src-tauri/target/release/bundle/` |
 | Cloud build without local SDKs (EAS)                                      | `pnpm --filter @nt-ui/mobile eas-android` / `eas-ios`                                                               |
 | Release dry run                                                           | `pnpm release:dry`                                                                                                  |
 | Pack `@nt-ui/ui` as it would be published (`dist/` build)                 | `pnpm exec nx run ui:build && pnpm --filter @nt-ui/ui pack`                                                         |
@@ -90,7 +90,7 @@ The iOS workflow now enforces `xcrun swift-format lint --strict --recursive pack
 ### Native runtime E2E (Maestro)
 
 Install Maestro 2.11.0 and boot a local Android emulator or iOS simulator. These targets build a
-self-contained **Release** app, install it, and run `apps/mobile/.maestro/device-lab.yaml`:
+self-contained **Release** app, install it, and run `apps/mobile/expo/.maestro/device-lab.yaml`:
 
 ```sh
 pnpm exec nx run mobile:e2e-android

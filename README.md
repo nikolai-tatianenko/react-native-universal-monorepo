@@ -65,14 +65,14 @@ flowchart TD
 ```
 
 ```
-apps/
-  web-vite/  web-next/  web-rsbuild/   Web targets (react-native-web)
-  mobile/                              Expo SDK 58, New Architecture, expo-router, NativeWind v5
-  desktop-electron/                    electron-vite, sandboxed preload bridge
-  desktop-tauri/                       Tauri v2, Rust commands
-  extension/                           WXT, Manifest V3 popup
-  storybook/                           Component catalog
-  e2e/                                 Playwright against production builds
+apps/                                  Grouped by where they run; `pnpm check:<group>` checks one group
+  web/vite/  web/next/  web/rsbuild/   Web targets (react-native-web)
+  web/storybook/                       Component catalog
+  mobile/expo/                         Expo SDK 58, New Architecture, expo-router, NativeWind v5
+  desktop/electron/                    electron-vite, sandboxed preload bridge
+  desktop/tauri/                       Tauri v2, Rust commands
+  browser/extension/                   WXT, Manifest V3 popup
+  e2e/                                 Playwright against production builds of every group
 packages/
   tokens/  tailwind-config/  ui/  app/  platform/
   native/crypto/                       C++ TurboModule (codegen spec, shared C++ core)
@@ -170,6 +170,10 @@ pnpm gate            # QualityGate: format, lint, typecheck, tests, build, e2e â
 
 ```bash
 pnpm check           # the same via Nx (lint + typecheck + test + build)
+```
+
+```bash
+pnpm check:web       # one group: web | desktop | mobile | browser (projects tagged platform:<group>)
 ```
 
 ```bash

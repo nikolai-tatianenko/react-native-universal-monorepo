@@ -7,13 +7,13 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
-const runner = new URL('../../apps/mobile/scripts/maestro.mjs', import.meta.url);
+const runner = new URL('../../apps/mobile/expo/scripts/maestro.mjs', import.meta.url);
 
 async function fixture(info, devices, abi, check) {
   const root = await mkdtemp(join(tmpdir(), 'nt-maestro-'));
   try {
-    const scripts = join(root, 'apps/mobile/scripts');
-    const artifacts = join(root, 'apps/mobile/dist-native/android');
+    const scripts = join(root, 'apps/mobile/expo/scripts');
+    const artifacts = join(root, 'apps/mobile/expo/dist-native/android');
     const bin = join(root, 'bin');
     await Promise.all([scripts, artifacts, bin].map((path) => mkdir(path, { recursive: true })));
     await copyFile(runner, join(scripts, 'maestro.mjs'));

@@ -1,5 +1,10 @@
 packages:
-  - apps/*
+  # Apps are grouped by where they run; apps/e2e tests every group.
+  - apps/web/*
+  - apps/desktop/*
+  - apps/mobile/*
+  - apps/browser/*
+  - apps/e2e
   - packages/*
   - packages/native/*
   - tools/*

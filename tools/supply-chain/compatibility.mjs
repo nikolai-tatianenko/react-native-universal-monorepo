@@ -19,7 +19,7 @@ export async function checkCompatibility(root) {
   assert.equal(semver.major(expo.version), 58, 'Stay on Expo SDK 58');
   assert.deepEqual(versions('expo'), [expo.version], 'Use one Expo SDK patch');
   const bundled = await json('node_modules/expo/bundledNativeModules.json');
-  const mobile = await json('apps/mobile/package.json');
+  const mobile = await json('apps/mobile/expo/package.json');
   const checked = [];
   for (const name of Object.keys(mobile.dependencies)) {
     if (!bundled[name]) continue;

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const EXTENSION = resolve(import.meta.dirname, '../../extension/.output/chrome-mv3');
+const EXTENSION = resolve(import.meta.dirname, '../../browser/extension/.output/chrome-mv3');
 
 test('browser extension popup renders the shared screen', async () => {
   const userDataDir = await mkdtemp(join(tmpdir(), 'nt-ui-ext-'));

@@ -189,7 +189,7 @@ export default tseslint.config(
     // Intentional exceptions: electron-builder requires `electron` as a
     // devDependency; web apps import `react-native` only through the
     // react-native-web alias.
-    files: ['apps/desktop-electron/package.json', 'apps/web-*/package.json'],
+    files: ['apps/desktop/electron/package.json', 'apps/web/*/package.json'],
     rules: {
       '@nx/dependency-checks': [
         'error',

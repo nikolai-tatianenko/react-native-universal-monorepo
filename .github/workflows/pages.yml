@@ -2,7 +2,7 @@ name: Web app and Storybook on GitHub Pages (manual)
 
 # Manual only: Actions → "Web app and Storybook on GitHub Pages (manual)" → Run workflow, or
 #   gh workflow run pages.yml --ref main
-# Publishes the Vite web app to https://<owner>.github.io/<repo>/ and apps/storybook (every
+# Publishes the Vite web app to https://<owner>.github.io/<repo>/ and apps/web/storybook (every
 # component, light and dark, plus the Canvas board) to …/<repo>/storybook/. Both emit relative
 # URLs, so the repository subpath needs no configuration. Settings → Pages → Source must be
 # "GitHub Actions".
@@ -57,8 +57,8 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p _site/storybook
-          cp -R apps/web-vite/dist/. _site/
-          cp -R apps/storybook/storybook-static/. _site/storybook/
+          cp -R apps/web/vite/dist/. _site/
+          cp -R apps/web/storybook/storybook-static/. _site/storybook/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

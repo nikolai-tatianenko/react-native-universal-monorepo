@@ -17,7 +17,7 @@
     "name": "extension",
     "tags": [
       "type:app",
-      "platform:web"
+      "platform:browser"
     ],
     "targets": {
       "build": {

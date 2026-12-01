@@ -86,7 +86,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/desktop-tauri/src-tauri
+          workspaces: apps/desktop/tauri/src-tauri
 
       - run: pnpm install --frozen-lockfile
 
@@ -108,17 +108,17 @@ jobs:
         with:
           name: electron-${{ matrix.name }}
           path: |
-            apps/desktop-electron/release/*.AppImage
-            apps/desktop-electron/release/*.dmg
-            apps/desktop-electron/release/*.exe
+            apps/desktop/electron/release/*.AppImage
+            apps/desktop/electron/release/*.dmg
+            apps/desktop/electron/release/*.exe
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:
           name: tauri-${{ matrix.name }}
           path: |
-            apps/desktop-tauri/src-tauri/target/release/bundle/appimage/*.AppImage
-            apps/desktop-tauri/src-tauri/target/release/bundle/deb/*.deb
-            apps/desktop-tauri/src-tauri/target/release/bundle/dmg/*.dmg
-            apps/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe
+            apps/desktop/tauri/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/desktop/tauri/src-tauri/target/release/bundle/deb/*.deb
+            apps/desktop/tauri/src-tauri/target/release/bundle/dmg/*.dmg
+            apps/desktop/tauri/src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error

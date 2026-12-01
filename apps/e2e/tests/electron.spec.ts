@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { DEFAULT_HASH } from './targets';
 
-const appDir = resolve(import.meta.dirname, '../../desktop-electron');
+const appDir = resolve(import.meta.dirname, '../../desktop/electron');
 const require = createRequire(resolve(appDir, 'package.json'));
 
 function electronBinary(): string | undefined {
