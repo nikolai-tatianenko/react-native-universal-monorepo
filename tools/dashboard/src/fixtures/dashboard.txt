@@ -1,5 +1,5 @@
 
- nt-ui  /  workspace dashboard
+ universal-ds  /  workspace dashboard
  1 running · 3 projects · refresh 2s
  › web-vite            running  :5173 open
    web-next            idle     :3000 open

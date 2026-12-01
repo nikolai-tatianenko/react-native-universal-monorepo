@@ -14,8 +14,8 @@ vi.mock('react-native', () => ({
     constants: { reactNativeVersion: { major: 0, minor: 88 } },
   },
 }));
-vi.mock('@nt-ui/native-crypto', () => ({ sha256: native.sha256 }));
-vi.mock('@nt-ui/native-device', () => ({
+vi.mock('@universal-ds/native-crypto', () => ({ sha256: native.sha256 }));
+vi.mock('@universal-ds/native-device', () => ({
   getDeviceInfo: native.getDeviceInfo,
   impact: native.impact,
 }));

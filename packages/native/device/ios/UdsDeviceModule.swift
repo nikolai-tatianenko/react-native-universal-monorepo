@@ -3,9 +3,9 @@ import UIKit
 
 /// Expo Module (Swift): synchronous device info over JSI, async haptics, and a
 /// native gradient view rendered as a Fabric component.
-public class NtDeviceModule: Module {
+public class UdsDeviceModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("NtDevice")
+    Name("UdsDevice")
 
     Function("getDeviceInfo") { () -> [String: String] in
       let device = UIDevice.current
@@ -29,14 +29,14 @@ public class NtDeviceModule: Module {
       return true
     }.runOnQueue(.main)
 
-    View(NtGradientView.self) {
-      Prop("colors") { (view: NtGradientView, colors: [String]) in
+    View(UdsGradientView.self) {
+      Prop("colors") { (view: UdsGradientView, colors: [String]) in
         view.setColors(colors)
       }
-      Prop("angle") { (view: NtGradientView, angle: Double?) in
+      Prop("angle") { (view: UdsGradientView, angle: Double?) in
         view.setAngle(angle ?? 0)
       }
-      Prop("cornerRadius") { (view: NtGradientView, radius: Double?) in
+      Prop("cornerRadius") { (view: UdsGradientView, radius: Double?) in
         view.setCornerRadius(radius ?? 0)
       }
     }

@@ -1952,18 +1952,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nt-ui-desktop"
-version = "0.1.0"
-dependencies = [
- "os_info",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
 name = "num-conv"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3815,6 +3803,18 @@ name = "unicode-segmentation"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
+
+[[package]]
+name = "universal-ds-desktop"
+version = "0.1.0"
+dependencies = [
+ "os_info",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tauri",
+ "tauri-build",
+]
 
 [[package]]
 name = "url"

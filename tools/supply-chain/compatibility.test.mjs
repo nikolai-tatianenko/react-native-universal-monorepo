@@ -13,7 +13,7 @@ const exec = promisify(execFile);
 const workspace = new URL('../../', import.meta.url);
 
 test('compatibility CLI accepts the workspace and rejects duplicate React, CSS drift and manifest mismatch', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'nt-sdk-compatibility-'));
+  const root = await mkdtemp(join(tmpdir(), 'uds-sdk-compatibility-'));
   try {
     await mkdir(join(root, 'apps/mobile/expo'), { recursive: true });
     await symlink(

@@ -13,7 +13,7 @@ import type { ComponentGeneratorSchema } from './schema';
 const here = dirname(fileURLToPath(import.meta.url));
 
 /**
- * `nx g @nt-ui/workspace-tools:component Tooltip`
+ * `nx g @universal-ds/workspace-tools:component Tooltip`
  *
  * Creates src/components/<file-name>/ with a tailwind-variants component built
  * on the universal primitives, a Vitest test, a Storybook story and a barrel,

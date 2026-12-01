@@ -59,7 +59,7 @@ test.describe('Toast', () => {
     await story(page, 'components-toast--variants', 'dark');
     const title = page.getByText('Changes saved');
     await expect(title).toBeVisible();
-    // --nt-card-foreground (dark) on the default variant.
+    // --uds-card-foreground (dark) on the default variant.
     await expect
       .poll(() => title.evaluate((el) => getComputedStyle(el).color))
       .toBe('rgb(250, 250, 250)');
@@ -150,7 +150,7 @@ test.describe('Tabs', () => {
 
   test('highlights the selected tab with theme tokens in dark mode', async ({ page }) => {
     await story(page, 'components-tabs--default', 'dark');
-    // --nt-background (dark) behind the selected tab, --nt-muted behind the list.
+    // --uds-background (dark) behind the selected tab, --uds-muted behind the list.
     await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible();
     await expect
       .poll(() => background(page.getByRole('tab', { name: 'Overview' })))

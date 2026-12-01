@@ -1,4 +1,4 @@
 /* Registers shared-screen sources (and the UI library) with Tailwind. */
-@import '@nt-ui/ui/styles.css';
+@import '@universal-ds/ui/styles.css';
 @source './src';
 @source not './src/**/*.test.tsx';

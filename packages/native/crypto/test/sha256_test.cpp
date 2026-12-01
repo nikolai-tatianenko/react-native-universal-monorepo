@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "../cpp/NtSha256.hpp"
+#include "../cpp/UdsSha256.hpp"
 
 int main() {
   const std::vector<std::pair<std::string, std::string>> vectors = {
@@ -26,7 +26,7 @@ int main() {
 
   int failures = 0;
   for (const auto& [input, expected] : vectors) {
-    const auto actual = ntui::sha256Hex(input);
+    const auto actual = universalds::sha256Hex(input);
     const bool ok = actual == expected;
     std::printf("%s len=%zu %s\n", ok ? "ok  " : "FAIL", input.size(), actual.c_str());
     if (!ok) ++failures;

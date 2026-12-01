@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useResolvedColorScheme } from '@nt-ui/ui';
+import { useResolvedColorScheme } from '@universal-ds/ui';
 // Resolves global.web.css on web and global.css on iOS/Android.
 import '../global';
 

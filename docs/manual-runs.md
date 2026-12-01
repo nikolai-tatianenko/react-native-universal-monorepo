@@ -23,9 +23,9 @@ your machine or from a manual GitHub Actions dispatch.
 | Release build                                                             | `NATIVE_VARIANT=Release pnpm exec nx run mobile:build-android`                                                      |
 | Unsigned Electron installer for this OS (DMG · NSIS · AppImage)           | `pnpm exec nx run desktop-electron:dist` → `apps/desktop/electron/release/`                                         |
 | Unsigned Tauri bundles for this OS (needs Rust; WebKitGTK on Linux)       | `pnpm exec nx run desktop-tauri:app:build -- --bundles dmg` → `apps/desktop/tauri/src-tauri/target/release/bundle/` |
-| Cloud build without local SDKs (EAS)                                      | `pnpm --filter @nt-ui/mobile eas-android` / `eas-ios`                                                               |
+| Cloud build without local SDKs (EAS)                                      | `pnpm --filter @universal-ds/mobile eas-android` / `eas-ios`                                                        |
 | Release dry run                                                           | `pnpm release:dry`                                                                                                  |
-| Pack `@nt-ui/ui` as it would be published (`dist/` build)                 | `pnpm exec nx run ui:build && pnpm --filter @nt-ui/ui pack`                                                         |
+| Pack `@universal-ds/ui` as it would be published (`dist/` build)          | `pnpm exec nx run ui:build && pnpm --filter @universal-ds/ui pack`                                                  |
 
 Native builds are Nx targets, so they are cached. Inputs include the native packages' C++, Kotlin
 and Swift sources, `app.json` and the lockfile. A second run with no changes is instant.
@@ -82,7 +82,7 @@ Android SDK. It requires Java 17+ (`JAVA_HOME` when the system Java launcher is 
 The Maven Central JAR is cached under `.cache/native-lint` and its pinned SHA-256 is checked
 before every execution, including cached bytes. `KTLINT_CACHE_DIR` can move that local cache.
 
-Use `pnpm --filter @nt-ui/native-device format-kotlin` to format Kotlin. Run
+Use `pnpm --filter @universal-ds/native-device format-kotlin` to format Kotlin. Run
 `node tools/native-lint/ktlint.mjs --self-test` for the valid/invalid Kotlin proof; the tooling
 tests also reject a corrupt cache before Java starts. Both CI workflows remain manual-only.
 The iOS workflow now enforces `xcrun swift-format lint --strict --recursive packages/native/device/ios`.

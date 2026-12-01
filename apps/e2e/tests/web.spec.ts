@@ -13,9 +13,9 @@ for (const target of WEB_TARGETS) {
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(target.url);
 
-      await expect(page.getByRole('heading', { level: 1, name: 'nt-ui' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'universal-ds' })).toBeVisible();
       await expect(page.getByText(target.host, { exact: true })).toBeVisible();
-      // --nt-primary (brand-600) must reach the DOM: classes beat react-native-web resets.
+      // --uds-primary (brand-600) must reach the DOM: classes beat react-native-web resets.
       expect(await primaryBackground(page)).toBe('rgb(79, 70, 229)');
       expect(errors).toEqual([]);
     });
@@ -54,7 +54,7 @@ test('Next.js server-renders styled HTML (JavaScript disabled)', async ({ browse
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4175');
-  await expect(page.getByRole('heading', { level: 1, name: 'nt-ui' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'universal-ds' })).toBeVisible();
   expect(await primaryBackground(page)).toBe('rgb(79, 70, 229)');
   await context.close();
 });

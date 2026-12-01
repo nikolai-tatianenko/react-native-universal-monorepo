@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "nt-ui",
-    "slug": "nt-ui",
-    "scheme": "ntui",
+    "name": "universal-ds",
+    "slug": "universal-ds",
+    "scheme": "universalds",
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "dev.ntui.mobile",
+      "bundleIdentifier": "dev.universalds.mobile",
       "supportsTablet": true
     },
     "android": {
-      "package": "dev.ntui.mobile"
+      "package": "dev.universalds.mobile"
     },
     "web": {
       "bundler": "metro",

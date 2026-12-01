@@ -12,7 +12,7 @@ const config: StorybookConfig = {
     '@storybook/addon-a11y',
     '@storybook/addon-themes',
     // Local addon: every story on one pan/zoom board (light + dark, 3 viewports).
-    '@nt-ui/storybook-addon-canvas',
+    '@universal-ds/storybook-addon-canvas',
   ],
   framework: {
     name: '@storybook/react-native-web-vite',

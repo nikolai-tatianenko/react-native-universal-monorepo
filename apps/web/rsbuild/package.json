@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/web-rsbuild",
+  "name": "@universal-ds/web-rsbuild",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,8 +18,8 @@
     ]
   },
   "dependencies": {
-    "@nt-ui/app": "workspace:*",
-    "@nt-ui/tailwind-config": "workspace:*",
+    "@universal-ds/app": "workspace:*",
+    "@universal-ds/tailwind-config": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native-css": "3.1.0-rc.1",

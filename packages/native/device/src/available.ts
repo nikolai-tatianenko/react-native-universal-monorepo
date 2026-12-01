@@ -1,3 +1,3 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
-export const isAvailable = requireOptionalNativeModule('NtDevice') !== null;
+export const isAvailable = requireOptionalNativeModule('UdsDevice') !== null;

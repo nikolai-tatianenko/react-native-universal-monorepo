@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "NtUiComponent",
+  "$id": "UdsUiComponent",
   "title": "Universal UI component",
   "type": "object",
   "properties": {

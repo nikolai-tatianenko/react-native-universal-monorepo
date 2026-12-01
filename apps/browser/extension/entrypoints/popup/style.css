@@ -1,5 +1,5 @@
-@import '@nt-ui/tailwind-config/web.css';
-@import '@nt-ui/app/styles.css';
+@import '@universal-ds/tailwind-config/web.css';
+@import '@universal-ds/app/styles.css';
 
 /* Browser popups size to content; give the shared screen a phone-like width. */
 html,

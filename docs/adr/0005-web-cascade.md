@@ -15,7 +15,7 @@ react-native-web injects **unlayered** atomic reset classes at runtime, for exam
 
 ## Decision
 
-`@nt-ui/tailwind-config/web.css` emits utilities **unlayered and scoped under `:root`**:
+`@universal-ds/tailwind-config/web.css` emits utilities **unlayered and scoped under `:root`**:
 
 ```css
 :root {

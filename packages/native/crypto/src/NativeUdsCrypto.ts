@@ -1,5 +1,5 @@
 /**
- * Codegen spec for the NtCrypto TurboModule. React Native codegen turns this
+ * Codegen spec for the UdsCrypto TurboModule. React Native codegen turns this
  * file into C++ (JSI), Objective-C++ and Java/Kotlin interfaces at build time.
  */
 import type { TurboModule } from 'react-native';
@@ -12,4 +12,4 @@ export interface Spec extends TurboModule {
   implementation(): string;
 }
 
-export default TurboModuleRegistry.get<Spec>('NtCrypto');
+export default TurboModuleRegistry.get<Spec>('UdsCrypto');

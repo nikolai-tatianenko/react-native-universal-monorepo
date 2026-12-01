@@ -1,5 +1,5 @@
-appId: dev.ntui.desktop
-productName: nt-ui
+appId: dev.universalds.desktop
+productName: universal-ds
 directories:
   output: release
 # electron-vite bundles everything the app runs (main and preload need only `electron`), so the

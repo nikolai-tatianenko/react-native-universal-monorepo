@@ -1,4 +1,4 @@
-import { tokens, type SemanticColor } from '@nt-ui/tokens';
+import { tokens, type SemanticColor } from '@universal-ds/tokens';
 import { useResolvedColorScheme } from './color-scheme';
 
 /**

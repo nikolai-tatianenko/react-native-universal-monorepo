@@ -60,9 +60,9 @@ if (platform === 'android') {
   run('pnpm', ['exec', 'expo', 'prebuild', '--platform', 'ios', '--clean']);
   run('xcodebuild', [
     '-workspace',
-    'ios/ntui.xcworkspace',
+    'ios/universalds.xcworkspace',
     '-scheme',
-    'ntui',
+    'universalds',
     '-configuration',
     variant,
     '-sdk',
@@ -74,9 +74,9 @@ if (platform === 'android') {
     'CODE_SIGNING_ALLOWED=NO',
     'build',
   ]);
-  const app = join(root, `ios/build/Build/Products/${variant}-iphonesimulator/ntui.app`);
+  const app = join(root, `ios/build/Build/Products/${variant}-iphonesimulator/universalds.app`);
   if (!existsSync(app)) fail(`Expected ${app}`);
-  cpSync(app, join(out, 'ntui.app'), { recursive: true });
+  cpSync(app, join(out, 'universalds.app'), { recursive: true });
 }
 
 writeFileSync(

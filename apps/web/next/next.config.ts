@@ -19,10 +19,10 @@ const webExtensions = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: [
-    '@nt-ui/app',
-    '@nt-ui/platform',
-    '@nt-ui/tokens',
-    '@nt-ui/ui',
+    '@universal-ds/app',
+    '@universal-ds/platform',
+    '@universal-ds/tokens',
+    '@universal-ds/ui',
     'react-native-css',
     'react-native-web',
   ],

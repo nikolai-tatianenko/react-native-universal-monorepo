@@ -4,8 +4,8 @@ import { RNWStyleRegistry } from './rnw-style-registry';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'nt-ui · Next.js',
-  description: 'nt-ui universal design system, rendered by Next.js (App Router).',
+  title: 'universal-ds · Next.js',
+  description: 'universal-ds universal design system, rendered by Next.js (App Router).',
 };
 
 export const viewport: Viewport = {

@@ -83,7 +83,7 @@ export function DashboardView(props: DashboardViewProps) {
         <Box flexGrow={1} flexShrink={1} overflow="hidden">
           <Text wrap="truncate-end">
             <Text bold color={theme.accent}>
-              {' ◆ nt-ui '}
+              {' ◆ universal-ds '}
             </Text>
             <Text color={theme.muted}>{`${t.title}  `}</Text>
             <Text color={theme.success}>{`● ${String(running)} ${t.running}  `}</Text>

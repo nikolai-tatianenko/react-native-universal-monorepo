@@ -3,15 +3,15 @@
  * https://docs.expo.dev/guides/tailwind/
  *
  *   // apps/mobile/expo/global.css
- *   @import "@nt-ui/tailwind-config/native.css";
- *   @import "@nt-ui/ui/styles.css";
+ *   @import "@universal-ds/tailwind-config/native.css";
+ *   @import "@universal-ds/ui/styles.css";
  */
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
 @import 'nativewind/theme';
-@import '@nt-ui/tokens/theme.css';
-@import '@nt-ui/tokens/colors.native.css';
+@import '@universal-ds/tokens/theme.css';
+@import '@universal-ds/tokens/colors.native.css';
 
 /* react-native-css 3.1 resolves Tailwind's var(--tw-leading, <length>) through its
  * unitless lineHeight resolver. Ratios preserve the token heights without a second

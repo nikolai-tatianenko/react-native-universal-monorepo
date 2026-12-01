@@ -1,5 +1,5 @@
 //! Capabilities exposed to the webview as Tauri commands. The TypeScript side
-//! (`@nt-ui/platform` → `createTauriBridge`) calls them through `invoke`.
+//! (`@universal-ds/platform` → `createTauriBridge`) calls them through `invoke`.
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};

@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/native-crypto",
+  "name": "@universal-ds/native-crypto",
   "version": "0.1.0",
   "description": "C++ TurboModule (New Architecture, JSI) exposing SHA-256 from a shared C++ core to iOS and Android.",
   "license": "Apache-2.0",
@@ -24,7 +24,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "mkdir -p dist && c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -O2 test/sha256_test.cpp cpp/NtSha256.cpp -o dist/sha256_test && ./dist/sha256_test",
+    "test": "mkdir -p dist && c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -O2 test/sha256_test.cpp cpp/UdsSha256.cpp -o dist/sha256_test && ./dist/sha256_test",
     "codegen": "node ../../../node_modules/react-native/scripts/generate-codegen-artifacts.js --path ../../../apps/mobile/expo --targetPlatform ios --outputPath dist/codegen",
     "format": "clang-format -i cpp/*.cpp cpp/*.hpp cpp/*.h ios/*.mm test/*.cpp",
     "format-check": "clang-format --dry-run --Werror cpp/*.cpp cpp/*.hpp cpp/*.h ios/*.mm test/*.cpp"
@@ -33,11 +33,11 @@
     "react-native": ">=0.81"
   },
   "codegenConfig": {
-    "name": "NtCryptoSpec",
+    "name": "UdsCryptoSpec",
     "type": "modules",
     "jsSrcsDir": "src",
     "android": {
-      "javaPackageName": "dev.ntui.crypto"
+      "javaPackageName": "dev.universalds.crypto"
     }
   },
   "devDependencies": {

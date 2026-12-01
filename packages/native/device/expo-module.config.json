@@ -1,9 +1,9 @@
 {
   "platforms": ["apple", "android"],
   "apple": {
-    "modules": ["NtDeviceModule"]
+    "modules": ["UdsDeviceModule"]
   },
   "android": {
-    "modules": ["dev.ntui.device.NtDeviceModule"]
+    "modules": ["dev.universalds.device.UdsDeviceModule"]
   }
 }

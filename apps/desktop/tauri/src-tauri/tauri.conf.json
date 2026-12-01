@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "nt-ui",
+  "productName": "universal-ds",
   "version": "0.1.0",
-  "identifier": "dev.ntui.desktop",
+  "identifier": "dev.universalds.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "nt-ui · Tauri",
+        "title": "universal-ds · Tauri",
         "width": 1100,
         "height": 860,
         "minWidth": 380

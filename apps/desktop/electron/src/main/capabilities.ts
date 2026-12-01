@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { arch, release, type } from 'node:os';
-import type { ElectronDeviceInfo } from '@nt-ui/platform/electron';
+import type { ElectronDeviceInfo } from '@universal-ds/platform/electron';
 
 const OS_NAMES: Record<string, string> = {
   Darwin: 'macOS',

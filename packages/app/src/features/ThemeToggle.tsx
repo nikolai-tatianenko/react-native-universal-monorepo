@@ -5,7 +5,7 @@ import {
   getColorSchemePreference,
   setColorScheme,
   type ColorSchemePreference,
-} from '@nt-ui/ui';
+} from '@universal-ds/ui';
 
 const OPTIONS: { value: ColorSchemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },

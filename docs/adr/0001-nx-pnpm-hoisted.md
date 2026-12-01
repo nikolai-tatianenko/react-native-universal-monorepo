@@ -15,7 +15,7 @@ resolve one copy of `react`, `react-native` and `react-native-web`.
 - **pnpm** with `node-linker=hoisted`. Isolated installs are faster to break than to debug with
   Metro and Electron packaging. Hoisting trades strictness for compatibility. Strictness comes back
   from ESLint module boundaries and from pnpm's lockfile.
-- Internal packages are **just-in-time**: `@nt-ui/ui` exports TypeScript source and each app's
+- Internal packages are **just-in-time**: `@universal-ds/ui` exports TypeScript source and each app's
   bundler compiles it. No build step means instant HMR across packages. Publishing (phase 8) adds a
   build.
 

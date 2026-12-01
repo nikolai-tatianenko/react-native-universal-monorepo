@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/web-next",
+  "name": "@universal-ds/web-next",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -25,8 +25,8 @@
     }
   },
   "dependencies": {
-    "@nt-ui/app": "workspace:*",
-    "@nt-ui/tailwind-config": "workspace:*",
+    "@universal-ds/app": "workspace:*",
+    "@universal-ds/tailwind-config": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

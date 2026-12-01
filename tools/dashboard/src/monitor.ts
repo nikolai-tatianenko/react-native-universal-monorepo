@@ -91,13 +91,13 @@ function inside(parent: string, child: string): boolean {
 export function runtimeCommand(command: string): boolean {
   const executable = basename(command.trim().split(/\s+/)[0] ?? '').toLowerCase();
   if (
-    !/^(node(?:js)?|electron|ntui|tauri|next-server|vite|expo|storybook|wxt)(?:$|[-.])/.test(
+    !/^(node(?:js)?|electron|universalds|tauri|next-server|vite|expo|storybook|wxt)(?:$|[-.])/.test(
       executable,
     )
   )
     return false;
   if (/\b(build|export|test|vitest|playwright|lint|typecheck|tsc)\b/.test(command)) return false;
-  return /\b(vite|next|next-server|rsbuild|expo|storybook|wxt|electron|tauri|ntui)\b/i.test(
+  return /\b(vite|next|next-server|rsbuild|expo|storybook|wxt|electron|tauri|universalds)\b/i.test(
     command,
   );
 }

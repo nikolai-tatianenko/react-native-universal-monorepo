@@ -17,8 +17,8 @@ const webExtensions = [
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'nt-ui',
-    description: 'nt-ui universal design system as a browser extension popup.',
+    name: 'universal-ds',
+    description: 'universal-ds universal design system as a browser extension popup.',
     permissions: [],
   },
   vite: () => ({

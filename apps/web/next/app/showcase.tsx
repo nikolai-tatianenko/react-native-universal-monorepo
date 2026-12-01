@@ -1,6 +1,6 @@
 'use client';
 
-import { ShowcaseScreen } from '@nt-ui/app';
+import { ShowcaseScreen } from '@universal-ds/app';
 
 /** Client boundary: the shared screen uses state, effects and device APIs. */
 export function Showcase() {

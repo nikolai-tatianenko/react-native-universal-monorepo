@@ -1,6 +1,6 @@
 # Plan: remaining work
 
-Status of the nt-ui universal monorepo and what is left to do. Every item has acceptance criteria;
+Status of the universal-ds universal monorepo and what is left to do. Every item has acceptance criteria;
 an item is done only when it has been **run and verified**, not when it merely compiles.
 
 - Branch: `main`
@@ -79,7 +79,7 @@ an item is done only when it has been **run and verified**, not when it merely c
     (2026-11-28, rounded gradient in the captures).
   - On React Native 0.88 (New Architecture) `style.borderRadius` alone already clips the native
     view on Android, so the prop mainly matters for iOS and for an explicit radius.
-- [x] **Publishable `@nt-ui/ui`.** `nx run ui:build` (`packages/ui/scripts/build.ts`) emits ESM
+- [x] **Publishable `@universal-ds/ui`.** `nx run ui:build` (`packages/ui/scripts/build.ts`) emits ESM
       `.js` + `.d.ts` into `dist/`, one file per source file. Platform variants stay separate files
       and are imported without an extension (so Metro / a react-native-web config still picks one);
       every other relative import is made explicit (`.js`, `/index.js`). `publishConfig` points
@@ -90,7 +90,7 @@ an item is done only when it has been **run and verified**, not when it merely c
     `dist/`, `styles.css`, `package.json`, `README.md`, `LICENSE`, with `dist` entry points and no
     `workspace:` ranges. The packed `ui` + `tokens` + `tailwind-config` tarballs, installed into a
     throwaway Vite 8 + react-native-web app outside the repo (pnpm, isolated linker), render a
-    `Button` in Chromium (Playwright): background equals the `--nt-primary` token, a click updates
+    `Button` in Chromium (Playwright): background equals the `--uds-primary` token, a click updates
     state, no console errors. `pnpm release:dry` still exits 0.
   - Not verified: the published package under Metro (iOS/Android) or webpack/Next.js. Webpack
     treats `.js` in a `"type": "module"` package as fully specified, so the extensionless variant

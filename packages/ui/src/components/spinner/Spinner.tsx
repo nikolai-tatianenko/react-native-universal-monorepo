@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Platform } from 'react-native';
-import type { SemanticColor } from '@nt-ui/tokens';
+import type { SemanticColor } from '@universal-ds/tokens';
 import { ActivityIndicator } from '../../lib/primitives';
 import { useTokenColor } from '../../theme/use-token-color';
 
@@ -15,6 +15,6 @@ export type SpinnerProps = Omit<ComponentProps<typeof ActivityIndicator>, 'color
  */
 export function Spinner({ tone = 'primary', ...props }: SpinnerProps) {
   const native = useTokenColor(tone);
-  const color = Platform.OS === 'web' ? `var(--nt-${tone})` : native;
+  const color = Platform.OS === 'web' ? `var(--uds-${tone})` : native;
   return <ActivityIndicator aria-label="Loading" color={color} {...props} />;
 }

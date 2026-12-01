@@ -1,8 +1,8 @@
-#include "NtSha256.hpp"
+#include "UdsSha256.hpp"
 
 #include <cstddef>
 
-namespace ntui {
+namespace universalds {
 namespace {
 
 constexpr std::array<std::uint32_t, 64> kRoundConstants = {
@@ -104,4 +104,4 @@ std::string sha256Hex(std::string_view bytes) {
   return out;
 }
 
-}  // namespace ntui
+}  // namespace universalds

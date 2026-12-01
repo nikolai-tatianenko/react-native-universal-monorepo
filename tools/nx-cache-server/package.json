@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/nx-cache-server",
+  "name": "@universal-ds/nx-cache-server",
   "version": "0.1.0",
   "private": true,
   "description": "Tiny self-hosted Nx remote cache that implements the Nx HTTP cache OpenAPI spec. Zero dependencies.",

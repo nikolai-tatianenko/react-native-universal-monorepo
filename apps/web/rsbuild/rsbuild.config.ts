@@ -13,9 +13,9 @@ export default defineConfig({
     extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'],
   },
   html: {
-    title: 'nt-ui · Rsbuild',
+    title: 'universal-ds · Rsbuild',
     mountId: 'root',
-    meta: { description: 'nt-ui universal design system, rendered by Rsbuild (Rspack).' },
+    meta: { description: 'universal-ds universal design system, rendered by Rsbuild (Rspack).' },
   },
   server: { port: 8080 },
 });

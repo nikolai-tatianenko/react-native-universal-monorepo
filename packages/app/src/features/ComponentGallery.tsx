@@ -16,7 +16,7 @@ import {
   Switch,
   Text,
   VStack,
-} from '@nt-ui/ui';
+} from '@universal-ds/ui';
 
 /** A tour of the component library, identical on every platform. */
 export function ComponentGallery() {

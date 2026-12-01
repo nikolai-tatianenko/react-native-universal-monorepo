@@ -7,7 +7,7 @@ import { createServer } from 'node:net';
 import { belongs, discover, parseCwds, parseProcesses, probe } from './monitor.ts';
 
 test('discovery walks the group folders, uses app scripts and Nx ids, skips test-only projects', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'nt-dashboard-'));
+  const root = await mkdtemp(join(tmpdir(), 'uds-dashboard-'));
   try {
     for (const [name, manifest] of Object.entries({
       'web/vite': { nx: { name: 'web-vite' }, scripts: { dev: 'vite' } },

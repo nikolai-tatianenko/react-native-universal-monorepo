@@ -111,13 +111,13 @@ importers:
 
   apps/desktop/electron:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/platform':
+      '@universal-ds/platform':
         specifier: workspace:*
         version: link:../../../packages/platform
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       react:
@@ -172,10 +172,10 @@ importers:
 
   apps/desktop/tauri:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       react:
@@ -227,10 +227,10 @@ importers:
 
   apps/browser/extension:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       react:
@@ -273,22 +273,22 @@ importers:
       '@expo/metro-runtime':
         specifier: ~58.0.17
         version: 58.0.17(expo@58.0.25)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/native-crypto':
+      '@universal-ds/native-crypto':
         specifier: workspace:*
         version: link:../../../packages/native/crypto
-      '@nt-ui/native-device':
+      '@universal-ds/native-device':
         specifier: workspace:*
         version: link:../../../packages/native/device
-      '@nt-ui/platform':
+      '@universal-ds/platform':
         specifier: workspace:*
         version: link:../../../packages/platform
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
-      '@nt-ui/ui':
+      '@universal-ds/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
       expo:
@@ -364,17 +364,17 @@ importers:
 
   apps/web/storybook:
     dependencies:
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
-      '@nt-ui/tokens':
+      '@universal-ds/tokens':
         specifier: workspace:*
         version: link:../../../packages/tokens
-      '@nt-ui/ui':
+      '@universal-ds/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
     devDependencies:
-      '@nt-ui/storybook-addon-canvas':
+      '@universal-ds/storybook-addon-canvas':
         specifier: workspace:*
         version: link:../../../packages/storybook-addon-canvas
       '@storybook/addon-a11y':
@@ -419,10 +419,10 @@ importers:
 
   apps/web/next:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       next:
@@ -459,10 +459,10 @@ importers:
 
   apps/web/rsbuild:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       react:
@@ -502,10 +502,10 @@ importers:
 
   apps/web/vite:
     dependencies:
-      '@nt-ui/app':
+      '@universal-ds/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
       react:
@@ -545,13 +545,13 @@ importers:
 
   packages/app:
     dependencies:
-      '@nt-ui/platform':
+      '@universal-ds/platform':
         specifier: workspace:*
         version: link:../platform
-      '@nt-ui/tokens':
+      '@universal-ds/tokens':
         specifier: workspace:*
         version: link:../tokens
-      '@nt-ui/ui':
+      '@universal-ds/ui':
         specifier: workspace:*
         version: link:../ui
     devDependencies:
@@ -618,10 +618,10 @@ importers:
 
   packages/platform:
     dependencies:
-      '@nt-ui/native-crypto':
+      '@universal-ds/native-crypto':
         specifier: workspace:*
         version: link:../native/crypto
-      '@nt-ui/native-device':
+      '@universal-ds/native-device':
         specifier: workspace:*
         version: link:../native/device
     devDependencies:
@@ -649,7 +649,7 @@ importers:
 
   packages/tailwind-config:
     dependencies:
-      '@nt-ui/tokens':
+      '@universal-ds/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -674,7 +674,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@nt-ui/tokens':
+      '@universal-ds/tokens':
         specifier: workspace:*
         version: link:../tokens
       clsx:
@@ -687,7 +687,7 @@ importers:
         specifier: ^3.3.1
         version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.3.5)
     devDependencies:
-      '@nt-ui/tailwind-config':
+      '@universal-ds/tailwind-config':
         specifier: workspace:*
         version: link:../tailwind-config
       '@storybook/react-native-web-vite':

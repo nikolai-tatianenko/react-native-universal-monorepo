@@ -81,8 +81,8 @@ jobs:
         run: |
           curl -fL --retry 3 -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.11.0/maestro.zip
           printf '%s  %s\n' '5384593cb4e7a106489e75a821d157dd43f4e438df6bc308b72e82c685e1283a' "$RUNNER_TEMP/maestro.zip" | sha256sum --check
-          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/nt-ui-maestro"
-          echo "$RUNNER_TEMP/nt-ui-maestro/maestro/bin" >> "$GITHUB_PATH"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/universal-ds-maestro"
+          echo "$RUNNER_TEMP/universal-ds-maestro/maestro/bin" >> "$GITHUB_PATH"
       - name: Maestro runtime proof (Android)
         if: inputs.e2e
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -123,9 +123,9 @@ jobs:
       - name: Build for the simulator
         run: pnpm exec nx run mobile:build-ios --output-style=static
       - name: Zip the .app
-        run: cd apps/mobile/expo/dist-native/ios && zip -qr ntui-simulator.zip ntui.app build-info.json
+        run: cd apps/mobile/expo/dist-native/ios && zip -qr universalds-simulator.zip universalds.app build-info.json
       - uses: actions/upload-artifact@v4
         with:
           name: ios-${{ inputs.e2e && 'Release' || inputs.variant }}-simulator-app
-          path: apps/mobile/expo/dist-native/ios/ntui-simulator.zip
+          path: apps/mobile/expo/dist-native/ios/universalds-simulator.zip
           if-no-files-found: error

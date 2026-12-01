@@ -1,4 +1,4 @@
-# @nt-ui/ui
+# @universal-ds/ui
 
 Universal React components for iOS, Android (React Native) and the web (react-native-web), styled
 with Tailwind classes through [react-native-css](https://github.com/nativewind/react-native-css)
@@ -7,7 +7,7 @@ with Tailwind classes through [react-native-css](https://github.com/nativewind/r
 ## Install
 
 ```sh
-pnpm add @nt-ui/ui @nt-ui/tailwind-config react-native-css react-native-safe-area-context
+pnpm add @universal-ds/ui @universal-ds/tailwind-config react-native-css react-native-safe-area-context
 # web: react-dom react-native-web tailwindcss (+ your bundler's Tailwind plugin)
 ```
 
@@ -19,12 +19,12 @@ notch and home indicator; wrap the app in its `<SafeAreaProvider>`).
 
 ```css
 /* your global stylesheet */
-@import '@nt-ui/tailwind-config/web.css'; /* native: @nt-ui/tailwind-config/native.css */
-@import '@nt-ui/ui/styles.css'; /* registers the component classes with Tailwind */
+@import '@universal-ds/tailwind-config/web.css'; /* native: @universal-ds/tailwind-config/native.css */
+@import '@universal-ds/ui/styles.css'; /* registers the component classes with Tailwind */
 ```
 
 ```tsx
-import { Button } from '@nt-ui/ui';
+import { Button } from '@universal-ds/ui';
 
 export const Save = () => <Button onPress={save}>Save</Button>;
 ```

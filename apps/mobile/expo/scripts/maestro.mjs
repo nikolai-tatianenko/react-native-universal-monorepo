@@ -80,7 +80,7 @@ if (platform === 'android') {
     .filter((item) => item.state === 'Booted')
     .map((item) => item.udid);
   device = select(ids, process.env.IOS_SIMULATOR_UDID, 'iOS simulator');
-  const binary = join(artifacts, 'ntui.app');
+  const binary = join(artifacts, 'universalds.app');
   if (!existsSync(binary)) throw new Error(`Missing ${binary}`);
   run('xcrun', ['simctl', 'install', device, binary]);
 }

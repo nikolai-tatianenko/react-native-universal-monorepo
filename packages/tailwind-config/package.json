@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/tailwind-config",
+  "name": "@universal-ds/tailwind-config",
   "version": "0.1.0",
   "description": "Shared Tailwind v4 entry points: web.css for browsers/Electron/Tauri, native.css for NativeWind (Expo).",
   "license": "Apache-2.0",
@@ -27,7 +27,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@nt-ui/tokens": "workspace:*"
+    "@universal-ds/tokens": "workspace:*"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.11"

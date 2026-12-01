@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { tokens, type SemanticColor } from '@nt-ui/tokens';
+import { tokens, type SemanticColor } from '@universal-ds/tokens';
 import { Box } from '../index';
 import { Heading } from '../components/heading/Heading';
 import { HStack, VStack } from '../components/stack/Stack';
@@ -18,7 +18,7 @@ function SemanticColors() {
           <VStack key={name} gap={1} className="w-36">
             <Box
               className="h-14 rounded-lg border border-border"
-              style={{ backgroundColor: `var(--nt-${name})` }}
+              style={{ backgroundColor: `var(--uds-${name})` }}
             />
             <Text variant="small">{name}</Text>
             <Text variant="muted">{tokens.color[scheme][name]}</Text>

@@ -273,8 +273,8 @@ it.each(['next', 'extension'])('%s cannot build over its own dev output', (id) =
 
 it.each(['ios', 'android'])('%s is up only once Expo has opened the app', (id) => {
   const ready = APPS.find((app) => app.id === id)?.ready;
-  expect(ready?.test('› Opening on iPhone 18 Pro (dev.ntui.mobile)')).toBe(false);
-  expect(ready?.test('› Opening exp+nt-ui://expo-development-client on Pixel')).toBe(false);
+  expect(ready?.test('› Opening on iPhone 18 Pro (dev.universalds.mobile)')).toBe(false);
+  expect(ready?.test('› Opening exp+universal-ds://expo-development-client on Pixel')).toBe(false);
   expect(ready?.test('Waiting on http://localhost:8081')).toBe(false);
   expect(ready?.test('› Logs for your project will appear below.')).toBe(true);
 });

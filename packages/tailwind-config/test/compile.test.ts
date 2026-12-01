@@ -33,8 +33,8 @@ async function build(entry: string) {
 
 test('web.css: semantic utilities resolve to runtime CSS variables', async () => {
   const css = await build('web.css');
-  assert.match(css, /\.bg-primary\s*{\s*background-color: var\(--nt-primary\)/);
-  assert.match(css, /--nt-primary: #[0-9a-f]{6}/);
+  assert.match(css, /\.bg-primary\s*{\s*background-color: var\(--uds-primary\)/);
+  assert.match(css, /--uds-primary: #[0-9a-f]{6}/);
   assert.match(css, /\[data-theme='dark'\]/);
 });
 
@@ -71,8 +71,8 @@ test('native.css: compiles to a React Native stylesheet with light/dark variable
   for (const c of ['bg-primary', 'rounded-lg', 'p-4', 'shadow-md']) assert.ok(classes.has(c), c);
 
   const vars = new Map(sheet.vr);
-  const primary = JSON.stringify(vars.get('nt-primary'));
-  assert.match(primary, /prefers-color-scheme","dark"/, 'nt-primary must have a dark value');
+  const primary = JSON.stringify(vars.get('uds-primary'));
+  assert.match(primary, /prefers-color-scheme","dark"/, 'uds-primary must have a dark value');
 });
 
 test('native typography resolves to token line heights rather than multiplying rem lengths by font size', async () => {

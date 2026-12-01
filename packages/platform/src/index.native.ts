@@ -4,8 +4,8 @@
  * (e.g. Expo Go, or a test environment).
  */
 import { Platform } from 'react-native';
-import { sha256 as nativeSha256 } from '@nt-ui/native-crypto';
-import { getDeviceInfo as nativeDeviceInfo, impact } from '@nt-ui/native-device';
+import { sha256 as nativeSha256 } from '@universal-ds/native-crypto';
+import { getDeviceInfo as nativeDeviceInfo, impact } from '@universal-ds/native-device';
 import { sha256Hex } from './sha256';
 import { timed } from './timing';
 import type { DeviceInfo, PlatformBridge } from './types';

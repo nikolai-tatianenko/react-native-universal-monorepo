@@ -39,7 +39,7 @@ gates:
   - id: lint
     type: command
     run: >-
-      mkdir -p .qualitygate/node && pnpm --filter @nt-ui/tokens build &&
+      mkdir -p .qualitygate/node && pnpm --filter @universal-ds/tokens build &&
       NODE_OPTIONS=--max-old-space-size=6144 pnpm exec eslint . --format json --output-file .qualitygate/node/eslint.json
     report: { format: eslint-json, path: .qualitygate/node/eslint.json }
     fix: pnpm exec eslint . --fix

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getPlatform, type HashResult } from '@nt-ui/platform';
+import { getPlatform, type HashResult } from '@universal-ds/platform';
 import {
   Badge,
   Button,
@@ -13,7 +13,7 @@ import {
   Label,
   Text,
   VStack,
-} from '@nt-ui/ui';
+} from '@universal-ds/ui';
 import { useDeviceInfo } from '../hooks/use-device-info';
 
 function Row({ label, value }: { label: string; value: string | undefined }) {

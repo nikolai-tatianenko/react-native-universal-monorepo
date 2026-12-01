@@ -3,7 +3,7 @@ import UIKit
 
 /// Linear gradient backed by CAGradientLayer. Inherits from ExpoView so React
 /// Native styles (border radius, shadows) apply as usual.
-class NtGradientView: ExpoView {
+class UdsGradientView: ExpoView {
   private let gradient = CAGradientLayer()
 
   required init(appContext: AppContext? = nil) {
@@ -19,7 +19,7 @@ class NtGradientView: ExpoView {
   }
 
   func setColors(_ hexColors: [String]) {
-    let colors = hexColors.compactMap(UIColor.init(ntHex:))
+    let colors = hexColors.compactMap(UIColor.init(udsHex:))
     gradient.colors = (colors.count == 1 ? colors + colors : colors).map(\.cgColor)
   }
 
@@ -41,8 +41,8 @@ class NtGradientView: ExpoView {
 
 extension UIColor {
   /// Parses #RGB, #RRGGBB and #RRGGBBAA.
-  convenience init?(ntHex: String) {
-    var hex = ntHex.trimmingCharacters(in: .whitespaces)
+  convenience init?(udsHex: String) {
+    var hex = udsHex.trimmingCharacters(in: .whitespaces)
     if hex.hasPrefix("#") { hex.removeFirst() }
     if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }
     if hex.count == 6 { hex += "ff" }

@@ -1,5 +1,5 @@
-@import '@nt-ui/tailwind-config/web.css';
-@import '@nt-ui/ui/styles.css';
+@import '@universal-ds/tailwind-config/web.css';
+@import '@universal-ds/ui/styles.css';
 
 /* Stories are excluded from the library's sources; Storybook needs them too. */
 @source '../../../../packages/ui/src/**/*.stories.tsx';

@@ -3,12 +3,12 @@ require 'json'
 package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 
 Pod::Spec.new do |s|
-  s.name           = 'NtDevice'
+  s.name           = 'UdsDevice'
   s.version        = package['version']
   s.summary        = package['description']
   s.description    = package['description']
   s.license        = package['license']
-  s.author         = 'nt-ui'
+  s.author         = 'universal-ds'
   s.homepage       = 'https://github.com/nikolai-tatianenko/react-native-universal-monorepo'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'

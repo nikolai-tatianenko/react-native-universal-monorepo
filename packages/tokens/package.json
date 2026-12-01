@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/tokens",
+  "name": "@universal-ds/tokens",
   "version": "0.1.0",
   "description": "Design tokens (W3C DTCG) compiled to Tailwind v4 theme CSS, CSS variables and typed JS for every platform.",
   "license": "Apache-2.0",

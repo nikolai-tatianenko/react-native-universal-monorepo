@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { join } from 'node:path';
-import { ELECTRON_CHANNELS } from '@nt-ui/platform/electron';
+import { ELECTRON_CHANNELS } from '@universal-ds/platform/electron';
 import { deviceInfo, sha256 } from './capabilities';
 
 function createWindow() {
@@ -10,7 +10,7 @@ function createWindow() {
     minWidth: 380,
     show: false,
     autoHideMenuBar: true,
-    title: 'nt-ui · Electron',
+    title: 'universal-ds · Electron',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

@@ -22,7 +22,7 @@ export interface GradientViewProps extends ViewProps {
  * solid View using the first color when the module is not linked.
  */
 const NativeGradient: ComponentType<GradientViewProps> | null = isAvailable
-  ? requireNativeView<GradientViewProps>('NtDevice')
+  ? requireNativeView<GradientViewProps>('UdsDevice')
   : null;
 
 export function GradientView({ colors, cornerRadius, style, ...props }: GradientViewProps) {

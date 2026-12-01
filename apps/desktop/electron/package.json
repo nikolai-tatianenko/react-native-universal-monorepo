@@ -1,8 +1,8 @@
 {
-  "name": "@nt-ui/desktop-electron",
+  "name": "@universal-ds/desktop-electron",
   "version": "0.1.0",
   "private": true,
-  "description": "nt-ui in Electron: shared React Native Web UI, Node capabilities over a typed, sandboxed IPC bridge.",
+  "description": "universal-ds in Electron: shared React Native Web UI, Node capabilities over a typed, sandboxed IPC bridge.",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -35,9 +35,9 @@
     }
   },
   "dependencies": {
-    "@nt-ui/app": "workspace:*",
-    "@nt-ui/platform": "workspace:*",
-    "@nt-ui/tailwind-config": "workspace:*",
+    "@universal-ds/app": "workspace:*",
+    "@universal-ds/platform": "workspace:*",
+    "@universal-ds/tailwind-config": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native-css": "3.1.0-rc.1",

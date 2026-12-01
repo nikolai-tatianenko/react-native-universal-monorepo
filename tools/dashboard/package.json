@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/dashboard",
+  "name": "@universal-ds/dashboard",
   "version": "0.0.0",
   "private": true,
   "description": "Terminal dashboard (Ink) to run and build every app, with mouse support.",

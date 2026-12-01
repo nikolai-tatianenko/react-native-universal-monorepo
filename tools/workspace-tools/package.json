@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/workspace-tools",
+  "name": "@universal-ds/workspace-tools",
   "version": "0.0.0",
   "private": true,
   "description": "Local Nx plugin: generators that encode the design-system conventions.",

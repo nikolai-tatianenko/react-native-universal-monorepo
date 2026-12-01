@@ -1,6 +1,6 @@
 name: Release
 
-# Versions, changelogs, tags and publishes @nt-ui/tokens, tailwind-config, ui
+# Versions, changelogs, tags and publishes @universal-ds/tokens, tailwind-config, ui
 # and storybook-addon-canvas with `nx release` (conventional commits).
 #
 # Can be started once this file is on the default branch. A dry run then works from any branch,

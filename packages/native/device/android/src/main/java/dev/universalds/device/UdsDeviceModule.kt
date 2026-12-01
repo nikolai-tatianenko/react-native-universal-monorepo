@@ -1,4 +1,4 @@
-package dev.ntui.device
+package dev.universalds.device
 
 import android.content.Context
 import android.os.Build
@@ -12,10 +12,10 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * Expo Module (Kotlin): synchronous device info over JSI, async haptics, and a
  * native gradient view rendered as a Fabric component.
  */
-class NtDeviceModule : Module() {
+class UdsDeviceModule : Module() {
   override fun definition() =
     ModuleDefinition {
-      Name("NtDevice")
+      Name("UdsDevice")
 
       Function("getDeviceInfo") {
         mapOf(
@@ -38,14 +38,14 @@ class NtDeviceModule : Module() {
         true
       }
 
-      View(NtGradientView::class) {
-        Prop("colors") { view: NtGradientView, colors: List<String> ->
+      View(UdsGradientView::class) {
+        Prop("colors") { view: UdsGradientView, colors: List<String> ->
           view.setColors(colors)
         }
-        Prop("angle") { view: NtGradientView, angle: Double? ->
+        Prop("angle") { view: UdsGradientView, angle: Double? ->
           view.setAngle(angle ?: 0.0)
         }
-        Prop("cornerRadius") { view: NtGradientView, radius: Double? ->
+        Prop("cornerRadius") { view: UdsGradientView, radius: Double? ->
           view.setCornerRadius(radius ?: 0.0)
         }
       }

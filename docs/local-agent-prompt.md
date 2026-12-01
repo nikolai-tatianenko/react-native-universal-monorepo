@@ -5,7 +5,7 @@ with Node 22+, git and network access. For the iOS steps, the machine must be a 
 
 ---
 
-You are continuing work on **nt-ui**, a universal design-system monorepo (Nx + pnpm). It targets
+You are continuing work on **universal-ds**, a universal design-system monorepo (Nx + pnpm). It targets
 iOS, Android, web (Vite, Next.js, Rsbuild), Electron, Tauri and a browser extension. Shared tokens,
 a React Native–based UI kit and a cross-platform capability API (C++ TurboModule, Swift/Kotlin Expo
 module, Rust, Electron IPC, WebCrypto) are reused everywhere. Work carefully, verify every claim by
@@ -67,7 +67,7 @@ corepack enable
 Supply-chain requirement: **no npm package version newer than 7 days may be installed.**
 
 1. Add `minimumReleaseAge: 10080` (minutes = 7 days) to `pnpm-workspace.yaml`, with a comment
-   explaining why. Workspace packages (`@nt-ui/*`) and the local `file:` tarball are not fetched from
+   explaining why. Workspace packages (`@universal-ds/*`) and the local `file:` tarball are not fetched from
    the registry, so they are unaffected. Add `minimumReleaseAgeExclude` only if it is truly needed,
    and justify each entry.
 2. A frozen-lockfile install does not re-resolve versions. So check the lockfile itself: list every
@@ -159,7 +159,7 @@ Take screenshots.
 Map it from `style.borderRadius` in the JS wrapper. Done when it is verified visually on Android,
 iOS (if available) and web.
 
-### F. Publishable `@nt-ui/ui` (and `app`/`platform` if publishing them)
+### F. Publishable `@universal-ds/ui` (and `app`/`platform` if publishing them)
 
 Today these packages export TypeScript source, which only works inside the monorepo.
 

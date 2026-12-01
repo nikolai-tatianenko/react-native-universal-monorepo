@@ -1,4 +1,4 @@
-package dev.ntui.device
+package dev.universalds.device
 
 import android.content.Context
 import android.graphics.Color
@@ -8,7 +8,7 @@ import expo.modules.kotlin.views.ExpoView
 import kotlin.math.roundToInt
 
 /** Linear gradient backed by GradientDrawable (angles snap to 45° steps). */
-class NtGradientView(
+class UdsGradientView(
   context: Context,
   appContext: AppContext,
 ) : ExpoView(context, appContext) {

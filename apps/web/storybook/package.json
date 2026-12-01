@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/storybook",
+  "name": "@universal-ds/storybook",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@nt-ui/tailwind-config": "workspace:*",
-    "@nt-ui/tokens": "workspace:*",
-    "@nt-ui/ui": "workspace:*"
+    "@universal-ds/tailwind-config": "workspace:*",
+    "@universal-ds/tokens": "workspace:*",
+    "@universal-ds/ui": "workspace:*"
   },
   "devDependencies": {
-    "@nt-ui/storybook-addon-canvas": "workspace:*",
+    "@universal-ds/storybook-addon-canvas": "workspace:*",
     "@storybook/addon-a11y": "10.6.7",
     "@storybook/addon-docs": "10.6.7",
     "@storybook/addon-themes": "10.6.7",

@@ -16,7 +16,7 @@ export function DashboardView({
   return h(
     Box,
     { flexDirection: 'column', padding: 1 },
-    h(Text, { bold: true, color: 'cyan' }, 'nt-ui  /  workspace dashboard'),
+    h(Text, { bold: true, color: 'cyan' }, 'universal-ds  /  workspace dashboard'),
     h(
       Text,
       { dimColor: true },

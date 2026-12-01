@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { tv, type VariantProps } from 'tailwind-variants';
-import type { SemanticColor } from '@nt-ui/tokens';
+import type { SemanticColor } from '@universal-ds/tokens';
 import { Pressable } from '../../lib/primitives';
 import { TextClassContext } from '../../lib/text-class-context';
 import { Spinner } from '../spinner/Spinner';

@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/app",
+  "name": "@universal-ds/app",
   "version": "0.1.0",
   "private": true,
   "description": "Shared feature screens rendered by every app target (web, mobile, desktop, extension).",
@@ -28,9 +28,9 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@nt-ui/platform": "workspace:*",
-    "@nt-ui/tokens": "workspace:*",
-    "@nt-ui/ui": "workspace:*"
+    "@universal-ds/platform": "workspace:*",
+    "@universal-ds/tokens": "workspace:*",
+    "@universal-ds/ui": "workspace:*"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

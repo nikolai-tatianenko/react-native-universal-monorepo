@@ -77,9 +77,9 @@ describe('detectBridge', () => {
   });
 
   it('prefers Tauri, then Electron', () => {
-    vi.stubGlobal('window', { ntElectron: {} });
+    vi.stubGlobal('window', { udsElectron: {} });
     expect(detectBridge().runtime).toBe('electron');
-    vi.stubGlobal('window', { ntElectron: {}, __TAURI_INTERNALS__: { invoke: vi.fn() } });
+    vi.stubGlobal('window', { udsElectron: {}, __TAURI_INTERNALS__: { invoke: vi.fn() } });
     expect(detectBridge().runtime).toBe('tauri');
   });
 });

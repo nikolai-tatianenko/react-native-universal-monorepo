@@ -1,8 +1,8 @@
 /*
  * Web entry (Vite, Next.js, Rsbuild, Electron renderer, Tauri webview, extensions).
  *
- *   @import "@nt-ui/tailwind-config/web.css";
- *   @import "@nt-ui/ui/styles.css";   // registers the component sources
+ *   @import "@universal-ds/tailwind-config/web.css";
+ *   @import "@universal-ds/ui/styles.css";   // registers the component sources
  */
 /*
  * Cascade contract with react-native-web:
@@ -15,8 +15,8 @@
  */
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
-@import '@nt-ui/tokens/theme.css';
-@import '@nt-ui/tokens/colors.web.css';
+@import '@universal-ds/tokens/theme.css';
+@import '@universal-ds/tokens/colors.web.css';
 
 /*
  * Platform variants, identical to NativeWind's so one className works everywhere.

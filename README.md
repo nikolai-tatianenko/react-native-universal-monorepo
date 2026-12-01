@@ -1,4 +1,4 @@
-# nt-ui: universal design system monorepo
+# universal-ds: universal design system monorepo
 
 One set of **design tokens**, one **component library** and one **capability API** for **iOS, Android,
 web (Vite · Next.js · Rsbuild), Electron, Tauri and browser extensions**. Built as an **Nx**
@@ -50,13 +50,13 @@ WebCrypto in the browser, Node over IPC in Electron and Rust in Tauri: same hash
 
 ```mermaid
 flowchart TD
-  T["@nt-ui/tokens<br/>DTCG → Style Dictionary"] --> C["@nt-ui/tailwind-config<br/>web.css · native.css"]
+  T["@universal-ds/tokens<br/>DTCG → Style Dictionary"] --> C["@universal-ds/tailwind-config<br/>web.css · native.css"]
   T --> U
-  C --> U["@nt-ui/ui<br/>RN primitives + tailwind-variants"]
-  U --> A["@nt-ui/app<br/>shared screens"]
-  P["@nt-ui/platform<br/>one capability API"] --> A
-  NC["@nt-ui/native-crypto<br/>C++ TurboModule"] --> P
-  ND["@nt-ui/native-device<br/>Expo Module · Swift/Kotlin"] --> P
+  C --> U["@universal-ds/ui<br/>RN primitives + tailwind-variants"]
+  U --> A["@universal-ds/app<br/>shared screens"]
+  P["@universal-ds/platform<br/>one capability API"] --> A
+  NC["@universal-ds/native-crypto<br/>C++ TurboModule"] --> P
+  ND["@universal-ds/native-device<br/>Expo Module · Swift/Kotlin"] --> P
   A --> W["Vite · Next.js · Rsbuild"]
   A --> M["Expo: iOS · Android · web"]
   A --> D["Electron · Tauri"]
@@ -155,7 +155,7 @@ pnpm exec nx run desktop-electron:dev
 ```
 
 ```bash
-pnpm --filter @nt-ui/desktop-tauri app:dev   # tauri dev (Rust + Vite)
+pnpm --filter @universal-ds/desktop-tauri app:dev   # tauri dev (Rust + Vite)
 ```
 
 ```bash
@@ -225,15 +225,15 @@ pnpm graph           # interactive project graph
 
 ## Status
 
-| Area                                                                 | State                                                                                                                                                                        |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                                                                                                 |
-| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                                                                                    |
-| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension); minified renderer; unsigned DMG built and run on macOS                                                                 |
-| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux; unsigned DMG built on macOS                                                                                                 |
-| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                                                                                     |
-| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Verified Release runtime on Android/iOS: C++ hash, Hermes, gradient, both themes; manual native CI                                                                           |
-| Publishing to npm                                                    | Configured (`nx release`, `@nt-ui/ui` builds to `dist/`); dry run verified; a real release needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
+| Area                                                                 | State                                                                                                                                                                               |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens, Tailwind/NativeWind, UI kit, Storybook + Canvas board        | Done, tested                                                                                                                                                                        |
+| Web: Vite, Next.js (SSR), Rsbuild, Expo web                          | Done, E2E                                                                                                                                                                           |
+| Electron, browser extension                                          | Done, E2E (real Electron binary, unpacked extension); minified renderer; unsigned DMG built and run on macOS                                                                        |
+| Tauri v2                                                             | Done; Rust tests; binary built and run on Linux; unsigned DMG built on macOS                                                                                                        |
+| Expo iOS/Android JS bundles (Hermes) with compiled NativeWind styles | Done, verified by export                                                                                                                                                            |
+| C++ TurboModule, Expo Module (Swift/Kotlin), native gradient view    | Verified Release runtime on Android/iOS: C++ hash, Hermes, gradient, both themes; manual native CI                                                                                  |
+| Publishing to npm                                                    | Configured (`nx release`, `@universal-ds/ui` builds to `dist/`); dry run verified; a real release needs `NPM_TOKEN` in a main-only `release` environment (see docs/remote-cache.md) |
 
 Native runtime captures and reproduction commands: [screenshots](docs/screenshots/README.md),
 [package age](docs/adr/0007-package-age.md), [native layout](docs/adr/0009-native-runtime-layout.md).

@@ -1,4 +1,4 @@
-appId: dev.ntui.mobile
+appId: dev.universalds.mobile
 ---
 - launchApp:
     clearState: true

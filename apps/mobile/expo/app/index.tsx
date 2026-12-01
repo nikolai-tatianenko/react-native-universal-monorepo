@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShowcaseScreen } from '@nt-ui/app';
-import { GradientView } from '@nt-ui/native-device';
-import { Text, VStack, useTokenColor } from '@nt-ui/ui';
+import { ShowcaseScreen } from '@universal-ds/app';
+import { GradientView } from '@universal-ds/native-device';
+import { Text, VStack, useTokenColor } from '@universal-ds/ui';
 
 const host = Platform.select({
   ios: 'Expo · iOS',

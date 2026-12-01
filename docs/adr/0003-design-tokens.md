@@ -13,7 +13,7 @@
     (light/dark), which reference primitives.
 - Style Dictionary v5 resolves references; a small custom build emits:
   - `theme.css`: Tailwind v4 `@theme`. The default palette is replaced (`--color-*: initial`), so
-    only design-system colors exist. Semantic colors use `@theme inline` → `var(--nt-*)`.
+    only design-system colors exist. Semantic colors use `@theme inline` → `var(--uds-*)`.
   - `colors.web.css`: light on `:root`, dark under `prefers-color-scheme` **and** `[data-theme]`.
   - `colors.native.css`: the same values in the shape react-native-css maps to `Appearance`.
   - `index.js` + `index.d.ts`: typed values in px/ms for JS consumers (animations, native props).

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const native = vi.hoisted(() => ({ available: true }));
 vi.mock('react-native', () => ({ View: 'View' }));
-vi.mock('expo', () => ({ requireNativeView: () => 'NtGradientNative' }));
+vi.mock('expo', () => ({ requireNativeView: () => 'UdsGradientNative' }));
 vi.mock('./available', () => ({
   get isAvailable() {
     return native.available;
@@ -26,7 +26,7 @@ describe('GradientView (native wrapper)', () => {
 
   it('maps style.borderRadius to the native cornerRadius prop', async () => {
     const element = await render(true, { style: { height: 96, borderRadius: 16 } });
-    expect(element.type).toBe('NtGradientNative');
+    expect(element.type).toBe('UdsGradientNative');
     expect(element.props.cornerRadius).toBe(16);
   });
 

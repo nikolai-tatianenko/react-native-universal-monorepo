@@ -70,7 +70,7 @@ describe('the packed tarball', () => {
 
   it('holds only the build output, styles.css, README and LICENSE, with dist entry points', () => {
     expect(existsSync(join(root, 'dist/index.js')), 'run the build first').toBe(true);
-    const out = mkdtempSync(join(tmpdir(), 'nt-ui-pack-'));
+    const out = mkdtempSync(join(tmpdir(), 'universal-ds-pack-'));
     try {
       const pack = spawnSync('pnpm', ['pack', '--json', '--pack-destination', out], {
         cwd: root,

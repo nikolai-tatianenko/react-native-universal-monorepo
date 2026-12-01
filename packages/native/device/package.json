@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/native-device",
+  "name": "@universal-ds/native-device",
   "version": "0.1.0",
   "description": "Expo Module (Swift + Kotlin) for device info and haptics, plus a native gradient view (Fabric).",
   "license": "Apache-2.0",

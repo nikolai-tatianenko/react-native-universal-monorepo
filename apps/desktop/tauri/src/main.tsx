@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ShowcaseScreen } from '@nt-ui/app';
+import { ShowcaseScreen } from '@universal-ds/app';
 import './global.css';
 
 const container = document.getElementById('root');

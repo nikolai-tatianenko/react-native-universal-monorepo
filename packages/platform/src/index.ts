@@ -13,7 +13,7 @@ let bridge: PlatformBridge | undefined;
 export function detectBridge(): PlatformBridge {
   if (typeof window !== 'undefined') {
     if (window.__TAURI_INTERNALS__) return createTauriBridge(window.__TAURI_INTERNALS__);
-    if (window.ntElectron) return createElectronBridge(window.ntElectron);
+    if (window.udsElectron) return createElectronBridge(window.udsElectron);
   }
   return createWebBridge();
 }

@@ -8,23 +8,23 @@ export interface NativeDeviceInfo {
 
 export type ImpactStyle = 'light' | 'medium' | 'heavy';
 
-interface NtDeviceNativeModule {
+interface UdsDeviceNativeModule {
   getDeviceInfo(): NativeDeviceInfo;
   impactAsync(style: ImpactStyle): Promise<boolean>;
 }
 
-const NtDevice = requireOptionalNativeModule<NtDeviceNativeModule>('NtDevice');
+const UdsDevice = requireOptionalNativeModule<UdsDeviceNativeModule>('UdsDevice');
 
 export { isAvailable } from './available';
 
 /** Synchronous device info from Swift/Kotlin, or null when not linked. */
 export function getDeviceInfo(): NativeDeviceInfo | null {
-  return NtDevice ? NtDevice.getDeviceInfo() : null;
+  return UdsDevice ? UdsDevice.getDeviceInfo() : null;
 }
 
 /** Haptic impact. Resolves false when unsupported or not linked. */
 export function impact(style: ImpactStyle): Promise<boolean> {
-  return NtDevice ? NtDevice.impactAsync(style) : Promise.resolve(false);
+  return UdsDevice ? UdsDevice.impactAsync(style) : Promise.resolve(false);
 }
 
 export { GradientView, type GradientViewProps } from './GradientView';

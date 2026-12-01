@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/storybook-addon-canvas",
+  "name": "@universal-ds/storybook-addon-canvas",
   "version": "0.1.0",
   "description": "Storybook addon: a pan/zoom board that renders every story at once, side by side in light and dark, at phone/tablet/desktop widths.",
   "license": "Apache-2.0",

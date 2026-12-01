@@ -10,7 +10,7 @@ const exec = promisify(execFile);
 const runner = new URL('../../apps/mobile/expo/scripts/maestro.mjs', import.meta.url);
 
 async function fixture(info, devices, abi, check) {
-  const root = await mkdtemp(join(tmpdir(), 'nt-maestro-'));
+  const root = await mkdtemp(join(tmpdir(), 'uds-maestro-'));
   try {
     const scripts = join(root, 'apps/mobile/expo/scripts');
     const artifacts = join(root, 'apps/mobile/expo/dist-native/android');

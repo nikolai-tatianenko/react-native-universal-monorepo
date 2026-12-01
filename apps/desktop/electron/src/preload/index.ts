@@ -1,13 +1,13 @@
 /**
  * Sandboxed preload: exposes a minimal, typed API (no raw ipcRenderer) to the
- * renderer as `window.ntElectron`. @nt-ui/platform detects it at runtime.
+ * renderer as `window.udsElectron`. @universal-ds/platform detects it at runtime.
  */
 import { contextBridge, ipcRenderer } from 'electron';
 import {
   ELECTRON_CHANNELS,
   type ElectronBridgeApi,
   type ElectronDeviceInfo,
-} from '@nt-ui/platform/electron';
+} from '@universal-ds/platform/electron';
 
 const api: ElectronBridgeApi = {
   getDeviceInfo: () =>
@@ -15,4 +15,4 @@ const api: ElectronBridgeApi = {
   sha256: (input) => ipcRenderer.invoke(ELECTRON_CHANNELS.sha256, input) as Promise<string>,
 };
 
-contextBridge.exposeInMainWorld('ntElectron', api);
+contextBridge.exposeInMainWorld('udsElectron', api);

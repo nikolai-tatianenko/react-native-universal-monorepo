@@ -1,12 +1,12 @@
 [package]
-name = "nt-ui-desktop"
+name = "universal-ds-desktop"
 version = "0.1.0"
-description = "nt-ui in Tauri v2: shared React Native Web UI, capabilities as Rust commands."
+description = "universal-ds in Tauri v2: shared React Native Web UI, capabilities as Rust commands."
 edition = "2021"
 rust-version = "1.80"
 
 [lib]
-name = "nt_ui_desktop_lib"
+name = "universal_ds_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -11,7 +11,7 @@ test(
   'live runtime detection distinguishes an app from an unrelated port listener',
   { timeout: 15000 },
   async () => {
-    const cwd = await realpath(await mkdtemp(join(tmpdir(), 'nt-runtime-')));
+    const cwd = await realpath(await mkdtemp(join(tmpdir(), 'uds-runtime-')));
     const children: ReturnType<typeof spawn>[] = [];
     try {
       for (const [title, expected] of [

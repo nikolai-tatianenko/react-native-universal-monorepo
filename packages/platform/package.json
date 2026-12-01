@@ -1,5 +1,5 @@
 {
-  "name": "@nt-ui/platform",
+  "name": "@universal-ds/platform",
   "version": "0.1.0",
   "description": "One typed API for device capabilities, implemented per runtime: TurboModules (iOS/Android), Electron IPC, Tauri (Rust) and the Web platform.",
   "license": "Apache-2.0",
@@ -26,8 +26,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@nt-ui/native-crypto": "workspace:*",
-    "@nt-ui/native-device": "workspace:*"
+    "@universal-ds/native-crypto": "workspace:*",
+    "@universal-ds/native-device": "workspace:*"
   },
   "devDependencies": {
     "react-native": "0.88.1",

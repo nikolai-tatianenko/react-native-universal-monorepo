@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHA256_VECTORS } from '@nt-ui/platform';
+import { SHA256_VECTORS } from '@universal-ds/platform';
 import { deviceInfo, sha256 } from './capabilities';
 
 describe('main-process capabilities', () => {

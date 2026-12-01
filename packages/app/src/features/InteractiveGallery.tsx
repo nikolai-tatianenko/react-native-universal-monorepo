@@ -27,7 +27,7 @@ import {
   VStack,
   toast,
   type SelectOption,
-} from '@nt-ui/ui';
+} from '@universal-ds/ui';
 
 const regions: SelectOption[] = [
   { value: 'eu', label: 'Europe' },

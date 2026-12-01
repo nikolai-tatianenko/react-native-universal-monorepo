@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { tokens } from '@nt-ui/tokens';
+import { tokens } from '@universal-ds/tokens';
 import { getColorSchemePreference, setColorScheme, useResolvedColorScheme } from './color-scheme';
 import { useTokenColor } from './use-token-color';
 

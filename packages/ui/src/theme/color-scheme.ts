@@ -1,6 +1,6 @@
 /**
  * Web implementation. The `data-theme` attribute on <html> is the single source
- * of truth (it is what @nt-ui/tokens/colors.web.css keys off), so changes made
+ * of truth (it is what @universal-ds/tokens/colors.web.css keys off), so changes made
  * by anyone (this API, Storybook's toolbar, a server-rendered attribute) are
  * observed and propagated to React.
  */

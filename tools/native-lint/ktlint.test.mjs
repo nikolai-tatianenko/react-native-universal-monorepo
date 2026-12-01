@@ -17,7 +17,7 @@ test('verified ktlint accepts real sources and detects deliberate Kotlin violati
 });
 
 test('a corrupt cached jar fails before Java can execute', async () => {
-  const cache = await mkdtemp(join(tmpdir(), 'nt-ktlint-corrupt-'));
+  const cache = await mkdtemp(join(tmpdir(), 'uds-ktlint-corrupt-'));
   try {
     await writeFile(join(cache, 'ktlint-1.8.0.jar'), 'invalid cached bytes');
     await assert.rejects(
@@ -36,7 +36,7 @@ test('unknown arguments fail before downloading or invoking Java', async () => {
 });
 
 async function withDownloadFixture(bodyFile, status, check) {
-  const directory = await mkdtemp(join(tmpdir(), 'nt-ktlint-download-'));
+  const directory = await mkdtemp(join(tmpdir(), 'uds-ktlint-download-'));
   try {
     const cache = join(directory, 'cache');
     const loader = join(directory, 'transport.mjs');
@@ -78,7 +78,7 @@ test('cold-cache download is verified, atomically cached and executed by the rea
 });
 
 test('a corrupt download is rejected before it is written to cache', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'nt-ktlint-response-'));
+  const directory = await mkdtemp(join(tmpdir(), 'uds-ktlint-response-'));
   try {
     const response = join(directory, 'bad.jar');
     await writeFile(response, 'modified download');
@@ -101,7 +101,7 @@ test('HTTP failure does not create an executable cache entry', async () => {
 test('a verified JAR does not turn a missing Java runtime into a pass', async () => {
   await assert.rejects(
     exec(process.execPath, [cli], {
-      env: { ...process.env, JAVA_HOME: '/nonexistent-nt-ui-java' },
+      env: { ...process.env, JAVA_HOME: '/nonexistent-universal-ds-java' },
     }),
     /ktlint needs Java 17/,
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getPlatform, type DeviceInfo } from '@nt-ui/platform';
+import { getPlatform, type DeviceInfo } from '@universal-ds/platform';
 
 /** Device info from the host bridge (TurboModule, IPC, Rust or Web APIs). */
 export function useDeviceInfo(): DeviceInfo | undefined {

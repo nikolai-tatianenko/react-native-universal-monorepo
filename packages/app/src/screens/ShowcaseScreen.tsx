@@ -9,7 +9,7 @@ import {
   Toaster,
   Box,
   VStack,
-} from '@nt-ui/ui';
+} from '@universal-ds/ui';
 import { ComponentGallery } from '../features/ComponentGallery';
 import { DeviceLab } from '../features/DeviceLab';
 import { InteractiveGallery } from '../features/InteractiveGallery';
@@ -33,7 +33,7 @@ export function ShowcaseScreen({ host, children }: ShowcaseScreenProps) {
         <VStack gap={3}>
           <HStack justify="between" wrap gap={3}>
             <HStack gap={2}>
-              <Heading level={1}>nt-ui</Heading>
+              <Heading level={1}>universal-ds</Heading>
               <Badge variant="secondary">{host}</Badge>
             </HStack>
             <ThemeToggle />
