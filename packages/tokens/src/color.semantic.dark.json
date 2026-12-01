@@ -2,28 +2,28 @@
   "semantic": {
     "$type": "color",
     "background": {
-      "$value": "{color.neutral.950}"
+      "$value": "{color.ink.950}"
     },
     "foreground": {
-      "$value": "{color.neutral.50}"
+      "$value": "{color.ink.50}"
     },
     "card": {
-      "$value": "{color.neutral.900}"
+      "$value": "{color.ink.900}"
     },
     "card-foreground": {
-      "$value": "{color.neutral.50}"
+      "$value": "{color.ink.50}"
     },
     "muted": {
-      "$value": "{color.neutral.800}"
+      "$value": "{color.ink.800}"
     },
     "muted-foreground": {
-      "$value": "{color.neutral.400}"
+      "$value": "{color.ink.300}"
     },
     "border": {
-      "$value": "{color.neutral.800}"
+      "$value": "{color.ink.800}"
     },
     "input": {
-      "$value": "{color.neutral.700}"
+      "$value": "{color.ink.700}"
     },
     "ring": {
       "$value": "{color.brand.400}"
@@ -35,10 +35,10 @@
       "$value": "{color.white}"
     },
     "secondary": {
-      "$value": "{color.neutral.800}"
+      "$value": "{color.ink.800}"
     },
     "secondary-foreground": {
-      "$value": "{color.neutral.50}"
+      "$value": "{color.ink.50}"
     },
     "accent": {
       "$value": "{color.brand.950}"

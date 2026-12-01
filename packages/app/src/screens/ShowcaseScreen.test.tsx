@@ -5,7 +5,9 @@ import { ShowcaseScreen } from './ShowcaseScreen';
 describe('ShowcaseScreen (web)', () => {
   it('renders the host name and component gallery', () => {
     render(<ShowcaseScreen host="Vitest" />);
-    expect(screen.getByRole('heading', { level: 1, name: 'universal-ds' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^One interface\.\s*Every device\.$/ }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Vitest')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Primary' })).toBeInTheDocument();
   });

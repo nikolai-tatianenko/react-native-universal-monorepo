@@ -62,7 +62,7 @@ test.describe('Toast', () => {
     // --uds-card-foreground (dark) on the default variant.
     await expect
       .poll(() => title.evaluate((el) => getComputedStyle(el).color))
-      .toBe('rgb(250, 250, 250)');
+      .toBe('rgb(241, 242, 251)');
   });
 });
 
@@ -106,7 +106,7 @@ test.describe('Dialog', () => {
   test('renders the panel with theme tokens in light and dark', async ({ page }) => {
     for (const [theme, card] of [
       ['light', 'rgb(255, 255, 255)'],
-      ['dark', 'rgb(24, 24, 27)'],
+      ['dark', 'rgb(23, 26, 56)'],
     ] as const) {
       await story(page, 'components-dialog--destructive', theme);
       const title = page.getByRole('heading', { name: 'Delete this project?' });
@@ -154,7 +154,7 @@ test.describe('Tabs', () => {
     await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible();
     await expect
       .poll(() => background(page.getByRole('tab', { name: 'Overview' })))
-      .toBe('rgb(9, 9, 11)');
-    await expect.poll(() => background(page.getByRole('tablist'))).toBe('rgb(39, 39, 42)');
+      .toBe('rgb(13, 15, 38)');
+    await expect.poll(() => background(page.getByRole('tablist'))).toBe('rgb(37, 41, 77)');
   });
 });

@@ -26,7 +26,9 @@ test('browser extension popup renders the shared screen', async () => {
     expect(id).toBeTruthy();
 
     await page.goto(`chrome-extension://${String(id)}/popup.html`);
-    await expect(page.getByRole('heading', { level: 1, name: 'universal-ds' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /^One interface\.\s*Every device\.$/ }),
+    ).toBeVisible();
     await expect(page.getByText('Extension', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Hash' }).click();
     await expect(page.getByTestId('hash-result')).toContainText('WebCrypto');
