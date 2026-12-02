@@ -24,3 +24,5 @@ apps/mobile/expo-env.d.ts
 apps/desktop/electron/release
 # Local state of agent plugins.
 .remember
+# Machine-local Claude Code settings (globally gitignored).
+.claude/settings.local.json
