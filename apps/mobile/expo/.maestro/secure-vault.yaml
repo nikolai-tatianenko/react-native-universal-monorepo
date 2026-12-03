@@ -1,0 +1,42 @@
+appId: dev.universalds.mobile
+# Secure vault card (Device Lab): create a device-bound P-256 key, sign, verify.
+# The demo key is created without requireBiometry, so no Face ID / fingerprint
+# sheet appears and the flow is deterministic on the iOS Simulator (software
+# key, hardware-backed "no") and on Android emulators (TEE key).
+# Run: maestro test apps/mobile/expo/.maestro/secure-vault.yaml
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'One interface.*'
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: '.*secure-create'
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- assertVisible: 'Secure vault'
+- tapOn:
+    id: '.*secure-create'
+- extendedWaitUntil:
+    visible:
+      id: '.*secure-public-key'
+    timeout: 30000
+- tapOn:
+    id: '.*secure-sign'
+- extendedWaitUntil:
+    visible:
+      id: '.*secure-signature'
+    timeout: 30000
+- tapOn:
+    id: '.*secure-verify'
+- extendedWaitUntil:
+    visible:
+      id: '.*secure-result'
+    timeout: 30000
+# Maestro matches the whole text, so 'valid' does not match 'invalid'.
+- assertVisible: 'valid'
+- assertNotVisible:
+    id: '.*secure-error'
+- takeScreenshot: 'secure-vault'

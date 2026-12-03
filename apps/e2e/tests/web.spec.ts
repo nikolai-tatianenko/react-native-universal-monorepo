@@ -52,6 +52,28 @@ for (const target of WEB_TARGETS) {
   });
 }
 
+test('Vite: Secure vault creates a key, signs and verifies (WebCrypto + IndexedDB)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(WEB_TARGETS[0].url);
+  const card = page.getByTestId('secure-vault');
+  await card.scrollIntoViewIfNeeded();
+  // Honest capabilities: the browser cannot prove hardware backing and has no biometry.
+  await expect(card.getByTestId('secure-hardware')).toHaveText('no');
+  await expect(card.getByTestId('secure-biometry')).toHaveText('none');
+
+  await card.getByRole('button', { name: 'Create key' }).click();
+  await expect(card.getByTestId('secure-public-key')).toBeVisible();
+  await card.getByRole('button', { name: 'Sign' }).click();
+  await expect(card.getByTestId('secure-signature')).toBeVisible();
+  await card.getByRole('button', { name: 'Verify' }).click();
+  await expect(card.getByTestId('secure-result')).toHaveText('valid');
+  await expect(card.getByRole('alert')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Next.js server-renders styled HTML (JavaScript disabled)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
