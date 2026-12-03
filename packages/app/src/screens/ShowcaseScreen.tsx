@@ -15,6 +15,7 @@ import { DeviceLab } from '../features/DeviceLab';
 import { Hero, LINKS } from '../features/home/Hero';
 import { Pillars } from '../features/home/Pillars';
 import { InteractiveGallery } from '../features/InteractiveGallery';
+import { SecureVault } from '../features/SecureVault';
 import { ThemeToggle } from '../features/ThemeToggle';
 
 export interface ShowcaseScreenProps {
@@ -103,9 +104,10 @@ export function ShowcaseScreen({ host, children }: ShowcaseScreenProps) {
           testID="section-device-lab"
         >
           <Box className={wide ? 'flex-row items-start gap-8' : 'gap-6'}>
-            <Box className={wide ? 'flex-1' : undefined}>
+            <VStack gap={6} className={wide ? 'flex-1' : undefined}>
               <DeviceLab />
-            </Box>
+              <SecureVault />
+            </VStack>
             <VStack gap={4} className={wide ? 'w-80' : undefined}>
               {IMPLEMENTATIONS.map(([where, what]) => (
                 <VStack key={where} gap={1} className="border-l-2 border-primary pl-4">
