@@ -44,6 +44,7 @@ in Electron (and Rust in Tauri): the same hash everywhere.
 | **UI kit**          | 19 accessible components on React Native primitives with `tailwind-variants` (incl. Toast, Dialog, Tabs, Select)        | 74 Vitest tests through react-native-web                        |
 | **Storybook**       | react-native-web + Vite, a11y and theme addons, plus a custom **Canvas board** addon                                    | E2E on the board                                                |
 | **Platform bridge** | `getDeviceInfo`, `sha256`, `haptic`: C++ TurboModule, Expo Module (Swift/Kotlin), Electron IPC, Tauri (Rust), WebCrypto | Same known-answer vectors in TS, C++, Rust, Node, WebCrypto     |
+| **Secure keys**     | Device-bound P-256 signing keys and a vault: Secure Enclave, Android Keystore, WebCrypto, Electron, Tauri               | Shared vectors in TS, Swift, Kotlin, Rust and Node              |
 | **Apps**            | Vite, Next.js (App Router + SSR), Rsbuild, Expo (iOS/Android/web), Electron, Tauri v2, WXT extension                    | Builds + Playwright E2E, Maestro on Android + iOS               |
 | **Quality**         | Strict TS, type-aware ESLint, Prettier, module boundaries, git hooks, **QualityGate** PASS/BLOCK                        | `pnpm gate`                                                     |
 | **Caching**         | Nx local cache; optional remote cache (Nx Cloud or the bundled self-hosted server)                                      | Verified 12/12 remote hits                                      |
@@ -59,6 +60,7 @@ flowchart TD
   P["@universal-ds/platform<br/>one capability API"] --> A
   NC["@universal-ds/native-crypto<br/>C++ TurboModule"] --> P
   ND["@universal-ds/native-device<br/>Expo Module · Swift/Kotlin"] --> P
+  NS["@universal-ds/native-secure<br/>Secure Enclave · Keystore"] --> P
   A --> W["Vite · Next.js · Rsbuild"]
   A --> M["Expo: iOS · Android · web"]
   A --> D["Electron · Tauri"]
@@ -79,6 +81,7 @@ packages/
   tokens/  tailwind-config/  ui/  app/  platform/
   native/crypto/                       C++ TurboModule (codegen spec, shared C++ core)
   native/device/                       Expo Module (Swift + Kotlin) + native gradient view
+  native/secure/                       Device-bound signing keys + vault (Swift, Kotlin; web/desktop in platform)
   storybook-addon-canvas/              Storybook "Canvas board" addon
 tools/
   dashboard/                           Terminal dashboard (`pnpm dash`): run and build every app
@@ -104,6 +107,26 @@ See [`eslint.config.mjs`](./eslint.config.mjs).
 | Expo Go / tests               | TypeScript fallback                                                   |
 
 ![Tauri desktop app: the hash computed by the Rust command](docs/screenshots/tauri-desktop.png)
+
+### Device-bound signing keys and a secure vault
+
+`@universal-ds/native-secure` ([contract](packages/native/secure/CONTRACT.md)) gives every runtime
+the same async API: `createSigningKey`, `sign`, `verify`, `getPublicKey`, `deleteKey`,
+`vault.set/get/delete` and `getCapabilities`. Keys are ECDSA P-256 (SHA-256 over the UTF-8
+payload); public keys and signatures are base64url (65-byte X9.62 point, 64-byte `r‖s`), and
+failures reject with a `SecureError` whose `code` is one of eight contract codes.
+
+| Host           | Keys                                                  | Vault                            | `hardwareBacked`             |
+| -------------- | ----------------------------------------------------- | -------------------------------- | ---------------------------- |
+| iOS            | Secure Enclave (CryptoKit), software key in Simulator | Keychain, optional Face/Touch ID | true on device, false in Sim |
+| Android        | Keystore, StrongBox when present, else TEE            | AES-GCM Keystore key + prefs     | per `KeyInfo`                |
+| Web            | Non-extractable WebCrypto key in IndexedDB            | AES-GCM in IndexedDB             | false                        |
+| Electron/Tauri | Node `crypto` + `safeStorage` / Rust `p256`           | Encrypted files in app data      | false                        |
+
+`hardwareBacked` is only true when the key provably lives in secure hardware. One set of vectors
+(`test/vectors.json`) is checked by the TS, Swift, Kotlin, Rust and Node tests; the Device Lab's
+**Secure vault** card creates a key, signs and verifies on whatever device shows it (Playwright on
+Vite, Maestro flow `secure-vault.yaml` on mobile).
 
 ### Storybook Canvas board
 
