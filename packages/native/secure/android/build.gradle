@@ -1,0 +1,33 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.universalds.secure'
+version = '0.1.0'
+
+android {
+  namespace "dev.universalds.secure"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+  testOptions {
+    unitTests.all {
+      // Shared contract vectors live in ../test/vectors.json.
+      systemProperty 'uds.secure.vectors', file('../test/vectors.json').absolutePath
+    }
+  }
+}
+
+dependencies {
+  implementation 'androidx.biometric:biometric:1.4.0'
+
+  // JVM unit tests for the pure Kotlin parts (P256Codec, SecureCode).
+  // org.json is a real implementation here: Android's copy is a stub in unit tests.
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20240303'
+}

@@ -72,11 +72,25 @@ if (mode === '--self-test') {
   }
   console.log('ktlint proof: valid Kotlin passes; deliberate spacing violations fail (exit 1).');
 } else {
-  const directory = join(root, 'packages/native/device/android/src');
-  const files = (await readdir(directory, { recursive: true }))
-    .filter((name) => name.endsWith('.kt'))
-    .sort()
-    .map((name) => join(directory, name));
+  // Every native package with Android sources (device, secure, ...).
+  const nativeRoot = join(root, 'packages/native');
+  const files = [];
+  for (const pkg of (await readdir(nativeRoot)).sort()) {
+    const directory = join(nativeRoot, pkg, 'android/src');
+    let names;
+    try {
+      names = await readdir(directory, { recursive: true });
+    } catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue;
+      throw error;
+    }
+    files.push(
+      ...names
+        .filter((name) => name.endsWith('.kt'))
+        .sort()
+        .map((name) => join(directory, name)),
+    );
+  }
   if (!files.length) throw new Error('No Kotlin source files found; refusing an empty lint pass');
   const result = run([...(mode === '--format' ? ['--format'] : []), ...files], {
     stdio: 'inherit',
