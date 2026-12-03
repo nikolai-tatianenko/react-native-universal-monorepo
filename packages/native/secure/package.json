@@ -1,0 +1,54 @@
+{
+  "name": "@universal-ds/native-secure",
+  "version": "0.1.0",
+  "description": "Device-bound ECDSA P-256 signing keys and a biometric-protected vault: one API on iOS (Secure Enclave), Android (Keystore), web, Electron and Tauri.",
+  "license": "Apache-2.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android",
+    "test/vectors.json",
+    "CONTRACT.md",
+    "expo-module.config.json"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "gen-vectors": "node scripts/gen-vectors.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0"
+  },
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-modules-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "expo-modules-core": "~58.1.0",
+    "vitest": "^4.1.12"
+  },
+  "nx": {
+    "name": "native-secure",
+    "tags": [
+      "type:native",
+      "platform:native"
+    ]
+  }
+}

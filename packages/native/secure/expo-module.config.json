@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["UdsSecureModule"]
+  },
+  "android": {
+    "modules": ["dev.universalds.secure.UdsSecureModule"]
+  }
+}
