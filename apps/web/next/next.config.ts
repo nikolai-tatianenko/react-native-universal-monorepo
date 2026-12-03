@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: [
     '@universal-ds/app',
+    '@universal-ds/native-secure',
     '@universal-ds/platform',
     '@universal-ds/tokens',
     '@universal-ds/ui',

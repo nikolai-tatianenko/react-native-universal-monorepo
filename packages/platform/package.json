@@ -27,9 +27,11 @@
   },
   "dependencies": {
     "@universal-ds/native-crypto": "workspace:*",
-    "@universal-ds/native-device": "workspace:*"
+    "@universal-ds/native-device": "workspace:*",
+    "@universal-ds/native-secure": "workspace:*"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
     "react-native": "0.88.1",
     "vitest": "^4.1.12"
   },

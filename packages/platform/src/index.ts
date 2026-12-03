@@ -27,5 +27,16 @@ export function getPlatform(): PlatformBridge {
 export { createElectronBridge } from './electron';
 export { createTauriBridge } from './tauri';
 export { createWebBridge } from './web';
+export { createElectronSecure } from './electron';
+export { createTauriSecure } from './tauri';
+export {
+  createIndexedDbSecureStore,
+  createMemorySecureStore,
+  createWebSecure,
+  type SecureStoreName,
+  type SecureWebStore,
+  type WebSecureOptions,
+} from './secure-web';
+export { SecureError, isSecureError, verify } from '@universal-ds/native-secure/portable';
 export { sha256Hex, SHA256_VECTORS } from './sha256';
 export type * from './types';

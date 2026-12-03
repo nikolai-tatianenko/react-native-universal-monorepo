@@ -6,6 +6,7 @@
 import { Platform } from 'react-native';
 import { sha256 as nativeSha256 } from '@universal-ds/native-crypto';
 import { getDeviceInfo as nativeDeviceInfo, impact } from '@universal-ds/native-device';
+import { secure } from '@universal-ds/native-secure';
 import { sha256Hex } from './sha256';
 import { timed } from './timing';
 import type { DeviceInfo, PlatformBridge } from './types';
@@ -39,10 +40,13 @@ export function getPlatform(): PlatformBridge {
       return timed('TypeScript fallback', () => sha256Hex(input));
     },
     haptic: (style) => impact(style),
+    // Secure Enclave / Android Keystore; rejects `unsupported` when not linked (Expo Go).
+    secure,
   };
   return bridge;
 }
 
 export const detectBridge = getPlatform;
 export { sha256Hex, SHA256_VECTORS } from './sha256';
+export { SecureError, isSecureError, verify } from '@universal-ds/native-secure/portable';
 export type * from './types';

@@ -36,6 +36,7 @@
   },
   "dependencies": {
     "@universal-ds/app": "workspace:*",
+    "@universal-ds/native-secure": "workspace:*",
     "@universal-ds/platform": "workspace:*",
     "@universal-ds/tailwind-config": "workspace:*",
     "react": "19.3.0",

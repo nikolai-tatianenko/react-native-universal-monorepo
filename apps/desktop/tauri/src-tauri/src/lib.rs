@@ -1,8 +1,12 @@
 //! Capabilities exposed to the webview as Tauri commands. The TypeScript side
 //! (`@universal-ds/platform` → `createTauriBridge`) calls them through `invoke`.
 
+pub mod secure;
+
+use secure::{Capabilities, CreatedKey, SecureError, SecureStore};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use tauri::Manager;
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -56,10 +60,86 @@ fn sha256(input: String) -> String {
     sha256_hex(&input)
 }
 
+/// The secure store under the app data dir. Software-backed: see `secure`.
+fn secure_store(app: &tauri::AppHandle) -> Result<SecureStore, SecureError> {
+    let dir = app.path().app_data_dir().map_err(|error| SecureError {
+        code: "internal",
+        message: error.to_string(),
+    })?;
+    Ok(SecureStore::new(dir.join("secure")))
+}
+
+// The `prompt` argument the webview sends to secure_sign / secure_vault_get is
+// ignored: there is no biometric prompt on this runtime.
+
+#[tauri::command]
+fn secure_capabilities() -> Capabilities {
+    secure::capabilities()
+}
+
+#[tauri::command]
+fn secure_create_key(
+    app: tauri::AppHandle,
+    alias: String,
+    require_biometry: bool,
+) -> Result<CreatedKey, SecureError> {
+    secure_store(&app)?.create_signing_key(&alias, require_biometry)
+}
+
+#[tauri::command]
+fn secure_public_key(app: tauri::AppHandle, alias: String) -> Result<Option<String>, SecureError> {
+    secure_store(&app)?.public_key(&alias)
+}
+
+#[tauri::command]
+fn secure_sign(
+    app: tauri::AppHandle,
+    alias: String,
+    payload: String,
+) -> Result<String, SecureError> {
+    secure_store(&app)?.sign(&alias, &payload)
+}
+
+#[tauri::command]
+fn secure_delete_key(app: tauri::AppHandle, alias: String) -> Result<bool, SecureError> {
+    secure_store(&app)?.delete_key(&alias)
+}
+
+#[tauri::command]
+fn secure_vault_set(
+    app: tauri::AppHandle,
+    key: String,
+    value: String,
+    require_biometry: bool,
+) -> Result<(), SecureError> {
+    secure_store(&app)?.vault_set(&key, &value, require_biometry)
+}
+
+#[tauri::command]
+fn secure_vault_get(app: tauri::AppHandle, key: String) -> Result<Option<String>, SecureError> {
+    secure_store(&app)?.vault_get(&key)
+}
+
+#[tauri::command]
+fn secure_vault_delete(app: tauri::AppHandle, key: String) -> Result<bool, SecureError> {
+    secure_store(&app)?.vault_delete(&key)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![device_info, sha256])
+        .invoke_handler(tauri::generate_handler![
+            device_info,
+            sha256,
+            secure_capabilities,
+            secure_create_key,
+            secure_public_key,
+            secure_sign,
+            secure_delete_key,
+            secure_vault_set,
+            secure_vault_get,
+            secure_vault_delete
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

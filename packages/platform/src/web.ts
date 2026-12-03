@@ -1,3 +1,4 @@
+import { createWebSecure } from './secure-web';
 import { sha256Hex, toHex } from './sha256';
 import { timed } from './timing';
 import type { DeviceInfo, HapticStyle, PlatformBridge } from './types';
@@ -60,5 +61,7 @@ export function createWebBridge(): PlatformBridge {
       const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
       return Promise.resolve(canVibrate ? navigator.vibrate(VIBRATION_MS[style]) : false);
     },
+
+    secure: createWebSecure(),
   };
 }

@@ -17,7 +17,7 @@ const webExtensions = [
 
 // Workspace packages ship TypeScript source, and a sandboxed preload may only
 // require('electron'), so they are bundled rather than externalized.
-const bundleWorkspace = { exclude: ['@universal-ds/platform'] };
+const bundleWorkspace = { exclude: ['@universal-ds/platform', '@universal-ds/native-secure'] };
 
 export default defineConfig({
   main: {

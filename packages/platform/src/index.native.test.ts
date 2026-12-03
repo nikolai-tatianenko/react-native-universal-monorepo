@@ -5,6 +5,7 @@ const native = vi.hoisted(() => ({
   sha256: vi.fn<(input: string) => string | null>(),
   getDeviceInfo: vi.fn<() => { os: string; osVersion: string; model: string } | null>(),
   impact: vi.fn<(style: string) => Promise<boolean>>(),
+  secure: { getCapabilities: () => Promise.resolve({ platform: 'ios' }) },
 }));
 
 vi.mock('react-native', () => ({
@@ -15,6 +16,7 @@ vi.mock('react-native', () => ({
   },
 }));
 vi.mock('@universal-ds/native-crypto', () => ({ sha256: native.sha256 }));
+vi.mock('@universal-ds/native-secure', () => ({ secure: native.secure }));
 vi.mock('@universal-ds/native-device', () => ({
   getDeviceInfo: native.getDeviceInfo,
   impact: native.impact,
@@ -71,5 +73,10 @@ describe('native bridge', () => {
     });
     expect(await getPlatform().haptic('heavy')).toBe(false);
     expect(native.impact).toHaveBeenCalledWith('heavy');
+  });
+
+  it('exposes the Secure Enclave / Keystore facade from @universal-ds/native-secure', async () => {
+    const { getPlatform } = await load();
+    expect(getPlatform().secure).toBe(native.secure);
   });
 });

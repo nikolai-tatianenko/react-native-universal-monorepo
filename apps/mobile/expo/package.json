@@ -8,6 +8,7 @@
     "@universal-ds/app": "workspace:*",
     "@universal-ds/native-crypto": "workspace:*",
     "@universal-ds/native-device": "workspace:*",
+    "@universal-ds/native-secure": "workspace:*",
     "@universal-ds/platform": "workspace:*",
     "@universal-ds/tailwind-config": "workspace:*",
     "@universal-ds/ui": "workspace:*",

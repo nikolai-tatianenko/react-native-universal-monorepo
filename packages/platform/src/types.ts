@@ -1,3 +1,5 @@
+import type { SecureApi } from '@universal-ds/native-secure/portable';
+
 export type Runtime = 'ios' | 'android' | 'web' | 'electron' | 'tauri';
 
 export interface DeviceInfo {
@@ -28,4 +30,21 @@ export interface PlatformBridge {
   sha256(input: string): Promise<HashResult>;
   /** Fire a haptic/vibration. Resolves false when the device has no support. */
   haptic(style: HapticStyle): Promise<boolean>;
+  /**
+   * Device-bound ECDSA P-256 signing keys and a small-secret vault, following
+   * the @universal-ds/native-secure contract (CONTRACT.md) on every runtime.
+   */
+  readonly secure: SecureApi;
 }
+
+export type {
+  Biometry,
+  Capabilities as SecureCapabilities,
+  CreateKeyOptions,
+  PromptOptions,
+  SecureApi,
+  SecureErrorCode,
+  SecureVault,
+  SigningKey,
+  VaultSetOptions,
+} from '@universal-ds/native-secure/portable';
