@@ -71,7 +71,12 @@ if (platform === 'android') {
     'generic/platform=iOS Simulator',
     '-derivedDataPath',
     'ios/build',
-    'CODE_SIGNING_ALLOWED=NO',
+    // Ad-hoc "sign to run locally": no certificate or team is needed, but
+    // Xcode then embeds the simulated entitlements (application-identifier).
+    // Without them every Keychain call fails with errSecMissingEntitlement
+    // (-34018), which breaks @universal-ds/native-secure on the Simulator.
+    'CODE_SIGN_IDENTITY=-',
+    'CODE_SIGNING_REQUIRED=NO',
     'build',
   ]);
   const app = join(root, `ios/build/Build/Products/${variant}-iphonesimulator/universalds.app`);

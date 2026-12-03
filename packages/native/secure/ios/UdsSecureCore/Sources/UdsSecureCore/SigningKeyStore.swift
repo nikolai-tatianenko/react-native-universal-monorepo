@@ -40,11 +40,11 @@ public actor SigningKeyStore {
   /// - Parameters:
   ///   - keychain: Storage; ``SystemKeychain`` in the app.
   ///   - probe: Biometry source, checked before creating a protected key.
-  ///   - useSecureEnclave: Create Secure Enclave keys; defaults to `SecureEnclave.isAvailable`.
+  ///   - useSecureEnclave: Create Secure Enclave keys; defaults to ``SecureCapabilities/secureEnclaveUsable``.
   public init(
     keychain: any KeychainClient = SystemKeychain(),
     probe: any BiometryProbe = LocalAuthenticationProbe(),
-    useSecureEnclave: Bool = SecureEnclave.isAvailable
+    useSecureEnclave: Bool = SecureCapabilities.secureEnclaveUsable
   ) {
     self.keychain = keychain
     self.probe = probe

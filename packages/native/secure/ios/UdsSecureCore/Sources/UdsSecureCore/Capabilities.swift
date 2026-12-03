@@ -43,6 +43,19 @@ public struct SecureCapabilities: Sendable, Equatable {
   /// Enrolled biometry, or ``Biometry/none``.
   public let biometry: Biometry
 
+  /// Whether keys can be created in a real Secure Enclave. Always false on the
+  /// iOS Simulator: recent Simulators report `SecureEnclave.isAvailable` as
+  /// true, but the "enclave" is emulated in software on the host Mac, so a key
+  /// there is not hardware-backed (CONTRACT.md §4) and the software fallback
+  /// is used instead.
+  public static var secureEnclaveUsable: Bool {
+    #if targetEnvironment(simulator)
+      return false
+    #else
+      return SecureEnclave.isAvailable
+    #endif
+  }
+
   /// Reads the current capabilities. Never prompts.
   ///
   /// - Parameters:
@@ -50,7 +63,7 @@ public struct SecureCapabilities: Sendable, Equatable {
   ///   - secureEnclave: Whether the Secure Enclave is usable (false on the Simulator).
   public static func current(
     probe: any BiometryProbe = LocalAuthenticationProbe(),
-    secureEnclave: Bool = SecureEnclave.isAvailable
+    secureEnclave: Bool = secureEnclaveUsable
   ) -> SecureCapabilities {
     #if os(iOS)
       let platform = "ios"
