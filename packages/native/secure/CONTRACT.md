@@ -25,7 +25,9 @@ Consequences that every implementation must respect:
   (U+0065 U+0301) are different payloads with different signatures.
 - A public key is always 87 base64url characters, a signature always 86.
 - Apple (`SecKeyCreateSignature` with `.ecdsaSignatureMessageX962SHA256`) and
-  Android (`Signature("SHA256withECDSA")`) emit **DER** `ECDSA-Sig-Value`.
+  Android (`Signature("SHA256withECDSA")`) emit **DER** `ECDSA-Sig-Value`
+  (CryptoKit emits raw `r ‖ s`; the iOS module sends its `derRepresentation`
+  so both natives share one wire format).
   It must be converted to raw `r ‖ s` (`derToP1363` in
   [`src/encoding.ts`](src/encoding.ts); see §6 for where).
 - Android `PublicKey.getEncoded()` and WebCrypto `exportKey('spki')` return a
@@ -109,8 +111,9 @@ the app should `deleteKey` and enrol a new key.
 `hardwareBacked` is `true` **only** when the private key provably lives in
 secure hardware:
 
-- iOS / iPadOS / macOS Catalyst: the key was created with
-  `kSecAttrTokenIDSecureEnclave` and that succeeded.
+- iOS / iPadOS / macOS Catalyst: the key was generated inside the Secure
+  Enclave (CryptoKit `SecureEnclave.P256.Signing.PrivateKey`, equivalent to
+  `SecKeyCreateRandomKey` with `kSecAttrTokenIDSecureEnclave`) and that succeeded.
 - Android: `KeyInfo.securityLevel` is `SECURITY_LEVEL_STRONGBOX` or
   `SECURITY_LEVEL_TRUSTED_ENVIRONMENT` (API 31+), or `KeyInfo.isInsideSecureHardware`
   on older APIs.
@@ -132,16 +135,25 @@ Fallbacks are allowed but must be reported, never hidden:
 
 ## 5. Per-platform implementation
 
-| Runtime  | Key generation and signing                                                                                                                                                       | Vault                                                                                                              | Biometry                                                                                      | `hardwareBacked`                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| iOS      | Secure Enclave P-256 (`SecKeyCreateRandomKey`, `kSecAttrTokenIDSecureEnclave`), access control `.privateKeyUsage` (+ `.biometryCurrentSet`); simulator: software key in Keychain | Keychain generic password, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` (+ `.biometryCurrentSet` access control) | LocalAuthentication (`LAContext`, `localizedReason` = `prompt`)                               | true (Secure Enclave), false (simulator) |
-| Android  | Android Keystore `KeyPairGenerator("EC")`, `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`; StrongBox when available, else TEE; `setUserAuthenticationRequired` for biometry        | AES-256-GCM key in Android Keystore encrypting values in SharedPreferences                                         | `BiometricPrompt` with a `CryptoObject` (`BIOMETRIC_STRONG`)                                  | per `KeyInfo`                            |
-| Web      | WebCrypto `generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, extractable: false)`; `CryptoKey` persisted in IndexedDB                                                          | AES-GCM non-extractable key in IndexedDB encrypting values in IndexedDB                                            | none (`'none'`); `requireBiometry` rejects `biometry_unavailable`                             | false                                    |
-| Electron | main process: Node `crypto` P-256 (`dsaEncoding: 'ieee-p1363'`), private key PEM encrypted with `safeStorage`, exposed over IPC (`uds:secure:*` channels)                        | `safeStorage` encrypted blobs in `userData`                                                                        | none unless the OS bridge adds it; otherwise `requireBiometry` rejects `biometry_unavailable` | false                                    |
-| Tauri    | Rust `p256` crate (`SigningKey`, `ecdsa::Signature::to_bytes()` is already r‖s), Tauri commands in `lib.rs`                                                                      | encrypted file in the app data dir                                                                                 | none; `requireBiometry` rejects `biometry_unavailable`                                        | false                                    |
+| Runtime  | Key generation and signing                                                                                                                                                                                    | Vault                                                                                                              | Biometry                                                                                      | `hardwareBacked`                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| iOS      | Secure Enclave P-256 (CryptoKit `SecureEnclave.P256`, its opaque `dataRepresentation` kept in the Keychain), access control `.privateKeyUsage` (+ `.biometryCurrentSet`); simulator: software key in Keychain | Keychain generic password, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` (+ `.biometryCurrentSet` access control) | LocalAuthentication (`LAContext`, `localizedReason` = `prompt`)                               | true (Secure Enclave), false (simulator) |
+| Android  | Android Keystore `KeyPairGenerator("EC")`, `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`; StrongBox when available, else TEE; `setUserAuthenticationRequired` for biometry                                     | AES-256-GCM key in Android Keystore encrypting values in SharedPreferences                                         | `BiometricPrompt` with a `CryptoObject` (`BIOMETRIC_STRONG`)                                  | per `KeyInfo`                            |
+| Web      | WebCrypto `generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, extractable: false)`; `CryptoKey` persisted in IndexedDB                                                                                       | AES-GCM non-extractable key in IndexedDB encrypting values in IndexedDB                                            | none (`'none'`); `requireBiometry` rejects `biometry_unavailable`                             | false                                    |
+| Electron | main process: Node `crypto` P-256 (`dsaEncoding: 'ieee-p1363'`), private key PEM encrypted with `safeStorage`, exposed over IPC (`uds:secure:*` channels)                                                     | `safeStorage` encrypted blobs in `userData`                                                                        | none unless the OS bridge adds it; otherwise `requireBiometry` rejects `biometry_unavailable` | false                                    |
+| Tauri    | Rust `p256` crate (`SigningKey`, `ecdsa::Signature::to_bytes()` is already r‖s), Tauri commands in `lib.rs`                                                                                                   | encrypted file in the app data dir                                                                                 | none; `requireBiometry` rejects `biometry_unavailable`                                        | false                                    |
 
 Apps never call these directly: they go through the per-runtime bridge in
-`@universal-ds/platform`, like the existing device and crypto bridges.
+`@universal-ds/platform`, like the existing device and crypto bridges
+(`getPlatform().secure`).
+
+Web, Electron and Tauri bridges import `@universal-ds/native-secure/portable`
+(types, errors, encodings, `verify`) so their bundles never load
+`expo-modules-core`; the Electron main process imports only
+`@universal-ds/native-secure/types`. Over Electron IPC a rejected Error loses
+its `code`, so `uds:secure:*` handlers resolve an envelope
+(`{ ok: true, value } | { ok: false, code, message }`) that the renderer turns
+back into `SecureError`. Tauri commands reject with `{ code, message }`.
 
 ## 6. Native wire protocol (iOS / Android)
 
@@ -163,7 +175,8 @@ formats in one tested place:
 | `vaultGet(key, prompt: String?)`                 | `String?`                                                                                           |
 | `vaultDelete(key)`                               | `Bool`                                                                                              |
 
-Errors: reject with a code equal to a §3 code. `not_found`, `ERR_NOT_FOUND`
+Errors: reject with a code equal to a §3 code (iOS sends the bare code,
+Android `ERR_SECURE_<CODE>`). `not_found`, `ERR_NOT_FOUND`
 and `ERR_SECURE_NOT_FOUND` are all accepted (case-insensitive), so Swift
 `Exception` subclasses and Kotlin `CodedException("ERR_SECURE_NOT_FOUND", …)`
 both work. Unknown codes map to `internal`. Native code signs the UTF-8 bytes

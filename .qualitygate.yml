@@ -57,7 +57,8 @@ gates:
     timeoutMs: 600000
 
   # Vitest (UI, platform, app, generator), token contrast (WCAG AA), Tailwind
-  # contract tests, C++ TurboModule core, Rust (Tauri) and cache-server tests.
+  # contract tests, C++ TurboModule core, native-secure Swift (macOS) and Kotlin JVM
+  # tests (skipped when the toolchain is missing), Rust (Tauri) and cache-server tests.
   - id: tests
     type: command
     run: pnpm test

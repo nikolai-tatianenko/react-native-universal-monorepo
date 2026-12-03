@@ -119,7 +119,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Enforce Swift style before compiling the simulator app.
       - name: Swift lint (swift-format, bundled with Xcode)
-        run: xcrun swift-format lint --strict --recursive packages/native/device/ios
+        run: xcrun swift-format lint --strict --recursive packages/native/device/ios packages/native/secure/ios/UdsSecureModule.swift packages/native/secure/ios/UdsSecureCore/Sources packages/native/secure/ios/UdsSecureCore/Tests
       - name: Build for the simulator
         run: pnpm exec nx run mobile:build-ios --output-style=static
       - name: Zip the .app

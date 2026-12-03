@@ -11,6 +11,15 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./portable": {
+      "types": "./src/portable.ts",
+      "default": "./src/portable.ts"
+    },
+    "./types": {
+      "types": "./src/types.ts",
+      "default": "./src/types.ts"
+    },
+    "./test/vectors.json": "./test/vectors.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -25,7 +34,11 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "gen-vectors": "node scripts/gen-vectors.mjs"
+    "gen-vectors": "node scripts/gen-vectors.mjs",
+    "lint-native": "node ../../../tools/native-lint/ktlint.mjs",
+    "format-kotlin": "node ../../../tools/native-lint/ktlint.mjs --format",
+    "test-android-jvm": "node scripts/native-test.mjs android",
+    "test-swift": "node scripts/native-test.mjs swift"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",
@@ -49,6 +62,38 @@
     "tags": [
       "type:native",
       "platform:native"
-    ]
+    ],
+    "targets": {
+      "lint-native": {
+        "cache": false,
+        "dependsOn": []
+      },
+      "test": {
+        "inputs": [
+          "{projectRoot}/src/**/*",
+          "{projectRoot}/test/**/*",
+          "{projectRoot}/vitest.config.ts"
+        ]
+      },
+      "test-swift": {
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/ios/UdsSecureCore/Package.swift",
+          "{projectRoot}/ios/UdsSecureCore/Sources/**/*",
+          "{projectRoot}/ios/UdsSecureCore/Tests/**/*",
+          "{projectRoot}/test/vectors.json",
+          "{projectRoot}/scripts/native-test.mjs"
+        ]
+      },
+      "test-android-jvm": {
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/android/src/**/*",
+          "{projectRoot}/android/jvm-test/*.kts",
+          "{projectRoot}/test/vectors.json",
+          "{projectRoot}/scripts/native-test.mjs"
+        ]
+      }
+    }
   }
 }

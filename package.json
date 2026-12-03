@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "nx run-many -t build",
-    "test": "pnpm test:tooling && nx run-many -t test --output-style=static",
+    "test": "pnpm test:tooling && nx run-many -t test test-swift test-android-jvm --output-style=static",
     "lint": "nx run-many -t lint lint-native",
     "typecheck": "nx run-many -t typecheck",
     "check": "nx run-many -t lint lint-native format-check typecheck test build",
