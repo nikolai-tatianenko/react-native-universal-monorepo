@@ -12,6 +12,7 @@ import {
   DEMO_PAYLOAD,
   SecureVault,
   SecureVaultView,
+  SECURE_VAULT_STRINGS,
   truncateMiddle,
 } from './SecureVault';
 
@@ -33,7 +34,14 @@ describe('truncateMiddle', () => {
 
 describe('SecureVaultView', () => {
   it('disables Sign and Verify until there is a key and a signature', () => {
-    render(<SecureVaultView onCreate={noop} onSign={noop} onVerify={noop} />);
+    render(
+      <SecureVaultView
+        onCreate={noop}
+        onSign={noop}
+        onVerify={noop}
+        onRequireBiometryChange={noop}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Create key' })).not.toHaveAttribute(
       'aria-disabled',
       'true',
@@ -53,6 +61,7 @@ describe('SecureVaultView', () => {
         onCreate={noop}
         onSign={noop}
         onVerify={noop}
+        onRequireBiometryChange={noop}
       />,
     );
     expect(screen.getByTestId('secure-hardware')).toHaveTextContent('yes');
@@ -94,7 +103,41 @@ describe('SecureVault', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign' }));
     await screen.findByTestId('secure-signature');
-    expect(sign).toHaveBeenCalledWith(DEMO_ALIAS, DEMO_PAYLOAD);
+    expect(sign).toHaveBeenCalledWith(DEMO_ALIAS, DEMO_PAYLOAD, {
+      prompt: SECURE_VAULT_STRINGS.signPrompt,
+    });
+  });
+
+  it('keeps the biometry switch off where the runtime has no biometry', async () => {
+    render(<SecureVault secure={webSecure()} />);
+    expect(await screen.findByText('none')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Require biometry' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('creates a biometry-bound key when the switch is on', async () => {
+    const secure = webSecure();
+    vi.spyOn(secure, 'getCapabilities').mockResolvedValue({
+      platform: 'android',
+      hardwareBacked: true,
+      biometry: 'fingerprint',
+    });
+    const create = vi.spyOn(secure, 'createSigningKey').mockResolvedValue({
+      alias: DEMO_ALIAS,
+      publicKey: 'B'.repeat(87),
+      hardwareBacked: true,
+    });
+    vi.spyOn(secure, 'deleteKey').mockResolvedValue(true);
+    render(<SecureVault secure={secure} />);
+    expect(await screen.findByText('fingerprint')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Require biometry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create key' }));
+    await screen.findByTestId('secure-public-key');
+    expect(create).toHaveBeenCalledWith(DEMO_ALIAS, { requireBiometry: true });
+    expect(screen.getByTestId('secure-hardware')).toHaveTextContent('yes');
   });
 
   it('shows the contract error code when the runtime cannot sign', async () => {

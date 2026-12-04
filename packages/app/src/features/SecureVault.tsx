@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
   HStack,
+  Switch,
   Text,
   VStack,
 } from '@universal-ds/ui';
@@ -31,6 +32,8 @@ export const SECURE_VAULT_STRINGS = {
   create: 'Create key',
   sign: 'Sign',
   verify: 'Verify',
+  requireBiometry: 'Require biometry',
+  signPrompt: 'Sign the demo message',
   hardware: 'Hardware-backed',
   biometry: 'Biometry',
   publicKey: 'Public key',
@@ -60,6 +63,8 @@ export interface SecureVaultState {
   busy?: SecureVaultStep;
   /** Last failure, as "code: message". */
   error?: string;
+  /** Whether the next key needs Face ID / Touch ID / fingerprint for every signature. */
+  requireBiometry?: boolean;
 }
 
 /** What {@link useSecureVault} returns: state plus the three actions. */
@@ -70,6 +75,8 @@ export interface SecureVaultController extends SecureVaultState {
   sign: () => Promise<void>;
   /** Verifies the signature against the public key. */
   verify: () => Promise<void>;
+  /** Chooses whether the next created key is bound to biometry. */
+  setRequireBiometry: (value: boolean) => void;
 }
 
 function describeError(error: unknown): string {
@@ -120,7 +127,9 @@ export function useSecureVault(secure?: SecureApi): SecureVaultController {
     createKey: () =>
       run('create', async () => {
         await api.deleteKey(DEMO_ALIAS);
-        const key = await api.createSigningKey(DEMO_ALIAS);
+        const key = await api.createSigningKey(DEMO_ALIAS, {
+          requireBiometry: state.requireBiometry ?? false,
+        });
         return {
           publicKey: key.publicKey,
           hardwareBacked: key.hardwareBacked,
@@ -130,7 +139,9 @@ export function useSecureVault(secure?: SecureApi): SecureVaultController {
       }),
     sign: () =>
       run('sign', async () => ({
-        signature: await api.sign(DEMO_ALIAS, DEMO_PAYLOAD),
+        signature: await api.sign(DEMO_ALIAS, DEMO_PAYLOAD, {
+          prompt: SECURE_VAULT_STRINGS.signPrompt,
+        }),
         verified: undefined,
       })),
     verify: () =>
@@ -138,6 +149,7 @@ export function useSecureVault(secure?: SecureApi): SecureVaultController {
         if (!state.publicKey || !state.signature) return {};
         return { verified: await api.verify(state.publicKey, DEMO_PAYLOAD, state.signature) };
       }),
+    setRequireBiometry: (requireBiometry) => update({ requireBiometry }),
   };
 }
 
@@ -165,6 +177,8 @@ export interface SecureVaultViewProps extends SecureVaultState {
   onSign: () => void;
   /** Called by "Verify"; disabled until a signature exists. */
   onVerify: () => void;
+  /** Called by the "Require biometry" switch; disabled when the runtime has no biometry. */
+  onRequireBiometryChange: (value: boolean) => void;
 }
 
 /** Presentation of the Secure vault card. Stateless; see {@link SecureVault}. */
@@ -176,9 +190,11 @@ export function SecureVaultView({
   verified,
   busy,
   error,
+  requireBiometry,
   onCreate,
   onSign,
   onVerify,
+  onRequireBiometryChange,
 }: SecureVaultViewProps) {
   const t = SECURE_VAULT_STRINGS;
   const hardware = hardwareBacked ?? capabilities?.hardwareBacked;
@@ -216,6 +232,18 @@ export function SecureVaultView({
               />
             ) : null}
           </VStack>
+
+          <HStack justify="between" align="center" gap={4}>
+            <Text nativeID="secure-require-biometry-label">{t.requireBiometry}</Text>
+            <Switch
+              testID="secure-require-biometry"
+              aria-labelledby="secure-require-biometry-label"
+              accessibilityLabel={t.requireBiometry}
+              checked={requireBiometry ?? false}
+              disabled={!capabilities || capabilities.biometry === 'none'}
+              onCheckedChange={onRequireBiometryChange}
+            />
+          </HStack>
 
           <HStack gap={2} wrap>
             <Button testID="secure-create" loading={busy === 'create'} onPress={onCreate}>
@@ -274,6 +302,7 @@ export function SecureVault({ secure }: SecureVaultProps) {
       onCreate={() => void vault.createKey()}
       onSign={() => void vault.sign()}
       onVerify={() => void vault.verify()}
+      onRequireBiometryChange={vault.setRequireBiometry}
     />
   );
 }
