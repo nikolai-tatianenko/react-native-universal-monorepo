@@ -1,4 +1,5 @@
 import CryptoKit
+import LocalAuthentication
 import UdsSecureCore
 import XCTest
 
@@ -124,6 +125,87 @@ final class SigningKeyStoreTests: XCTestCase {
     }
     let publicKey = try await store.publicKey("bio")
     XCTAssertNil(publicKey)
+  }
+
+  func testLockoutRejectsBiometryLockoutAndCreatesNothing() async throws {
+    let keychain = InMemoryKeychain()
+    let store = SigningKeyStore(
+      keychain: keychain, probe: LockedOutBiometry(), useSecureEnclave: false)
+    do {
+      _ = try await store.create("bio", requireBiometry: true)
+      XCTFail("expected biometryLockout")
+    } catch let error as SecureError {
+      XCTAssertEqual(error, .biometryLockout)
+    }
+    let publicKey = try await store.publicKey("bio")
+    XCTAssertNil(publicKey)
+    // Without requireBiometry a lockout does not matter.
+    _ = try await store.create("plain")
+  }
+
+  func testBiometryIsCheckedBeforeKeyExists() async throws {
+    let store = softwareStore(biometry: .none)
+    _ = try await store.create("dup")
+    do {
+      _ = try await store.create("dup", requireBiometry: true)
+      XCTFail("expected biometryUnavailable")
+    } catch let error as SecureError {
+      XCTAssertEqual(error, .biometryUnavailable)
+    }
+  }
+
+  func testEnrolmentChangeInvalidatesBiometricKey() async throws {
+    let keychain = InMemoryKeychain()
+    let store = softwareStore(keychain, biometry: .faceId)
+    let key = try await store.create("bio", requireBiometry: true)
+    _ = try await store.create("plain")
+    keychain.invalidateBiometryItems()
+
+    do {
+      _ = try await store.sign("bio", payload: "x")
+      XCTFail("expected biometryUnavailable")
+    } catch let error as SecureError {
+      XCTAssertEqual(error, .biometryUnavailable)
+    }
+    // The public key is still readable, so the app can show what to re-enrol.
+    let publicKey = try await store.publicKey("bio")
+    XCTAssertEqual(publicKey, key.publicKey)
+    // Unprotected keys are unaffected; the invalidated one can be replaced.
+    _ = try await store.sign("plain", payload: "x")
+    let deleted = try await store.delete("bio")
+    XCTAssertTrue(deleted)
+    _ = try await store.create("bio", requireBiometry: true)
+  }
+
+  func testMissingPrivateRecordOfUnprotectedKeyIsInternal() async throws {
+    let keychain = InMemoryKeychain()
+    let store = softwareStore(keychain)
+    _ = try await store.create("device")
+    _ = try keychain.delete(service: SigningKeyStore.privateService, account: "device")
+    do {
+      _ = try await store.sign("device", payload: "x")
+      XCTFail("expected internal")
+    } catch let error as SecureError {
+      XCTAssertEqual(error.code, "internal")
+    }
+  }
+
+  func testProbeStatusMapsLockoutSeparately() {
+    typealias Status = LocalAuthenticationProbe.Status
+    let usable = Status(type: .faceId, failure: nil)
+    XCTAssertEqual(usable.biometry, .faceId)
+    XCTAssertNil(usable.error)
+
+    let lockedOut = Status(type: .faceId, failure: .biometryLockout)
+    XCTAssertEqual(lockedOut.biometry, .faceId, "a locked-out sensor is still enrolled")
+    XCTAssertEqual(lockedOut.error, .biometryLockout)
+
+    for failure: LAError.Code in [.biometryNotEnrolled, .biometryNotAvailable, .passcodeNotSet] {
+      let status = Status(type: .touchId, failure: failure)
+      XCTAssertEqual(status.biometry, .none)
+      XCTAssertEqual(status.error, .biometryUnavailable)
+    }
+    XCTAssertEqual(Status(type: .none, failure: nil).error, .biometryUnavailable)
   }
 
   /// Runs only where this test process can reach a Secure Enclave.

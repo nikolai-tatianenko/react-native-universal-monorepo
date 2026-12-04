@@ -31,6 +31,12 @@ final class InMemoryKeychain: KeychainClient, @unchecked Sendable {
     lock.withLock { copyFailure = error }
   }
 
+  /// Drops every `.biometryCurrentSet` item, as the Keychain does once the
+  /// enrolled biometric set changes.
+  func invalidateBiometryItems() {
+    lock.withLock { items = items.filter { $0.value.protection != .biometryCurrentSet } }
+  }
+
   func add(service: String, account: String, data: Data, protection: KeychainProtection) throws {
     try lock.withLock {
       let key = id(service, account)
@@ -70,4 +76,10 @@ final class InMemoryKeychain: KeychainClient, @unchecked Sendable {
 struct FixedBiometry: BiometryProbe {
   let value: Biometry
   func currentBiometry() -> Biometry { value }
+}
+
+/// ``BiometryProbe`` for an enrolled sensor locked out after failed attempts.
+struct LockedOutBiometry: BiometryProbe {
+  func currentBiometry() -> Biometry { .faceId }
+  func requireUsableBiometry() throws { throw SecureError.biometryLockout }
 }

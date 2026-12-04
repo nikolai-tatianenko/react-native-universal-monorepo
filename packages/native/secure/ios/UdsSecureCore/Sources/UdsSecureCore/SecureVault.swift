@@ -24,7 +24,7 @@ public actor SecureVault {
   /// ``get(_:prompt:)`` prompts; rejects ``SecureError/biometryUnavailable``
   /// rather than storing an unprotected item when none is enrolled.
   public func set(_ key: String, value: String, requireBiometry: Bool = false) throws {
-    if requireBiometry, probe.currentBiometry() == .none { throw SecureError.biometryUnavailable }
+    if requireBiometry { try probe.requireUsableBiometry() }
     // Delete + add (not update) so the protection can change; delete never prompts.
     _ = try keychain.delete(service: Self.service, account: key)
     try keychain.add(

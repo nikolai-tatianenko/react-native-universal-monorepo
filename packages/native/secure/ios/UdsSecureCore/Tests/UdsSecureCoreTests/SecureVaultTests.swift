@@ -91,4 +91,16 @@ final class SecureVaultTests: XCTestCase {
       XCTAssertEqual($0 as? SecureError, .notFound)
     }
   }
+
+  func testLockoutRejectsBiometryLockoutAndStoresNothing() async throws {
+    let vault = SecureVault(keychain: InMemoryKeychain(), probe: LockedOutBiometry())
+    do {
+      try await vault.set("bio", value: "v", requireBiometry: true)
+      XCTFail("expected biometryLockout")
+    } catch let error as SecureError {
+      XCTAssertEqual(error, .biometryLockout)
+    }
+    let value = try await vault.get("bio")
+    XCTAssertNil(value)
+  }
 }

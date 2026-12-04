@@ -33,6 +33,11 @@ public actor SigningKeyStore {
     case secureEnclave = 1
   }
 
+  /// Set in the first byte of the public record when the key was created
+  /// with `requireBiometry`, so a private record the Keychain stopped
+  /// returning after an enrolment change reads as `biometry_unavailable`.
+  private static let biometryFlag: UInt8 = 0x80
+
   private let keychain: any KeychainClient
   private let probe: any BiometryProbe
   private let useSecureEnclave: Bool
@@ -51,10 +56,11 @@ public actor SigningKeyStore {
     self.useSecureEnclave = useSecureEnclave
   }
 
-  /// Creates a key. Throws ``SecureError/keyExists`` if `alias` exists and
-  /// ``SecureError/biometryUnavailable`` when `requireBiometry` cannot be honoured.
+  /// Creates a key. When `requireBiometry` cannot be honoured it throws
+  /// ``SecureError/biometryUnavailable`` (or ``SecureError/biometryLockout``)
+  /// first; then ``SecureError/keyExists`` if `alias` exists.
   public func create(_ alias: String, requireBiometry: Bool = false) throws -> CreatedSigningKey {
-    if requireBiometry, probe.currentBiometry() == .none { throw SecureError.biometryUnavailable }
+    if requireBiometry { try probe.requireUsableBiometry() }
     if try keychain.copy(service: Self.publicService, account: alias, prompt: nil) != nil {
       throw SecureError.keyExists
     }
@@ -92,7 +98,8 @@ public actor SigningKeyStore {
 
     // The public record goes first: a concurrent duplicate fails here with keyExists.
     try keychain.add(
-      service: Self.publicService, account: alias, data: Data([kind.rawValue]) + point,
+      service: Self.publicService, account: alias,
+      data: Data([kind.rawValue | (requireBiometry ? Self.biometryFlag : 0)]) + point,
       protection: .deviceOnly)
     do {
       try keychain.add(
@@ -115,13 +122,19 @@ public actor SigningKeyStore {
 
   /// Signs the UTF-8 bytes of `payload` (SHA-256, ECDSA P-256) and returns the
   /// raw IEEE P1363 signature `r || s` (64 bytes). `prompt` is the biometric
-  /// reason. Throws ``SecureError/notFound`` when `alias` does not exist.
+  /// reason. Throws ``SecureError/notFound`` when `alias` does not exist and
+  /// ``SecureError/biometryUnavailable`` when a biometry-bound key was
+  /// invalidated by an enrolment change (CONTRACT.md §3).
   public func sign(_ alias: String, payload: String, prompt: String? = nil) throws -> Data {
     guard
       let record = try keychain.copy(service: Self.privateService, account: alias, prompt: prompt),
       let first = record.first, let kind = Kind(rawValue: first)
     else {
-      if try keychain.copy(service: Self.publicService, account: alias, prompt: nil) != nil {
+      if let header = try keychain.copy(service: Self.publicService, account: alias, prompt: nil)?
+        .first
+      {
+        // `.biometryCurrentSet` items vanish once the enrolled set changes.
+        if header & Self.biometryFlag != 0 { throw SecureError.biometryUnavailable }
         throw SecureError.internal("Corrupt private key record")
       }
       throw SecureError.notFound
