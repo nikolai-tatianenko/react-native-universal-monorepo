@@ -86,6 +86,10 @@ function createWindow() {
   window.webContents.on('will-navigate', (event, url) => {
     if (!isAppRenderer(url)) event.preventDefault();
   });
+  // A redirect during an allowed navigation must not land somewhere else either.
+  window.webContents.on('will-redirect', (event, url) => {
+    if (!isAppRenderer(url)) event.preventDefault();
+  });
 
   if (devServer) void window.loadURL(devServer);
   else void window.loadFile(rendererFile);
