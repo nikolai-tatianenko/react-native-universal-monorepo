@@ -19,7 +19,9 @@ dependencies {
 }
 
 tasks.test {
-  systemProperty("uds.secure.vectors", file("../../test/vectors.json").absolutePath)
+  val vectors = file("../../test/vectors.json")
+  inputs.file(vectors) // re-run when the shared vectors change
+  systemProperty("uds.secure.vectors", vectors.absolutePath)
   testLogging {
     events("passed", "failed", "skipped")
     exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

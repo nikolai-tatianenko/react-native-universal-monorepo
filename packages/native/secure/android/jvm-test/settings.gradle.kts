@@ -2,7 +2,7 @@
 // module (P256Codec, SecureCode): runs the JUnit tests without a device, an
 // Android SDK or an Expo prebuild.
 //
-//   gradle -p packages/native/secure/android/jvm-test test
+//   packages/native/secure/android/jvm-test/gradlew -p packages/native/secure/android/jvm-test test
 rootProject.name = "uds-secure-jvm-test"
 
 dependencyResolutionManagement {

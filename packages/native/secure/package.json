@@ -82,17 +82,14 @@
           "{projectRoot}/ios/UdsSecureCore/Sources/**/*",
           "{projectRoot}/ios/UdsSecureCore/Tests/**/*",
           "{projectRoot}/test/vectors.json",
-          "{projectRoot}/scripts/native-test.mjs"
+          "{projectRoot}/scripts/native-test.mjs",
+          {
+            "runtime": "node -p process.platform"
+          }
         ]
       },
       "test-android-jvm": {
-        "cache": true,
-        "inputs": [
-          "{projectRoot}/android/src/**/*",
-          "{projectRoot}/android/jvm-test/*.kts",
-          "{projectRoot}/test/vectors.json",
-          "{projectRoot}/scripts/native-test.mjs"
-        ]
+        "cache": false
       }
     }
   }

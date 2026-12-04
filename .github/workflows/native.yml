@@ -61,12 +61,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: C++ core unit tests and format
         run: pnpm exec nx run-many -t test format-check -p native-crypto
+      # CI=true makes a missing Java/Gradle a failure, never a skip.
+      - name: native-secure Kotlin vector and codec tests (JVM)
+        run: pnpm exec nx run native-secure:test-android-jvm --output-style=static
       - uses: actions/cache@v4
         with:
           path: .cache/native-lint
           key: ktlint-${{ runner.os }}-${{ hashFiles('tools/native-lint/ktlint.mjs') }}
       - name: Kotlin lint (pinned, checksum-verified ktlint)
-        run: pnpm exec nx run native-device:lint-native --output-style=static
+        run: pnpm exec nx run-many -t lint-native -p native-device native-secure --output-style=static
       - name: Build APK
         run: pnpm exec nx run mobile:build-android --output-style=static
       - uses: actions/upload-artifact@v4
@@ -120,6 +123,8 @@ jobs:
       # Enforce Swift style before compiling the simulator app.
       - name: Swift lint (swift-format, bundled with Xcode)
         run: xcrun swift-format lint --strict --recursive packages/native/device/ios packages/native/secure/ios/UdsSecureModule.swift packages/native/secure/ios/UdsSecureCore/Sources packages/native/secure/ios/UdsSecureCore/Tests
+      - name: native-secure Swift tests (vectors, key store, vault, error mapping)
+        run: pnpm exec nx run native-secure:test-swift --output-style=static
       - name: Build for the simulator
         run: pnpm exec nx run mobile:build-ios --output-style=static
       - name: Zip the .app
