@@ -55,9 +55,9 @@ internal class SigningKeys(
   }
 
   /**
-   * Generates a new key under [alias]. Rejects `key_exists` if one exists and
-   * `biometry_unavailable` when [requireBiometry] is set but no strong
-   * biometric is enrolled.
+   * Generates a new key under [alias]. Rejects `biometry_unavailable` when
+   * [requireBiometry] is set but no strong biometric is enrolled (checked
+   * first), then `key_exists` if one exists.
    *
    * @return standard base64 of the 65-byte point, and the measured hardware backing.
    */
@@ -67,11 +67,12 @@ internal class SigningKeys(
   ): Map<String, Any> {
     val keyStore = androidKeyStore()
     val name = keystoreAlias(alias)
-    if (keyStore.containsAlias(name)) {
-      throw SecureException(SecureCode.KEY_EXISTS, "A signing key named '$alias' already exists.")
-    }
+    // Biometry first, as on every other runtime (CONTRACT.md §3).
     if (requireBiometry && !canUseStrongBiometry(context)) {
       throw SecureException(SecureCode.BIOMETRY_UNAVAILABLE, "No strong biometric is enrolled on this device.")
+    }
+    if (keyStore.containsAlias(name)) {
+      throw SecureException(SecureCode.KEY_EXISTS, "A signing key named '$alias' already exists.")
     }
     generate(name, requireBiometry)
     val key = keyStore.getKey(name, null) as PrivateKey

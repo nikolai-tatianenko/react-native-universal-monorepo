@@ -178,6 +178,12 @@ describe('main-process secure handlers', () => {
     expect(value(await secure.vaultGet('bio', null))).toBeNull();
   });
 
+  it('checks biometry before key_exists, like every runtime', async () => {
+    const secure = createSecureHandlers({ dir, encryption: fakeEncryption() });
+    expect(value(await secure.createSigningKey('dup', false))).toMatchObject({ alias: 'dup' });
+    expect(code(await secure.createSigningKey('dup', true))).toBe('biometry_unavailable');
+  });
+
   it('refuses to store secrets without OS-backed encryption', async () => {
     const secure = createSecureHandlers({ dir, encryption: fakeEncryption(false) });
     expect(code(await secure.createSigningKey('k', false))).toBe('unsupported');

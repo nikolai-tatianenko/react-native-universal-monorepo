@@ -63,18 +63,18 @@ verify(publicKey: string, payload: string, signature: string): Promise<boolean>
 
 Semantics:
 
-| Call               | Behaviour                                                                                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getCapabilities`  | Never prompts. `biometry` is the enrolled sensor usable right now, otherwise `'none'`.                                                             |
-| `createSigningKey` | Generates a new key inside the platform store. Rejects `key_exists` if `alias` exists (never overwrites silently).                                 |
-|                    | `requireBiometry: true` binds every later `sign` to a biometric check; rejects `biometry_unavailable` if none is enrolled.                         |
-| `getPublicKey`     | Resolves `null` (not an error) when `alias` does not exist. Never prompts.                                                                         |
-| `sign`             | Rejects `not_found` when `alias` does not exist. `prompt` is the reason shown in the biometric sheet, if one is needed.                            |
-| `deleteKey`        | Resolves `true` if a key was deleted, `false` if there was none. Never prompts.                                                                    |
-| `vault.set`        | Stores or replaces the value. `requireBiometry: true` makes every later `get` prompt.                                                              |
-| `vault.get`        | Resolves `null` when `key` is not stored.                                                                                                          |
-| `vault.delete`     | Resolves `true` if a value was deleted, `false` if there was none.                                                                                 |
-| `verify`           | Pure; needs no key store. Resolves `false` for wrong **or malformed** input (bad base64url, wrong lengths, point not on the curve). Never rejects. |
+| Call               | Behaviour                                                                                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getCapabilities`  | Never prompts. `biometry` is the enrolled sensor usable right now, otherwise `'none'`.                                                                                                                                       |
+| `createSigningKey` | Generates a new key inside the platform store. Rejects `key_exists` if `alias` exists (never overwrites silently).                                                                                                           |
+|                    | `requireBiometry: true` binds every later `sign` to a biometric check; rejects `biometry_unavailable` if none is enrolled, `biometry_lockout` if locked out. This check runs before the `key_exists` check on every runtime. |
+| `getPublicKey`     | Resolves `null` (not an error) when `alias` does not exist. Never prompts.                                                                                                                                                   |
+| `sign`             | Rejects `not_found` when `alias` does not exist. `prompt` is the reason shown in the biometric sheet, if one is needed.                                                                                                      |
+| `deleteKey`        | Resolves `true` if a key was deleted, `false` if there was none. Never prompts.                                                                                                                                              |
+| `vault.set`        | Stores or replaces the value. `requireBiometry: true` makes every later `get` prompt.                                                                                                                                        |
+| `vault.get`        | Resolves `null` when `key` is not stored.                                                                                                                                                                                    |
+| `vault.delete`     | Resolves `true` if a value was deleted, `false` if there was none.                                                                                                                                                           |
+| `verify`           | Pure; needs no key store. Resolves `false` for wrong **or malformed** input (bad base64url, wrong lengths, point not on the curve). Never rejects.                                                                           |
 
 Names: key aliases and vault keys are 1–128 characters of `[A-Za-z0-9._-]`.
 Key aliases and vault keys live in separate namespaces. A name outside that

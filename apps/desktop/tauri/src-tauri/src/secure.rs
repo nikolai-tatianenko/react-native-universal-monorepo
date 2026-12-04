@@ -471,6 +471,16 @@ mod tests {
     }
 
     #[test]
+    fn biometry_is_checked_before_key_exists() {
+        let temp = TempStore::new();
+        temp.store.create_signing_key("dup", false).unwrap();
+        assert_eq!(
+            code(temp.store.create_signing_key("dup", true)),
+            "biometry_unavailable"
+        );
+    }
+
+    #[test]
     fn nothing_is_written_in_plain_text_and_items_cannot_be_swapped() {
         let temp = TempStore::new();
         temp.store.vault_set("a", "plain secret", false).unwrap();
@@ -497,6 +507,16 @@ mod tests {
         assert_eq!(
             json,
             r#"{"platform":"tauri","hardwareBacked":false,"biometry":"none"}"#
+        );
+        // The exact JSON packages/platform/src/secure.test.ts feeds the Tauri bridge.
+        let created = CreatedKey {
+            alias: "k".into(),
+            public_key: "BPub".into(),
+            hardware_backed: false,
+        };
+        assert_eq!(
+            serde_json::to_string(&created).unwrap(),
+            r#"{"alias":"k","publicKey":"BPub","hardwareBacked":false}"#
         );
         let error = serde_json::to_string(&SecureError::no_biometry()).unwrap();
         assert!(error.starts_with(r#"{"code":"biometry_unavailable","message":"#));

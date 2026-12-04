@@ -38,7 +38,13 @@ async function expectCode(promise: Promise<unknown>, code: string) {
   expect((error as SecureError).code).toBe(code);
 }
 
-/** Contract behaviour every bridge must show, given a working backend. */
+/**
+ * Contract behaviour every bridge must show, given a working backend. For the
+ * Electron and Tauri bridges the backend is a web-backed fake, so those runs
+ * test the transport (envelopes, argument shapes, error mapping), not the real
+ * main-process handlers (apps/desktop/electron/src/main/secure.test.ts) or the
+ * Rust commands (secure.rs `cargo test`).
+ */
 function contractSuite(label: string, make: () => SecureApi) {
   describe(`${label}: contract`, () => {
     it('verifies every shared vector with the expected result', async () => {
@@ -101,6 +107,15 @@ function contractSuite(label: string, make: () => SecureApi) {
       );
       expect(await api.getPublicKey('bio')).toBeNull();
       expect(await api.vault.get('bio')).toBeNull();
+    });
+
+    it('checks biometry before key_exists, like every runtime', async () => {
+      const api = make();
+      await api.createSigningKey('dup-bio');
+      await expectCode(
+        api.createSigningKey('dup-bio', { requireBiometry: true }),
+        'biometry_unavailable',
+      );
     });
 
     it('rejects bad names with a TypeError before any I/O', async () => {
@@ -202,7 +217,9 @@ function fakeElectronMain(): ElectronSecureApi {
   };
 }
 
-contractSuite('electron bridge', () => createElectronSecure(fakeElectronMain()));
+contractSuite('electron bridge transport (web-backed fake main)', () =>
+  createElectronSecure(fakeElectronMain()),
+);
 
 describe('electron secure bridge', () => {
   it('turns envelopes back into SecureError with the same code', async () => {
@@ -272,7 +289,9 @@ function fakeTauri() {
   };
 }
 
-contractSuite('tauri bridge', () => createTauriSecure(fakeTauri()));
+contractSuite('tauri bridge transport (web-backed fake commands)', () =>
+  createTauriSecure(fakeTauri()),
+);
 
 describe('tauri secure bridge', () => {
   it('passes camelCase arguments to the Rust commands', async () => {
@@ -295,6 +314,35 @@ describe('tauri secure bridge', () => {
       value: 'x',
       requireBiometry: false,
     });
+  });
+
+  it('accepts the exact JSON the Rust commands serialize', async () => {
+    // Literals asserted on the Rust side by
+    // `capabilities_are_honest_and_serialize_camel_case` in secure.rs.
+    const replies: Record<string, unknown> = {
+      secure_capabilities: JSON.parse(
+        '{"platform":"tauri","hardwareBacked":false,"biometry":"none"}',
+      ),
+      secure_create_key: JSON.parse('{"alias":"k","publicKey":"BPub","hardwareBacked":false}'),
+    };
+    const api = createTauriSecure({
+      invoke: <T>(command: string) => {
+        if (command in replies) return Promise.resolve(replies[command] as T);
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        return Promise.reject(JSON.parse('{"code":"biometry_unavailable","message":"No."}'));
+      },
+    });
+    expect(await api.getCapabilities()).toEqual({
+      platform: 'tauri',
+      hardwareBacked: false,
+      biometry: 'none',
+    });
+    expect(await api.createSigningKey('k')).toEqual({
+      alias: 'k',
+      publicKey: 'BPub',
+      hardwareBacked: false,
+    });
+    await expectCode(api.vault.set('v', 'x', { requireBiometry: true }), 'biometry_unavailable');
   });
 
   it('maps unknown Rust errors to internal', async () => {
