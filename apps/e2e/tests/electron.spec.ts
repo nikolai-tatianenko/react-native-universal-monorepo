@@ -52,6 +52,26 @@ test.describe('Electron', () => {
       const result = page.getByTestId('hash-result');
       await expect(result).toContainText('Node crypto (Electron IPC)');
       await expect(result).toContainText(DEFAULT_HASH);
+
+      // The secure IPC answers the app's own renderer...
+      const capabilities = await page.evaluate(() =>
+        (
+          globalThis as unknown as {
+            udsElectron: { secure: { getCapabilities(): Promise<unknown> } };
+          }
+        ).udsElectron.secure.getCapabilities(),
+      );
+      expect(capabilities).toEqual({
+        ok: true,
+        value: { platform: 'electron', hardwareBacked: false, biometry: 'none' },
+      });
+      // ...and the window cannot be navigated to a page that would inherit the preload.
+      const appUrl = page.url();
+      await page.evaluate(() => {
+        globalThis.location.href = 'https://example.com/';
+      });
+      await page.waitForTimeout(500);
+      expect(page.url()).toBe(appUrl);
     } finally {
       await app.close();
     }

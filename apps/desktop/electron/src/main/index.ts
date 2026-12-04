@@ -1,8 +1,14 @@
-import { app, BrowserWindow, ipcMain, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, safeStorage, shell, type IpcMainInvokeEvent } from 'electron';
 import { join } from 'node:path';
 import { ELECTRON_CHANNELS } from '@universal-ds/platform/electron';
 import { deviceInfo, sha256 } from './capabilities';
+import { createRendererCheck } from './origin';
 import { createSecureHandlers, type StringEncryption } from './secure';
+
+const devServer = !app.isPackaged ? process.env.ELECTRON_RENDERER_URL : undefined;
+const rendererFile = join(__dirname, '../renderer/index.html');
+/** True only for URLs of this app's own renderer (see `createRendererCheck`). */
+const isAppRenderer = createRendererCheck({ devServer, rendererFile });
 
 /**
  * safeStorage as the secure store's encryption. On Linux without a keyring,
@@ -23,22 +29,31 @@ function registerSecureHandlers() {
     encryption: osEncryption,
   });
   const C = ELECTRON_CHANNELS;
-  ipcMain.handle(C.secureCapabilities, () => secure.getCapabilities());
-  ipcMain.handle(C.secureCreateKey, (_e, alias: unknown, requireBiometry: unknown) =>
+  /**
+   * Registers a secure handler that answers only the app's own renderer. The
+   * channel signs with stored keys and returns vault secrets, so a frame from
+   * anywhere else (a page the window was navigated to) gets `unsupported`.
+   */
+  const handle = (channel: string, run: (...args: unknown[]) => Promise<unknown>) =>
+    ipcMain.handle(channel, (event: IpcMainInvokeEvent, ...args: unknown[]) =>
+      isAppRenderer(event.senderFrame?.url)
+        ? run(...args)
+        : { ok: false, code: 'unsupported', message: 'Not the app renderer.' },
+    );
+  handle(C.secureCapabilities, () => secure.getCapabilities());
+  handle(C.secureCreateKey, (alias: unknown, requireBiometry: unknown) =>
     secure.createSigningKey(alias, requireBiometry),
   );
-  ipcMain.handle(C.securePublicKey, (_e, alias: unknown) => secure.getPublicKey(alias));
-  ipcMain.handle(C.secureSign, (_e, alias: unknown, payload: unknown, prompt: unknown) =>
+  handle(C.securePublicKey, (alias: unknown) => secure.getPublicKey(alias));
+  handle(C.secureSign, (alias: unknown, payload: unknown, prompt: unknown) =>
     secure.sign(alias, payload, prompt),
   );
-  ipcMain.handle(C.secureDeleteKey, (_e, alias: unknown) => secure.deleteKey(alias));
-  ipcMain.handle(C.secureVaultSet, (_e, key: unknown, value: unknown, requireBiometry: unknown) =>
+  handle(C.secureDeleteKey, (alias: unknown) => secure.deleteKey(alias));
+  handle(C.secureVaultSet, (key: unknown, value: unknown, requireBiometry: unknown) =>
     secure.vaultSet(key, value, requireBiometry),
   );
-  ipcMain.handle(C.secureVaultGet, (_e, key: unknown, prompt: unknown) =>
-    secure.vaultGet(key, prompt),
-  );
-  ipcMain.handle(C.secureVaultDelete, (_e, key: unknown) => secure.vaultDelete(key));
+  handle(C.secureVaultGet, (key: unknown, prompt: unknown) => secure.vaultGet(key, prompt));
+  handle(C.secureVaultDelete, (key: unknown) => secure.vaultDelete(key));
 }
 
 function createWindow() {
@@ -67,9 +82,13 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  const devServer = process.env.ELECTRON_RENDERER_URL;
-  if (!app.isPackaged && devServer) void window.loadURL(devServer);
-  else void window.loadFile(join(__dirname, '../renderer/index.html'));
+  // Never navigate the window away from the app: another page would inherit the preload.
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!isAppRenderer(url)) event.preventDefault();
+  });
+
+  if (devServer) void window.loadURL(devServer);
+  else void window.loadFile(rendererFile);
 }
 
 void app.whenReady().then(() => {
