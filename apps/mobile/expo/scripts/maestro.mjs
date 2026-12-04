@@ -89,41 +89,55 @@ const screenshots = join(
   resolve(root, process.env.MOBILE_E2E_SCREENSHOT_ROOT ?? 'docs/screenshots'),
   platform,
 );
+// Every flow that runs, with the screenshots it must produce (copied to docs/screenshots).
+const flows = {
+  'device-lab': [
+    'device-lab-light',
+    'device-lab-dark',
+    'gallery-light',
+    'gallery-dark',
+    'native-gradient-light',
+    'native-gradient-dark',
+    'components-light',
+    'dialog-light',
+    'toast-light',
+  ],
+  'secure-vault': ['secure-vault'],
+};
 mkdirSync(report, { recursive: true });
 mkdirSync(screenshots, { recursive: true });
-run('maestro', [
-  '--device',
-  device,
-  'test',
-  '--format',
-  'JUNIT',
-  '--output',
-  join(report, 'report.xml'),
-  '--test-output-dir',
-  report,
-  '--debug-output',
-  join(report, 'debug'),
-  join(app, '.maestro/device-lab.yaml'),
-]);
+run(
+  'maestro',
+  [
+    '--device',
+    device,
+    'test',
+    '--format',
+    'JUNIT',
+    '--output',
+    join(report, 'report.xml'),
+    '--test-output-dir',
+    report,
+    '--debug-output',
+    join(report, 'debug'),
+    ...Object.keys(flows).map((flow) => join(app, '.maestro', `${flow}.yaml`)),
+  ],
+  // Every flow runs in one Maestro session; device-lab alone takes about five minutes.
+  { timeout: 1800000 },
+);
 
 const runDirectory = readdirSync(report)
   .filter((name) => /^\d{4}-\d{2}-\d{2}_/.test(name))
   .sort()
   .at(-1);
 if (!runDirectory) throw new Error('Maestro produced no timestamped runtime artifacts');
-const captured = join(report, runDirectory, 'device-lab', 'takeScreenshot');
-for (const name of [
-  'device-lab-light',
-  'device-lab-dark',
-  'gallery-light',
-  'gallery-dark',
-  'native-gradient-light',
-  'native-gradient-dark',
-  'components-light',
-  'dialog-light',
-  'toast-light',
-]) {
-  const source = join(captured, `${name}.png`);
-  if (!existsSync(source)) throw new Error(`Missing runtime screenshot ${source}`);
-  cpSync(source, join(screenshots, `${name}.png`));
+for (const [flow, names] of Object.entries(flows)) {
+  // Maestro versions differ: per-flow takeScreenshot/ folders, or one screenshots/ folder.
+  const folders = [join(report, runDirectory, flow, 'takeScreenshot'), join(report, 'screenshots')];
+  for (const name of names) {
+    const source = folders.map((folder) => join(folder, `${name}.png`)).find(existsSync);
+    if (!source)
+      throw new Error(`Missing runtime screenshot ${name}.png in ${folders.join(' or ')}`);
+    cpSync(source, join(screenshots, `${name}.png`));
+  }
 }
